@@ -1518,8 +1518,7 @@ html.kn-lock,html.kn-lock body{overflow:hidden!important}html.kn-lock{scrollbar-
                 </button>
                 <button id="btn-logout" onclick="handleLogout()" class="hidden bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-xs font-bold px-3 py-1.5 rounded-xl transition">🚪 خروج</button>
                 <button id="ntf-bell" type="button" onclick="ntfOpen()" title="الإشعارات" aria-label="الإشعارات" class="hidden relative bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-base rounded-xl" style="width:2.4rem;height:2.4rem;align-items:center;justify-content:center">🔔<span id="ntf-n" class="gr-badge hidden" style="position:absolute;top:-.35rem;left:-.35rem;font-size:.65rem"></span></button>
-                <button id="btn-upd" onclick="updWin()" title="التحديثات" aria-label="التحديثات" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-base flex items-center justify-center rounded-xl transition" style="width:2.35rem;height:2.35rem">🔄</button>
-                <button id="btn-settings" onclick="openSettingsModal()" title="الإعدادات" aria-label="الإعدادات" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-base flex items-center justify-center rounded-xl transition" style="width:2.35rem;height:2.35rem">⚙️</button>
+                                <button id="btn-settings" onclick="openSettingsModal()" title="الإعدادات" aria-label="الإعدادات" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-base flex items-center justify-center rounded-xl transition" style="width:2.35rem;height:2.35rem">⚙️</button>
                 <button id="hdr-menu" class="hdr-menu" type="button" onclick="drawerOpen()" aria-label="القائمة">☰</button>
                 <div class="clock-box text-center">
                     <div id="clock" class="text-sm md:text-base font-extrabold tracking-wider text-amber-400 leading-tight">00:00:00</div>
@@ -2321,6 +2320,7 @@ html.kn-lock,html.kn-lock body{overflow:hidden!important}html.kn-lock{scrollbar-
                 <button type="button" data-st="app" onclick="stSet('app')">🎨 <span>المظهر</span></button>
                 <button type="button" data-st="warn" onclick="stSet('warn')">⚠️ <span>التحذيرات</span></button>
                 <button type="button" data-st="ntf" onclick="stSet('ntf')">🔔 <span>الإشعارات</span></button>
+                <button type="button" id="btn-upd" onclick="updWin()">🔄 <span>التحديثات</span></button>
                 <button type="button" data-st="data" onclick="stSet('data')">☁️ <span>البيانات والفريق</span></button>
               </div>
               <div class="st-scroll overflow-y-auto flex-1 px-5 py-4 space-y-4">
@@ -5202,7 +5202,7 @@ html.kn-lock,html.kn-lock body{overflow:hidden!important}html.kn-lock{scrollbar-
 
         let stCur = 'shop';
         function stSet(t) {
-            const tabs = [...document.querySelectorAll('#st-tabs button')], vis = k => [...document.querySelectorAll('[data-stab="' + k + '"]')].some(e => !e.classList.contains('hidden') && (isOwner() || !e.classList.contains('owner-only')));
+            const tabs = [...document.querySelectorAll('#st-tabs button[data-st]')], vis = k => [...document.querySelectorAll('[data-stab="' + k + '"]')].some(e => !e.classList.contains('hidden') && (isOwner() || !e.classList.contains('owner-only')));
             tabs.forEach(b => b.classList.toggle('hidden', !vis(b.dataset.st)));
             if (!vis(t)) { const f = tabs.find(b => !b.classList.contains('hidden')); t = f ? f.dataset.st : 'app'; }
             stCur = t; document.querySelectorAll('[data-stab]').forEach(e => e.classList.toggle('st-on', e.dataset.stab === t));
@@ -10644,7 +10644,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
         // ---- نظام التحديثات: بطاقة بشرح مختصر + «تحديث الآن» / «لاحقاً» + تحقق يدوي من الإعدادات ----
         // عند إصدار تحديث: ارفع APP_VER هنا و VERSION في sw.js وحدّث version.json (الرقم والملاحظات)
         try { if (window.karniDesktop) document.documentElement.classList.add('is-desk'); } catch (e) {}
-        const APP_VER = 'v79';
+        const APP_VER = 'v80';
         var updInfo = null, updAvail = false, updBusy = false, updSwReady = false, updLastCheck = 0;
         function updLang() { try { return localStorage.getItem('app_lang') || 'ar'; } catch (e) { return 'ar'; } }
         function updSnoozed(v) { try { return Date.now() < +(localStorage.getItem('upd_snooze_' + v) || 0); } catch (e) { return false; } }
