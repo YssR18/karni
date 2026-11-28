@@ -14,6 +14,7 @@ git push origin main
 ## الجدول
 | الإصدار | الرمز | التاريخ | الوصف |
 |---|---|---|---|
+| v78 | `4d1c440` | 2026-11-28 | reports section menu, compact range buttons, lock background scroll under dialogs |
 | v77 | `61c49f3` | 2026-11-28 | full-screen update window, tidy local backup list, remove settings updates card |
 | v76 | `96351fc` | 2026-11-28 | person card balance back to side; centered only when collapsed |
 | v75 | `51a49c1` | 2026-11-28 | phone side drawer, POS product sheet + camera, warnings settings, encrypted local backups, goods-transport expense |
