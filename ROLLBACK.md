@@ -14,6 +14,7 @@ git push origin main
 ## الجدول
 | الإصدار | الرمز | التاريخ | الوصف |
 |---|---|---|---|
+| v76 | `96351fc` | 2026-11-28 | person card balance back to side; centered only when collapsed |
 | v75 | `51a49c1` | 2026-11-28 | phone side drawer, POS product sheet + camera, warnings settings, encrypted local backups, goods-transport expense |
 | v74 | `b76044e` | 2026-11-28 | mobile invoice card layout, readable autocomplete |
 | v73 | `24673e5` | 2026-11-28 | mobile tx layout, invoice button in tx modal, day modal colors |
