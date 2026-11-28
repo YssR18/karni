@@ -1376,6 +1376,48 @@ html.is-desk #wh-list.space-y-2 .pr-p{padding:.15rem .2rem}
 html.is-desk #wh-list.space-y-2 .pr-p small{line-height:1.2}
 html.is-desk #wh-list.space-y-2 .pr-p b{line-height:1.25}
 }
+
+/* v75 */
+.hdr-menu,.sl-pbtn,.sl-lhd,.sl-pcam{display:none}
+.drw-ov{position:fixed;inset:0;z-index:9500;background:rgba(2,6,23,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.drw{position:absolute;top:0;bottom:0;inset-inline-start:0;width:min(82vw,20rem);background:#0f172a;color:#f1f5f9;display:flex;flex-direction:column;padding:1.1rem 1rem;gap:.5rem;box-shadow:0 0 30px rgba(0,0,0,.5);animation:drwIn .2s ease}
+@keyframes drwIn{from{transform:translateX(-100%)}to{transform:none}}
+html[dir="rtl"] .drw{animation-name:drwInR}@keyframes drwInR{from{transform:translateX(100%)}to{transform:none}}
+.drw-user{font-size:1.15rem;font-weight:900;padding:.4rem .2rem .8rem;border-bottom:1px solid #1e293b;margin-bottom:.3rem}
+.drw-b{display:flex;align-items:center;gap:.7rem;width:100%;text-align:start;background:#1e293b;border:1px solid #334155;color:#f1f5f9;font-weight:800;font-size:.98rem;padding:.8rem .9rem;border-radius:.9rem}
+.drw-b small{display:block;font-weight:600;opacity:.7;font-size:.72rem}.drw-b i{font-style:normal;font-size:1.25rem}
+.drw-b .dn{margin-inline-start:auto;background:#ef4444;border-radius:999px;font-size:.72rem;padding:.05rem .5rem}
+.drw-out{margin-top:auto;background:#7f1d1d;border-color:#991b1b}
+@media(max-width:640px){
+ header.app-header>div{display:grid!important;grid-template-columns:1fr auto 1fr;align-items:center}
+ header.app-header>div>div{display:contents!important}
+ header.app-header .brand-pill{grid-column:1;grid-row:1;justify-self:start}
+ header.app-header .clock-box{grid-column:2;grid-row:1;text-align:center}
+ header.app-header .hdr-menu{display:flex;grid-column:3;grid-row:1;justify-self:end;align-items:center;justify-content:center;width:2.4rem;height:2.4rem;border-radius:.8rem;background:#1e293b;border:1px solid #334155;color:#fff;font-size:1.3rem;position:relative}
+ header.app-header .hdr-menu.upd-dot::after{content:"";position:absolute;top:.25rem;inset-inline-end:.25rem;width:.55rem;height:.55rem;border-radius:50%;background:#ef4444}
+ header.app-header #sync-badge{grid-row:2;grid-column:1/-1;justify-self:center;margin-top:.3rem}
+ header.app-header #user-badge,header.app-header #btn-logout,header.app-header #ntf-bell,header.app-header #btn-settings,header.app-header #btn-install-pwa{display:none!important}
+ .sl-left{display:none}
+ .sl-r1 .cam-only{display:none!important}
+ .sl-scanrow{display:flex;gap:.4rem;align-items:stretch}.sl-scanrow #sl-scan{flex:1;min-width:0}
+ .sl-pcam{display:flex;align-items:center;justify-content:center;width:2.8rem;border-radius:.8rem;background:#1e293b;color:#fff;font-size:1.2rem;border:0}
+ .sl-pbtn{display:flex;align-items:center;gap:.4rem;padding:.55rem .8rem;border-radius:.8rem;background:#2563eb;color:#fff;font-weight:900;border:0;width:100%;justify-content:center;font-size:1rem}
+ body.sl-psheet .sl-left{display:block!important;position:fixed;inset:0;z-index:9400;background:#f8fafc;overflow-y:auto;padding:0 .7rem 5rem}
+ html.dark body.sl-psheet .sl-left,html[data-theme="night"] body.sl-psheet .sl-left{background:#0b1220}
+ body.sl-psheet .sl-left .sl-grid{max-height:none!important;overflow:visible}
+ body.sl-psheet .sl-lhd{display:flex;position:sticky;top:0;z-index:2;background:inherit;gap:.5rem;align-items:center;padding:.6rem 0;flex-wrap:wrap}
+ body.sl-psheet .sl-lhd input{flex:1;min-width:8rem}
+ .sl-lhd .sl-done{background:#059669;color:#fff;font-weight:900;border-radius:.8rem;padding:.6rem 1rem;border:0}
+}
+.sl-wn,.it-wn{grid-column:1/-1;color:#b45309;background:#fef3c7;border:1px solid #fcd34d;border-radius:.6rem;padding:.25rem .5rem;font-size:.78rem;font-weight:800;margin-top:.2rem}
+.it-wn.hidden{display:none}
+.lb-ov{position:fixed;inset:0;z-index:9700;display:flex;align-items:center;justify-content:center;padding:1rem;background:rgba(2,6,23,.6)}
+.lb-box{background:#fff;color:#0f172a;width:min(100%,34rem);max-height:90vh;overflow-y:auto;border-radius:1.2rem;padding:1.1rem;display:flex;flex-direction:column;gap:.7rem}
+html.dark .lb-box,html[data-theme="night"] .lb-box{background:#111b30;color:#e2e8f0}
+.lb-box h3{font-weight:900;font-size:1.15rem}.lb-box small{opacity:.75}
+.lb-btn{border-radius:.9rem;padding:.8rem 1rem;font-weight:900;border:0;color:#fff;background:#2563eb}.lb-btn.g{background:#059669}.lb-btn.o{background:#475569}.lb-btn.r{background:#dc2626}
+.lb-row{border:1px solid #cbd5e1;border-radius:.9rem;padding:.65rem .75rem;display:flex;flex-direction:column;gap:.4rem}
+.lb-row .t{font-weight:900}.lb-row .a{display:flex;gap:.4rem}.lb-row .a button{flex:1;padding:.5rem;border-radius:.7rem;font-weight:800;border:0;color:#fff}
 </style>
 </head>
 <body class="text-slate-800 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
@@ -1435,6 +1477,19 @@ html.is-desk #wh-list.space-y-2 .pr-p b{line-height:1.25}
         </div>
     </div>
 
+
+    <div id="drw" class="drw-ov hidden no-print" onclick="if(event.target===this)drawerClose()">
+      <aside class="drw">
+        <div class="drw-user" id="drw-user" data-notr></div>
+        <button type="button" class="drw-b" onclick="drawerClose();openSettingsModal()"><i>⚙️</i><span>الإعدادات</span></button>
+        <button type="button" class="drw-b" onclick="drawerClose();ntfOpen()"><i>🔔</i><span>الإشعارات</span><b class="dn hidden" id="drw-n"></b></button>
+        <button type="button" class="drw-b" onclick="drwUpdate()"><i>🔄</i><span>التحديثات<small data-notr id="drw-ver"></small></span></button>
+        <button type="button" class="drw-b" onclick="drawerClose();lbOpen()"><i>💾</i><span>النسخ الاحتياطي المحلي</span></button>
+        <button type="button" class="drw-b hidden" id="drw-inst" onclick="drawerClose();installPWA()"><i>📥</i><span>تثبيت التطبيق</span></button>
+        <button type="button" class="drw-b drw-out" id="drw-out" onclick="drawerClose();handleLogout()"><i>🚪</i><span>تسجيل الخروج</span></button>
+      </aside>
+    </div>
+
     <!-- Header -->
     <header class="app-header text-white py-3 px-4 md:px-6 no-print">
         <div class="max-w-5xl mx-auto flex justify-between items-center gap-2">
@@ -1452,6 +1507,7 @@ html.is-desk #wh-list.space-y-2 .pr-p b{line-height:1.25}
                 <button id="btn-logout" onclick="handleLogout()" class="hidden bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-xs font-bold px-3 py-1.5 rounded-xl transition">🚪 خروج</button>
                 <button id="ntf-bell" type="button" onclick="ntfOpen()" title="الإشعارات" aria-label="الإشعارات" class="hidden relative bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-base rounded-xl" style="width:2.4rem;height:2.4rem;align-items:center;justify-content:center">🔔<span id="ntf-n" class="gr-badge hidden" style="position:absolute;top:-.35rem;left:-.35rem;font-size:.65rem"></span></button>
                 <button id="btn-settings" onclick="openSettingsModal()" title="الإعدادات" aria-label="الإعدادات" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-base flex items-center justify-center rounded-xl transition" style="width:2.35rem;height:2.35rem">⚙️</button>
+                <button id="hdr-menu" class="hdr-menu" type="button" onclick="drawerOpen()" aria-label="القائمة">☰</button>
                 <div class="clock-box text-center">
                     <div id="clock" class="text-sm md:text-base font-extrabold tracking-wider text-amber-400 leading-tight">00:00:00</div>
                     <div id="date" class="text-sm md:text-base font-extrabold text-slate-100 leading-tight" style="margin-top:.1rem">---</div>
@@ -1975,7 +2031,8 @@ html.is-desk #wh-list.space-y-2 .pr-p b{line-height:1.25}
                     <div id="sl-today" class="sl-today"></div>
                 </div>
             </div>
-            <input id="sl-scan" type="search" autocomplete="off" onkeydown="saleScanKey(event)" oninput="saleScanInput(this)" placeholder="امسح الباركود أو ابحث بالاسم" class="fn-in">
+            <div class="sl-scanrow"><input id="sl-scan" type="search" autocomplete="off" onkeydown="saleScanKey(event)" oninput="saleScanInput(this)" placeholder="امسح الباركود أو ابحث بالاسم" class="fn-in"><button type="button" class="sl-pcam" onclick="saleCamera()" title="مسح بالكاميرا" aria-label="الكاميرا">📷</button></div>
+            <button type="button" class="sl-pbtn" onclick="slSheet(true)">📦 <span>المنتجات</span></button>
             <div class="sl-split">
                 <div id="sl-cart" class="sl-right fn-card space-y-3">
                     <div class="iv-step"><i>🛒</i><span>سلة البيع</span><small id="sl-count" class="mr-auto"></small></div>
@@ -1987,6 +2044,7 @@ html.is-desk #wh-list.space-y-2 .pr-p b{line-height:1.25}
                     </div>
                 </div>
                 <div class="sl-left space-y-2">
+                    <div class="sl-lhd"><button type="button" class="sl-done" onclick="slSheet(false)">✓ تم</button><input type="search" id="sl-scan2" class="fn-in" placeholder="ابحث عن منتج" oninput="document.getElementById('sl-scan').value=this.value;renderSaleGrid()"><small id="sl-lcnt"></small></div>
                     <div id="sl-cats" class="sl-cats"></div>
                     <div id="sl-grid" class="sl-grid"></div>
                 </div>
@@ -2247,6 +2305,7 @@ html.is-desk #wh-list.space-y-2 .pr-p b{line-height:1.25}
                 <button type="button" data-st="shop" onclick="stSet('shop')">🏪 <span>المتجر</span></button>
                 <button type="button" data-st="print" onclick="stSet('print')">🖨️ <span>الطباعة</span></button>
                 <button type="button" data-st="app" onclick="stSet('app')">🎨 <span>المظهر</span></button>
+                <button type="button" data-st="warn" onclick="stSet('warn')">⚠️ <span>التحذيرات</span></button>
                 <button type="button" data-st="ntf" onclick="stSet('ntf')">🔔 <span>الإشعارات</span></button>
                 <button type="button" data-st="data" onclick="stSet('data')">☁️ <span>البيانات والفريق</span></button>
               </div>
@@ -2362,6 +2421,7 @@ html.is-desk #wh-list.space-y-2 .pr-p b{line-height:1.25}
                 </div>
 
                 <div data-stab="ntf" id="ntf-box" class="fn-card space-y-3"></div>
+                <div data-stab="warn" id="warn-box" class="fn-card space-y-3"></div>
                 <!-- التحديثات -->
                 <div data-stab="data" class="owner-only border-b dark:border-slate-700 pb-3 space-y-2">
                     <div class="text-sm font-bold text-slate-700 dark:text-slate-300">الفريق</div>
@@ -2413,6 +2473,10 @@ html.is-desk #wh-list.space-y-2 .pr-p b{line-height:1.25}
                   </div>
                 </details>
 
+                <div data-stab="data" class="fn-card flex items-center justify-between gap-3">
+                    <div class="min-w-0"><div class="text-sm font-bold text-slate-700 dark:text-slate-300">💾 <span>النسخ الاحتياطي المحلي</span></div><div class="text-xs text-slate-500 dark:text-slate-400">نسخ مشفّرة تُحفظ على هذا الجهاز تلقائياً عند كل خروج</div></div>
+                    <button type="button" onclick="lbOpen()" class="shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-2 rounded-xl transition">💾 <span>فتح</span></button>
+                </div>
                 <div data-stab="data" class="fn-card flex items-center justify-between gap-3">
                     <div class="min-w-0"><div class="text-sm font-bold text-slate-700 dark:text-slate-300">🔄 <span>التحديثات</span></div><div id="upd-status" class="text-xs text-slate-500 dark:text-slate-400" data-notr></div></div>
                     <button type="button" id="upd-check-btn" onclick="updManual()" class="shrink-0 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3 py-2 rounded-xl transition">🔍 <span>التحقق من التحديثات</span></button>
@@ -4942,7 +5006,7 @@ html.is-desk #wh-list.space-y-2 .pr-p b{line-height:1.25}
 
         async function handleLogout() {
             if (offSess) { appAlert('أنت في وضع بلا اتصال. اضغط على شارة «وضع بلا اتصال» لمزامنة تعديلاتك أولاً، ثم سجّل الخروج.'); return; }
-            if (auth && await appConfirm('هل تريد تسجيل الخروج؟')) { try { if (me && me.uid) attLogEv({ id: me.uid, name: me.name, role: me.role, store: me.store }, 'out'); } catch (e) { } auth.signOut(); }
+            if (auth && await appConfirm('هل تريد تسجيل الخروج؟')) { try { await lbAuto(true); } catch (e) { } try { if (me && me.uid) attLogEv({ id: me.uid, name: me.name, role: me.role, store: me.store }, 'out'); } catch (e) { } auth.signOut(); }
         }
 
         // --- 5. الساعة والتاريخ ---
@@ -5134,6 +5198,7 @@ html.is-desk #wh-list.space-y-2 .pr-p b{line-height:1.25}
             stCur = t; document.querySelectorAll('[data-stab]').forEach(e => e.classList.toggle('st-on', e.dataset.stab === t));
             tabs.forEach(b => b.classList.toggle('on', b.dataset.st === t));
             if (t === 'ntf') { try { ntfSettingsRender(); } catch (e) {} }
+            if (t === 'warn') { try { warnSettingsRender(); } catch (e) {} }
             const sc = document.querySelector('#form-settings .st-scroll'); if (sc) sc.scrollTop = 0;
         }
         function openSettingsModal() {
@@ -9140,11 +9205,11 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
             if (!sale) return;
             const q = (document.getElementById('sl-scan').value || '').trim().toLowerCase();
             const list = prodItems().filter(p => (!q || (p.name || '').toLowerCase().includes(q) || (p.barcode || '').includes(q)) &&
-                (!sale.cat || (sale.cat === '_none' ? !(p.cat && catName(p.cat)) : p.cat === sale.cat))).sort((a, b) => ARC.compare(a.name || '', b.name || '')).slice(0, 300);
+                (!sale.cat || (sale.cat === '_none' ? !(p.cat && catName(p.cat)) : p.cat === sale.cat)) && !(warnOn('hideOut') && pTotal(p) <= 0)).sort((a, b) => ARC.compare(a.name || '', b.name || '')).slice(0, 300);
             const g = document.getElementById('sl-grid');
             if (!list.length) { g.innerHTML = `<div class="nt-empty" style="grid-column:1/-1">${esc(i18nT(prodItems().length ? 'لا توجد منتجات مطابقة' : 'لا توجد منتجات بعد. أضفها من قسم المنتجات.'))}</div>`; return; }
             ckParts(g, list.map(p => {
-                const pr = p[sale.ptype], tot = pTotal(p), low = p.minQty > 0 && tot <= p.minQty;
+                const pr = p[sale.ptype], tot = pTotal(p), low = warnOn('low') && p.minQty > 0 && tot <= p.minQty;
                 return `<button type="button" class="sl-tile${tot <= 0 ? ' out' : ''}" onclick="saleAdd('${esc(p.id)}')"><span class="t-n" data-notr>${esc(p.name)}</span>
                     <span class="t-p${pr == null ? ' none' : ''}">${pr == null ? esc(i18nT('بلا سعر')) : esc(formatAmount(pr))}</span>
                     <span class="t-s${low || tot <= 0 ? ' low' : ''}">${esc(i18nT('المتوفر'))}: ${esc(fnNum(tot))}${low && tot > 0 ? ' ⚠️' : ''}</span>${pUnits(p).length ? `<span class="t-us">${pUnits(p).map(u => `<span class="t-u" data-notr onclick="event.stopPropagation();saleAdd('${esc(p.id)}',${u.k})">${esc(u.n)}</span>`).join('')}</span>` : ''}</button>`;
@@ -9167,7 +9232,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
             if (ex) ex.qty = fnRound((+ex.qty || 0) + 1); else sale.lines.push({ pid, name: p.name, qty: 1, price, disc: '', ptype: sale.ptype, uq, un });
             renderSaleCart();
         }
-        function saleLineSet(i, f, v) { const l = sale.lines[i]; if (!l) return; l[f] = v; saleTotals(); }
+        function saleLineSet(i, f, v) { const l = sale.lines[i]; if (!l) return; l[f] = v; saleTotals(); const ln = document.querySelectorAll('#sl-lines .sl-ln')[i]; if (ln) { const o = ln.querySelector('.sl-wn'); if (o) o.remove(); ln.insertAdjacentHTML('beforeend', saleWarnHtml(l)); } }
         function saleLineStep(i, d) { const l = sale.lines[i]; if (!l) return; l.qty = Math.max(0, fnRound((+l.qty || 0) + d)); renderSaleCart(); }
         function saleLineType(i, k) { const l = sale.lines[i], p = l && prodItems().find(x => x.id === l.pid); if (!l) return; l.ptype = k; if (p) { const u = +l.uq > 1 ? pUnits(p).find(x => +x.q === +l.uq && x.n === l.un) : null, pr = u ? unitPrice(p, u, k) : p[k]; if (pr != null) l.price = pr; } renderSaleCart(); }
         function saleLineUnit(i, v) { const l = sale.lines[i], p = l && prodItems().find(x => x.id === l.pid); if (!p) return; const u = v === '' ? null : pUnits(p).find(x => x.k === +v); l.uq = u ? +u.q : 1; l.un = u ? u.n : ''; const pr = u ? unitPrice(p, u, l.ptype) : p[l.ptype]; if (pr != null) l.price = pr; renderSaleCart(); }
@@ -9182,7 +9247,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
                 <input class="fn-in" type="number" inputmode="decimal" min="0" step="any" value="${esc(l.qty)}" oninput="saleLineSet(${i},'qty',this.value)" title="${esc(i18nT('الكمية'))}">
                 <input class="fn-in" type="number" inputmode="decimal" min="0" step="any" value="${esc(l.price)}" oninput="saleLineSet(${i},'price',this.value)" placeholder="${esc(i18nT('السعر'))}">
                 <input class="fn-in" type="number" inputmode="decimal" min="0" step="any" value="${esc(l.disc)}" oninput="saleLineSet(${i},'disc',this.value)" placeholder="${esc(i18nT('خصم'))}">
-                <span class="sl-tt" data-lt="${i}">${esc(formatAmount(saleLineTotal(l)))}</span><button type="button" class="fn-x" onclick="saleLineDel(${i})">✕</button></div>`; }).join('');
+                <span class="sl-tt" data-lt="${i}">${esc(formatAmount(saleLineTotal(l)))}</span><button type="button" class="fn-x" onclick="saleLineDel(${i})">✕</button>${saleWarnHtml(l)}</div>`; }).join('');
             saleTotals();
         }
         function saleTotals() {
@@ -9623,6 +9688,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
         function invUpdateTotals() {
             if (!invDraft) return;
             let total = 0;
+            document.querySelectorAll('#inv-items .iv-item').forEach(invWarn);
             document.querySelectorAll('#inv-items .iv-item').forEach(r => {
                 const dEl = r.querySelector('.it-disc');
                 const t = fnRound((parseFloat(r.querySelector('.it-qty').value) || 0) * Math.max(0, (parseFloat(r.querySelector('.it-price').value) || 0) - (dEl ? (parseFloat(dEl.value) || 0) : 0)));
@@ -10566,7 +10632,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
         // ---- نظام التحديثات: بطاقة بشرح مختصر + «تحديث الآن» / «لاحقاً» + تحقق يدوي من الإعدادات ----
         // عند إصدار تحديث: ارفع APP_VER هنا و VERSION في sw.js وحدّث version.json (الرقم والملاحظات)
         try { if (window.karniDesktop) document.documentElement.classList.add('is-desk'); } catch (e) {}
-        const APP_VER = 'v74';
+        const APP_VER = 'v75';
         var updInfo = null, updAvail = false, updBusy = false, updSwReady = false, updLastCheck = 0;
         function updLang() { try { return localStorage.getItem('app_lang') || 'ar'; } catch (e) { return 'ar'; } }
         function updSnoozed(v) { try { return Date.now() < +(localStorage.getItem('upd_snooze_' + v) || 0); } catch (e) { return false; } }
@@ -10576,7 +10642,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
         function updNotes(j) { const n = j && j.notes; if (!n) return []; if (Array.isArray(n)) return n; return n[updLang()] || n.ar || []; }
         function updStatus(msg) { const s = document.getElementById('upd-status'); if (s) s.textContent = msg; }
         function updMark(on) {
-            const b = document.getElementById('btn-settings'); if (b) b.classList.toggle('upd-dot', !!on);
+            const b = document.getElementById('btn-settings'); if (b) b.classList.toggle('upd-dot', !!on); const hm = document.getElementById('hdr-menu'); if (hm) hm.classList.toggle('upd-dot', !!on);
             updStatus(on ? '🆕 ' + i18nT('يتوفر تحديث جديد') + (updInfo && updInfo.version && !updInfo.generic ? ' (' + updInfo.version + ')' : '') : i18nT('الإصدار الحالي') + ': ' + APP_VER);
         }
         function updShow(info, force) {
@@ -10709,6 +10775,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
                 <label class="fn-lbl">${esc(i18nT('المورّد'))}</label><select id="grn-sup" class="fn-in">${grnSuppliersOpts('')}</select>
                 <input id="grn-supn" class="fn-in" placeholder="${esc(i18nT('أو اكتب اسم المورّد'))}">
                 <label class="fn-lbl">${esc(i18nT('ما الذي وصل؟ (نوع السلعة)'))}</label><textarea id="grn-desc" class="fn-in" rows="3" placeholder="${esc(i18nT('مثال: 40 كرتونة حليب + 10 أكياس سكر'))}"></textarea>
+                <label class="fn-lbl">💵 ${esc(i18nT('سعر الفاتورة (نقل السلع)'))}</label><input id="grn-fare" class="fn-in" type="number" inputmode="decimal" min="0" step="any" placeholder="${esc(i18nT('اختياري — يُسجَّل تلقائياً في المصاريف'))}">
                 <div class="flex gap-2"><button type="button" class="fn-btn primary flex-1" onclick="grnCreate()">✅ ${esc(i18nT('تسجيل وإبلاغ المدير'))}</button><button type="button" class="fn-btn" onclick="grnClose()">${esc(i18nT('إلغاء'))}</button></div></div>`;
             m.classList.remove('hidden');
         }
@@ -10719,7 +10786,9 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
             const n = grnList().length + 1, st = actorStamp();
             const x = { id: finNewId('invoices'), type: 'grn', number: 'GRN-' + String(n).padStart(4, '0'), st: 'arrived', sup, partyId: su ? su.id : '', desc, lines: [], date: toISODate(new Date()), arrivedBy: (me && me.name) || '', arrivedAt: Date.now(), hist: [], ...st };
             x.hist = [{ st: 'arrived', by: (me && me.name) || '', at: Date.now(), n: '' }];
-            grnOpenId = x.id; finSave('invoices', x); grnClose(); renderGrn(); appToast('✔ ' + i18nT('تم إبلاغ المدير'));
+            const fare = fnRound(document.getElementById('grn-fare').value);
+            if (fare > 0 && !expLocked(x.date)) { x.fare = fare; const ex = { id: finNewId('expenses'), date: x.date, amount: fare, note: 'نقل السلع', src: 'grnfare', grn: x.id, by: st.by || (me && me.name) || '', at: Date.now(), uid: (me && me.uid) || '' }; x.fareExp = ex.id; finSave('expenses', ex); }
+            grnOpenId = x.id; finSave('invoices', x); grnClose(); renderGrn(); appToast('✔ ' + i18nT('تم إبلاغ المدير') + (x.fare ? ' · ' + i18nT('نقل السلع') + ': ' + formatAmount(x.fare) : ''));
         }
         // ---- 2) فاتورة المدير (إنشاء / تعديل) ----
         let grnEd = null;
@@ -11447,7 +11516,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
             const OP = ordPrepList();
             if (NTF_T.ord.ok()) OP.filter(o => o.prep === 'new').forEach(o => R.ord.push({ k: o.id, t: (o.number || '') + ' · ' + (o.name || ''), go: () => { openGrn(); grnTab = 'ord'; renderGrn(); } }));
             if (NTF_T.ready.ok()) OP.filter(o => o.prep === 'ready' && !ordSeenHas(o.id)).forEach(o => R.ready.push({ k: o.id, t: (o.number || '') + ' · ' + (o.name || ''), go: () => { openGrn(); grnTab = 'ord'; renderGrn(); } }));
-            if (NTF_T.low.ok()) rpLowList().forEach(o => R.low.push({ k: o.name, t: o.name + ' — ' + i18nT('المتوفر') + ': ' + fnNum(o.tot), go: () => showScreen('products') }));
+            if (warnOn('low') && NTF_T.low.ok()) rpLowList().forEach(o => R.low.push({ k: o.name, t: o.name + ' — ' + i18nT('المتوفر') + ': ' + fnNum(o.tot), go: () => showScreen('products') }));
             try { const rd = JSON.parse(localStorage.getItem(ntfKey('r')) || '{}'); Object.keys(R).forEach(k => { const set = new Set(rd[k] || []); R[k] = R[k].filter(i => !set.has(i.k)); }); } catch (e) {}
             return R;
         }
@@ -11495,6 +11564,146 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
 <script>
 /* معاينة: بطاقات الرئيسية قابلة للوصول بالكيبورد */
 document.addEventListener('DOMContentLoaded',function(){document.querySelectorAll('.dash-card[onclick]').forEach(function(c){c.setAttribute('tabindex','0');c.setAttribute('role','button');c.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target===c){e.preventDefault();c.click();}});});});
+
+/* ===== v75 ===== */
+function warnPrefs() { try { return Object.assign({ low: true, below: true, over: true, hideOut: false }, JSON.parse(localStorage.getItem('karni_warn') || '{}')); } catch (e) { return { low: true, below: true, over: true, hideOut: false }; } }
+function warnOn(k) { return !!warnPrefs()[k]; }
+function warnSet(k, v) { const p = warnPrefs(); p[k] = !!v; try { localStorage.setItem('karni_warn', JSON.stringify(p)); } catch (e) { } try { ntfScan(true); } catch (e) { } try { if (sale) { renderSaleGrid(); renderSaleCart(); } } catch (e) { } }
+function warnSettingsRender() {
+    const b = document.getElementById('warn-box'); if (!b) return; const p = warnPrefs();
+    const row = (k, t, d) => `<label class="ntf-row"${k === 'low' ? ' style="border-top:0"' : ''}><input type="checkbox" ${p[k] ? 'checked' : ''} onchange="warnSet('${k}',this.checked)"><span><b>${t}</b><br><small class="text-slate-500">${d}</small></span></label>`;
+    b.innerHTML = `<div class="font-extrabold">⚠️ ${esc(i18nT('التحذيرات'))}</div>`
+        + row('low', '📉 تحذير نقصان المخزون', 'علامة ⚠️ وإشعار عندما تصل كمية المنتج إلى حدّ التنبيه.')
+        + row('below', '💸 تحذير البيع بأقل من التكلفة', 'يظهر عند إدخال سعر بيع أقل من سعر الشراء.')
+        + row('over', '📦 تحذير كمية أكبر من المخزون', 'يظهر عند إدخال كمية بيع أكبر من المتوفر.')
+        + row('hideOut', '🙈 إخفاء المنتجات التي نفدت', 'عند التفعيل لا تظهر المنتجات المنتهية في شاشة البيع.');
+}
+function lineWarn(name, qty, price, uq, oldQty) {
+    const p = prodByName(name); if (!p) return '';
+    const u = +uq > 1 ? +uq : 1, out = [];
+    if (warnOn('below') && p.buyPrice > 0 && price !== '' && price != null && price !== undefined && +price >= 0 && (+price) / u < +p.buyPrice - 1e-9) out.push(i18nT('السعر أقل من سعر الشراء') + ' (' + formatAmount(fnRound(+p.buyPrice * u)) + ')');
+    const tot = pTotal(p) + (oldQty || 0);
+    if (warnOn('over') && +qty > 0 && (+qty) * u > tot + 1e-9) out.push(i18nT('الكمية أكبر من المتوفر في المخزون') + ' (' + fnNum(tot) + ')');
+    return out.join(' · ');
+}
+function saleWarnHtml(l) { const w = lineWarn(l.name, l.qty, l.price, l.uq); return w ? `<div class="sl-wn">⚠️ ${esc(w)}</div>` : ''; }
+function invWarn(r) {
+    if (!invDraft || invDraft.type === 'purchases') return;
+    const nm = r.querySelector('.it-name'); if (!nm) return;
+    let oldQ = 0; try { const o = invDraft.old; if (o && o.items) o.items.forEach(i => { if (rpNorm ? rpNorm(i.name) === rpNorm(nm.value) : i.name === nm.value) oldQ += (+i.qty || 0) * (+i.uq || 1); }); } catch (e) { }
+    const w = lineWarn(nm.value, r.querySelector('.it-qty').value, r.querySelector('.it-price').value, r.dataset.uq, ['sales', 'orders'].includes(invDraft.type) ? oldQ / Math.max(1, +r.dataset.uq || 1) : 0);
+    let h = r.querySelector('.it-wn');
+    if (!w) { if (h) h.remove(); return; }
+    if (!h) { h = document.createElement('div'); h.className = 'it-wn'; r.appendChild(h); }
+    h.textContent = '⚠️ ' + w;
+}
+function slSheet(on) { document.body.classList.toggle('sl-psheet', !!on); if (on) { try { renderSaleGrid(); } catch (e) { } } }
+const _slCnt = () => { const c = document.getElementById('sl-lcnt'); if (c && typeof sale !== 'undefined' && sale) c.textContent = sale.lines.length ? '🛒 ' + sale.lines.length : ''; };
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('.sl-tile')) setTimeout(_slCnt, 50); });
+/* drawer */
+function drawerOpen() {
+    const u = document.getElementById('drw-user'); u.textContent = '👤 ' + ((me && me.name) || 'تجريبي');
+    document.getElementById('drw-ver').textContent = (updAvail ? '🆕 ' : '') + APP_VER;
+    document.getElementById('drw-out').classList.toggle('hidden', !me);
+    const ins = document.getElementById('btn-install-pwa'); document.getElementById('drw-inst').classList.toggle('hidden', !ins || ins.classList.contains('hidden'));
+    const nb = document.getElementById('ntf-n'), dn = document.getElementById('drw-n'), bell = document.getElementById('ntf-bell');
+    document.querySelector('[onclick="drawerClose();ntfOpen()"]').classList.toggle('hidden', !bell || bell.classList.contains('hidden'));
+    if (nb && nb.textContent) { dn.textContent = nb.textContent; dn.classList.remove('hidden'); } else dn.classList.add('hidden');
+    document.getElementById('drw').classList.remove('hidden');
+}
+function drawerClose() { document.getElementById('drw').classList.add('hidden'); }
+async function drwUpdate() {
+    drawerClose(); appToast('⏳ ' + i18nT('جارٍ البحث عن تحديثات...'));
+    const found = await updCheck(true); if (found) return;
+    const st = (document.getElementById('upd-status') || {}).textContent || '';
+    appAlert(st.indexOf('✅') >= 0 || !st ? '✅ ' + i18nT('تطبيقك محدَّث لآخر إصدار') + '\n' + i18nT('رقم الإصدار') + ': ' + APP_VER : st);
+}
+/* local encrypted backups */
+const LB = { dbp: null, kp: null };
+function lbDb() {
+    if (LB.dbp) return LB.dbp;
+    return LB.dbp = new Promise((res, rej) => { const r = indexedDB.open('karni_lb' + (localStorage.getItem('karni_demo') === '1' ? '_demo' : ''), 1); r.onupgradeneeded = () => { r.result.createObjectStore('keys'); r.result.createObjectStore('bk', { keyPath: 'id' }); }; r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+}
+function lbReq(store, mode, fn) { return lbDb().then(d => new Promise((res, rej) => { const t = d.transaction(store, mode), q = fn(t.objectStore(store)); t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error); })); }
+function lbKey() {
+    if (LB.kp) return LB.kp;
+    return LB.kp = (async () => { let k = await lbReq('keys', 'readonly', s => s.get('k')); if (!k) { k = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']); await lbReq('keys', 'readwrite', s => s.put(k, 'k')); } return k; })();
+}
+function lbSnapshot() {
+    const o = { app: 'karni-local-backup', v: 1, at: Date.now(), shopName: localStorage.getItem('app_shop_name') || '', shopInfo: localStorage.getItem('app_shop_info') || '' };
+    ['customers', 'suppliers', 'workers', 'notes', 'expenses', 'invoices', 'products'].forEach(c => { o[c] = (c === 'workers' && !hasPayroll()) ? [] : (state[c] || []); });
+    return o;
+}
+async function lbSave(auto, force, label) {
+    const snap = lbSnapshot(), txt = JSON.stringify(snap), bytes = new TextEncoder().encode(txt);
+    const dg = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes.slice(0, bytes.length)))).slice(0, 8).join('');
+    const who = (me && me.uid) || 'local', hk = 'lb_h_' + who;
+    if (auto && !force) { let last = ''; try { last = localStorage.getItem(hk) || ''; } catch (e) { } if (last === dg) return null; }
+    const key = await lbKey(), iv = crypto.getRandomValues(new Uint8Array(12));
+    const data = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, bytes);
+    const rec = { id: 'b' + Date.now() + Math.random().toString(36).slice(2, 6), at: Date.now(), uid: who, who: (me && me.name) || '', auto: !!auto, label: label || '', size: data.byteLength, iv, data,
+        n: { c: snap.customers.length, s: snap.suppliers.length, p: snap.products.length, i: snap.invoices.filter(x => x.type !== 'trash').length, t: snap.invoices.filter(x => x.type === 'trash').length, e: snap.expenses.length } };
+    await lbReq('bk', 'readwrite', s => s.put(rec));
+    try { localStorage.setItem(hk, dg); } catch (e) { }
+    return rec;
+}
+let lbBusy = false, lbLastAuto = 0;
+async function lbAuto(force, label) {
+    if (lbBusy || !window.crypto || !crypto.subtle || !window.indexedDB) return;
+    if (!force && Date.now() - lbLastAuto < 20000) return;
+    const loaded = ['customers', 'suppliers', 'products', 'invoices', 'expenses'].some(c => (state[c] || []).length);
+    if (!loaded) return;
+    try { const ap = localStorage.getItem('lb_auto'); if (ap === '0' && !force) return; } catch (e) { }
+    lbBusy = true; try { await lbSave(true, false, label); lbLastAuto = Date.now(); } catch (e) { console.warn('lb', e); } finally { lbBusy = false; }
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) lbAuto(false); });
+window.addEventListener('pagehide', () => lbAuto(false));
+async function lbList() { const all = await lbReq('bk', 'readonly', s => s.getAll()); return (all || []).filter(r => isOwner() || r.uid === ((me && me.uid) || 'local')).sort((a, b) => b.at - a.at); }
+function lbClose() { const o = document.getElementById('lb-ov'); if (o) o.remove(); }
+function lbShell(html) { let o = document.getElementById('lb-ov'); if (!o) { o = document.createElement('div'); o.id = 'lb-ov'; o.className = 'lb-ov no-print'; o.onclick = e => { if (e.target === o) lbClose(); }; document.body.appendChild(o); } o.innerHTML = `<div class="lb-box">${html}</div>`; }
+function lbOpen() {
+    if (!window.crypto || !crypto.subtle || !window.indexedDB) { appAlert('هذا المتصفح لا يدعم النسخ المحلي المشفّر.'); return; }
+    let ap = '1'; try { ap = localStorage.getItem('lb_auto') === '0' ? '0' : '1'; } catch (e) { }
+    lbShell(`<div class="flex justify-between items-center"><h3>💾 النسخ الاحتياطي المحلي</h3><button class="lb-btn o" style="padding:.3rem .7rem" onclick="lbClose()">✕</button></div>
+        <small>نسخ مشفّرة (AES-256) تُحفظ على هذا الجهاز وتشمل العملاء والموردين والمنتجات والحركات والفواتير والمصاريف وسلة المحذوفات. يُحفظ نسخة تلقائياً عند كل خروج من التطبيق إذا تغيّرت البيانات.</small>
+        <button class="lb-btn g" onclick="lbNow()">💾 نسخ احتياطي محلي</button>
+        <button class="lb-btn" onclick="lbManage()">🗂️ إدارة النسخ الاحتياطي</button>
+        <label class="ntf-row"><input type="checkbox" ${ap === '1' ? 'checked' : ''} onchange="try{localStorage.setItem('lb_auto',this.checked?'1':'0')}catch(e){}"><span><b>حفظ تلقائي عند كل خروج</b></span></label>
+        <small>⚠️ النسخ محفوظة على هذا الجهاز فقط: مسح بيانات التطبيق أو المتصفح أو حذف التطبيق يمسحها. للحماية من فقدان الجهاز احتفظ أيضاً بنسخة JSON من الإعدادات.</small>`);
+}
+async function lbNow() { try { const r = await lbSave(false, true); appToast('✅ تم حفظ النسخة (' + lbFmtSize(r.size) + ')'); } catch (e) { appAlert('تعذّر إنشاء النسخة: ' + (e && e.message || e)); } }
+function lbFmtSize(b) { return b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB'; }
+function lbFmt(t) { const d = new Date(t); return d.toLocaleDateString('en-GB') + ' · ' + d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); }
+async function lbManage(day) {
+    const all = await lbList(), shown = day ? all.filter(r => toISODate(new Date(r.at)) === day) : all;
+    lbShell(`<div class="flex justify-between items-center"><h3>🗂️ إدارة النسخ الاحتياطي</h3><button class="lb-btn o" style="padding:.3rem .7rem" onclick="lbOpen()">⬅</button></div>
+        <div class="flex gap-2"><input type="date" class="fn-in flex-1" value="${esc(day || '')}" onchange="lbManage(this.value)"><button class="lb-btn o" onclick="lbManage()">الكل</button></div>
+        <small>${shown.length} نسخة${day ? ' بتاريخ ' + esc(day) : ''}</small>
+        ${shown.length ? shown.map(r => `<div class="lb-row"><div class="t" dir="ltr" style="text-align:start">${esc(lbFmt(r.at))} ${r.auto ? '· 🔄' : '· ✋'}${r.label ? ' · ' + esc(r.label) : ''}</div>
+            <small>${r.n.c} عميل · ${r.n.s} مورد · ${r.n.p} منتج · ${r.n.i} فاتورة · ${r.n.e} مصروف · ${r.n.t} محذوف · ${lbFmtSize(r.size)}${isOwner() && r.who ? ' · ' + esc(r.who) : ''}</small>
+            <div class="a">${isOwner() ? `<button style="background:#2563eb" onclick="lbRestore('${r.id}')">♻️ استعادة</button>` : ''}<button style="background:#dc2626" onclick="lbDel('${r.id}','${esc(day || '')}')">🗑️ حذف</button></div></div>`).join('') : '<div class="nt-empty">لا توجد نسخ.</div>'}`);
+}
+async function lbDel(id, day) { if (!await appConfirm('حذف هذه النسخة نهائياً؟')) return; await lbReq('bk', 'readwrite', s => s.delete(id)); lbManage(day || undefined); }
+async function lbRestore(id) {
+    if (!isOwner()) { appAlert('الاستعادة للمدير فقط.'); return; }
+    if (db && !navigator.onLine) { appAlert('الاستعادة تحتاج اتصالاً بالإنترنت.'); return; }
+    const rec = await lbReq('bk', 'readonly', s => s.get(id)); if (!rec) return;
+    if (!await appConfirm('استعادة نسخة ' + lbFmt(rec.at) + '؟\nستُعاد بياناتها فوق الحالية (العناصر المضافة بعد النسخة تبقى). سيُحفظ قبلها نسخة أمان تلقائياً.')) return;
+    let data; try { data = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: rec.iv }, await lbKey(), rec.data))); } catch (e) { appAlert('تعذّر فك تشفير النسخة.'); return; }
+    try {
+        await lbSave(false, true, 'قبل الاستعادة');
+        const cols = ['customers', 'suppliers', 'workers', 'expenses', 'invoices', 'products'].concat(db ? [] : ['notes']);
+        if (db) {
+            const ops = []; cols.forEach(c => (data[c] || []).forEach(x => x && x.id && ops.push([c, x])));
+            for (let i = 0; i < ops.length; i += 400) { const b = db.batch(); ops.slice(i, i + 400).forEach(([c, x]) => b.set(db.collection(c).doc(x.id), x)); await b.commit(); }
+        } else {
+            cols.forEach(c => { state[c] = data[c] || []; localStorage.setItem('app_' + c, JSON.stringify(state[c])); });
+            try { updateHomeTotals(); refreshFin(); } catch (e) { }
+        }
+        try { logActivity('import', '', null, 'استعادة نسخة محلية ' + lbFmt(rec.at)); } catch (e) { }
+        lbClose(); appAlert('✅ تمت الاستعادة.');
+    } catch (e) { appAlert('فشلت الاستعادة: ' + (e && e.message || e)); }
+}
 </script>
 </body>
 </html>

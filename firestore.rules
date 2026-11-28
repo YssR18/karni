@@ -67,7 +67,8 @@ service cloud.firestore {
     }
     match /expenses/{id} {
       allow read: if active();
-      allow create, update: if canEdit('expenses');
+      allow create: if canEdit('expenses') || (active() && request.resource.data.src == 'grnfare' && request.resource.data.note == 'نقل السلع');
+      allow update: if canEdit('expenses');
       allow delete: if canDelete();
     }
     // مرتبات العمال حساسة: القراءة لمن له صلاحية الرواتب فقط
