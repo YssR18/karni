@@ -1416,8 +1416,8 @@ html[dir="rtl"] .drw{animation-name:drwInR}@keyframes drwInR{from{transform:tran
 html.dark .lb-box,html[data-theme="night"] .lb-box{background:#111b30;color:#e2e8f0}
 .lb-box h3{font-weight:900;font-size:1.15rem}.lb-box small{opacity:.75}
 .lb-btn{border-radius:.9rem;padding:.8rem 1rem;font-weight:900;border:0;color:#fff;background:#2563eb}.lb-btn.g{background:#059669}.lb-btn.o{background:#475569}.lb-btn.r{background:#dc2626}
-.lb-row{border:1px solid #cbd5e1;border-radius:.9rem;padding:.65rem .75rem;display:flex;flex-direction:column;gap:.4rem}
-.lb-row .t{font-weight:900}.lb-row .a{display:flex;gap:.4rem}.lb-row .a button{flex:1;padding:.5rem;border-radius:.7rem;font-weight:800;border:0;color:#fff}
+.lb-row{border:1px solid #cbd5e1;border-radius:.9rem;padding:.55rem .75rem;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:.5rem}.lb-ov.full{padding:0}.lb-ov.full .lb-box{width:100%;max-width:none;height:100%;max-height:100%;border-radius:0}
+.lb-row .t{font-weight:900}.lb-row .a{display:flex;flex-direction:column;gap:.3rem}.lb-row .a button{padding:.25rem .8rem;font-size:.75rem;border-radius:.6rem;font-weight:800;border:0;color:#fff}
 </style>
 </head>
 <body class="text-slate-800 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
@@ -1483,7 +1483,7 @@ html.dark .lb-box,html[data-theme="night"] .lb-box{background:#111b30;color:#e2e
         <div class="drw-user" id="drw-user" data-notr></div>
         <button type="button" class="drw-b" onclick="drawerClose();openSettingsModal()"><i>⚙️</i><span>الإعدادات</span></button>
         <button type="button" class="drw-b" onclick="drawerClose();ntfOpen()"><i>🔔</i><span>الإشعارات</span><b class="dn hidden" id="drw-n"></b></button>
-        <button type="button" class="drw-b" onclick="drwUpdate()"><i>🔄</i><span>التحديثات<small data-notr id="drw-ver"></small></span></button>
+        <button type="button" class="drw-b" onclick="updWin()"><i>🔄</i><span>التحديثات<small data-notr id="drw-ver"></small></span></button>
         <button type="button" class="drw-b" onclick="drawerClose();lbOpen()"><i>💾</i><span>النسخ الاحتياطي المحلي</span></button>
         <button type="button" class="drw-b hidden" id="drw-inst" onclick="drawerClose();installPWA()"><i>📥</i><span>تثبيت التطبيق</span></button>
         <button type="button" class="drw-b drw-out" id="drw-out" onclick="drawerClose();handleLogout()"><i>🚪</i><span>تسجيل الخروج</span></button>
@@ -2475,13 +2475,9 @@ html.dark .lb-box,html[data-theme="night"] .lb-box{background:#111b30;color:#e2e
 
                 <div data-stab="data" class="fn-card flex items-center justify-between gap-3">
                     <div class="min-w-0"><div class="text-sm font-bold text-slate-700 dark:text-slate-300">💾 <span>النسخ الاحتياطي المحلي</span></div><div class="text-xs text-slate-500 dark:text-slate-400">نسخ مشفّرة تُحفظ على هذا الجهاز تلقائياً عند كل خروج</div></div>
-                    <button type="button" onclick="lbOpen()" class="shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-2 rounded-xl transition">💾 <span>فتح</span></button>
+                    <button type="button" onclick="lbOpen()" class="shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-2 rounded-xl transition"><span>فتح</span></button>
                 </div>
-                <div data-stab="data" class="fn-card flex items-center justify-between gap-3">
-                    <div class="min-w-0"><div class="text-sm font-bold text-slate-700 dark:text-slate-300">🔄 <span>التحديثات</span></div><div id="upd-status" class="text-xs text-slate-500 dark:text-slate-400" data-notr></div></div>
-                    <button type="button" id="upd-check-btn" onclick="updManual()" class="shrink-0 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3 py-2 rounded-xl transition">🔍 <span>التحقق من التحديثات</span></button>
-                </div>
-              </div>
+                              </div>
               </div>
 
               <div class="flex gap-2 px-6 py-3 border-t dark:border-slate-700 shrink-0 bg-white dark:bg-slate-800">
@@ -10632,7 +10628,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
         // ---- نظام التحديثات: بطاقة بشرح مختصر + «تحديث الآن» / «لاحقاً» + تحقق يدوي من الإعدادات ----
         // عند إصدار تحديث: ارفع APP_VER هنا و VERSION في sw.js وحدّث version.json (الرقم والملاحظات)
         try { if (window.karniDesktop) document.documentElement.classList.add('is-desk'); } catch (e) {}
-        const APP_VER = 'v76';
+        const APP_VER = 'v77';
         var updInfo = null, updAvail = false, updBusy = false, updSwReady = false, updLastCheck = 0;
         function updLang() { try { return localStorage.getItem('app_lang') || 'ar'; } catch (e) { return 'ar'; } }
         function updSnoozed(v) { try { return Date.now() < +(localStorage.getItem('upd_snooze_' + v) || 0); } catch (e) { return false; } }
@@ -11612,11 +11608,31 @@ function drawerOpen() {
     document.getElementById('drw').classList.remove('hidden');
 }
 function drawerClose() { document.getElementById('drw').classList.add('hidden'); }
-async function drwUpdate() {
-    drawerClose(); appToast('⏳ ' + i18nT('جارٍ البحث عن تحديثات...'));
-    const found = await updCheck(true); if (found) return;
-    const st = (document.getElementById('upd-status') || {}).textContent || '';
-    appAlert(st.indexOf('✅') >= 0 || !st ? '✅ ' + i18nT('تطبيقك محدَّث لآخر إصدار') + '\n' + i18nT('رقم الإصدار') + ': ' + APP_VER : st);
+function updWin() {
+    drawerClose(); let o = document.getElementById('upd-win'); if (o) o.remove();
+    o = document.createElement('div'); o.id = 'upd-win'; o.className = 'lb-ov full no-print';
+    o.innerHTML = `<div class="lb-box" style="align-items:center;text-align:center;gap:1rem"><div style="align-self:stretch;text-align:start"><button class="lb-btn o" style="padding:.3rem .8rem" onclick="document.getElementById('upd-win').remove()">✕</button></div>
+        <div style="margin-top:12vh;font-size:3rem;font-weight:900;letter-spacing:.2em" dir="ltr">KARNI</div>
+        <div style="font-size:1.2rem;font-weight:800;opacity:.8" dir="ltr">${esc(APP_VER)}</div>
+        <div id="uw-st" style="font-weight:800;min-height:1.5rem"></div>
+        <div id="uw-nt" style="text-align:start;width:min(100%,24rem)"></div>
+        <button id="upd-now" class="lb-btn" style="min-width:14rem" onclick="uwGo()">🔍 البحث عن تحديث</button></div>`;
+    document.body.appendChild(o); uwGo();
+}
+let uwFound = false;
+async function uwGo() {
+    const st = document.getElementById('uw-st'), nt = document.getElementById('uw-nt'), bt = document.getElementById('upd-now'); if (!st) return;
+    if (uwFound) { updNow(); return; }
+    st.textContent = '⏳ جارٍ البحث عن تحديثات...'; bt.disabled = true;
+    const j = await updFetchInfo();
+    bt.disabled = false; if (!document.getElementById('uw-st')) return;
+    if (j && j.version !== APP_VER) {
+        uwFound = true; updInfo = j; updAvail = true; try { updMark(true); } catch (e) { }
+        st.textContent = '🆕 يتوفر تحديث جديد: ' + (j.version || '');
+        const ns = updNotes(j); nt.innerHTML = ns.length ? `<div style="font-weight:900;margin-bottom:.3rem">ما الجديد:</div><ul style="list-style:disc;padding-inline-start:1.2rem">${ns.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : '';
+        bt.textContent = '⬇️ تحديث الآن'; bt.className = 'lb-btn g';
+    } else if (!j && !navigator.onLine) { st.textContent = '⚠️ لا يوجد اتصال بالإنترنت'; }
+    else { st.textContent = '✅ تطبيقك محدَّث لآخر إصدار'; }
 }
 /* local encrypted backups */
 const LB = { dbp: null, kp: null };
@@ -11660,7 +11676,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) lbAut
 window.addEventListener('pagehide', () => lbAuto(false));
 async function lbList() { const all = await lbReq('bk', 'readonly', s => s.getAll()); return (all || []).filter(r => isOwner() || r.uid === ((me && me.uid) || 'local')).sort((a, b) => b.at - a.at); }
 function lbClose() { const o = document.getElementById('lb-ov'); if (o) o.remove(); }
-function lbShell(html) { let o = document.getElementById('lb-ov'); if (!o) { o = document.createElement('div'); o.id = 'lb-ov'; o.className = 'lb-ov no-print'; o.onclick = e => { if (e.target === o) lbClose(); }; document.body.appendChild(o); } o.innerHTML = `<div class="lb-box">${html}</div>`; }
+function lbShell(html, full) { let o = document.getElementById('lb-ov'); if (!o) { o = document.createElement('div'); o.id = 'lb-ov'; o.className = 'lb-ov no-print'; o.onclick = e => { if (e.target === o) lbClose(); }; document.body.appendChild(o); } o.className = 'lb-ov no-print' + (full ? ' full' : ''); o.innerHTML = `<div class="lb-box">${html}</div>`; }
 function lbOpen() {
     if (!window.crypto || !crypto.subtle || !window.indexedDB) { appAlert('هذا المتصفح لا يدعم النسخ المحلي المشفّر.'); return; }
     let ap = '1'; try { ap = localStorage.getItem('lb_auto') === '0' ? '0' : '1'; } catch (e) { }
@@ -11678,10 +11694,8 @@ async function lbManage(day) {
     const all = await lbList(), shown = day ? all.filter(r => toISODate(new Date(r.at)) === day) : all;
     lbShell(`<div class="flex justify-between items-center"><h3>🗂️ إدارة النسخ الاحتياطي</h3><button class="lb-btn o" style="padding:.3rem .7rem" onclick="lbOpen()">⬅</button></div>
         <div class="flex gap-2"><input type="date" class="fn-in flex-1" value="${esc(day || '')}" onchange="lbManage(this.value)"><button class="lb-btn o" onclick="lbManage()">الكل</button></div>
-        <small>${shown.length} نسخة${day ? ' بتاريخ ' + esc(day) : ''}</small>
-        ${shown.length ? shown.map(r => `<div class="lb-row"><div class="t" dir="ltr" style="text-align:start">${esc(lbFmt(r.at))} ${r.auto ? '· 🔄' : '· ✋'}${r.label ? ' · ' + esc(r.label) : ''}</div>
-            <small>${r.n.c} عميل · ${r.n.s} مورد · ${r.n.p} منتج · ${r.n.i} فاتورة · ${r.n.e} مصروف · ${r.n.t} محذوف · ${lbFmtSize(r.size)}${isOwner() && r.who ? ' · ' + esc(r.who) : ''}</small>
-            <div class="a">${isOwner() ? `<button style="background:#2563eb" onclick="lbRestore('${r.id}')">♻️ استعادة</button>` : ''}<button style="background:#dc2626" onclick="lbDel('${r.id}','${esc(day || '')}')">🗑️ حذف</button></div></div>`).join('') : '<div class="nt-empty">لا توجد نسخ.</div>'}`);
+        ${shown.length ? shown.map(r => `<div class="lb-row"><div class="t" dir="ltr">${esc(lbFmt(r.at))}${r.label ? ' · ' + esc(r.label) : ''}</div>
+            <div class="a">${isOwner() ? `<button style="background:#2563eb" onclick="lbRestore('${r.id}')">استعادة</button>` : ''}<button style="background:#dc2626" onclick="lbDel('${r.id}','${esc(day || '')}')">حذف</button></div></div>`).join('') : '<div class="nt-empty">لا توجد نسخ.</div>'}`, true);
 }
 async function lbDel(id, day) { if (!await appConfirm('حذف هذه النسخة نهائياً؟')) return; await lbReq('bk', 'readwrite', s => s.delete(id)); lbManage(day || undefined); }
 async function lbRestore(id) {
