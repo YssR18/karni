@@ -1430,6 +1430,27 @@ html.dark .lb-box,html[data-theme="night"] .lb-box{background:#111b30;color:#e2e
 #rp-range>div:first-child .fn-btn{padding:.25rem .4rem!important;font-size:.68rem!important;white-space:nowrap;flex:0 0 auto}
 html.kn-lock,html.kn-lock body{overflow:hidden!important}html.kn-lock{scrollbar-gutter:stable}
 .fixed.inset-0,.fixed.inset-0 *,.lb-ov,.lb-ov *,.upd-ov,.drw-ov,.dlg-back,.dlg-back *,.vcd-ov,.vcd-ov *,body.sl-psheet .sl-left{overscroll-behavior:contain}
+
+/* v81 animations */
+@media(hover:hover){html:not(.no-anim) .fn-btn:hover,html:not(.no-anim) .dash-card:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(15,23,42,.15)}}
+html:not(.no-anim) button,html:not(.no-anim) .dash-card,html:not(.no-anim) .fn-btn{transition:transform .16s cubic-bezier(.2,.8,.2,1),box-shadow .16s,background-color .16s,filter .16s}
+html:not(.no-anim) button:active:not(:disabled),html:not(.no-anim) .dash-card:active{transform:scale(.95)!important;filter:brightness(.95)}
+html.no-anim .dlg-back,html.no-anim .dlg,html.no-anim [id^="modal-"],html.no-anim [id^="modal-"]>div,html.no-anim .upd-box,html.no-anim .drw{animation:none!important}
+@keyframes knFade{from{opacity:0}to{opacity:1}}
+@keyframes knPop{from{opacity:0;transform:scale(.94) translateY(8px)}to{opacity:1;transform:none}}
+@keyframes knUp{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+@keyframes knDrop{from{opacity:0;transform:translateY(-8px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes knRow{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+html:not(.no-anim) [id^="modal-"]:not(.hidden){animation:knFade .18s ease}
+html:not(.no-anim) [id^="modal-"]:not(.hidden)>div,html:not(.no-anim) .vcd-box,html:not(.no-anim) .lb-box,html:not(.no-anim) .upd-box{animation:knPop .24s cubic-bezier(.16,1,.3,1)}
+html:not(.no-anim) .drw-ov:not(.hidden){animation:knFade .18s ease}
+html:not(.no-anim) .rp-pop.rp-secs.open{animation:knDrop .2s cubic-bezier(.16,1,.3,1)}
+html:not(.no-anim) section[id^="screen-"]:not(.hidden){animation:knFade .22s ease}
+@media(max-width:640px){html:not(.no-anim) .lb-ov.full .lb-box,html:not(.no-anim) .upd-ov .upd-box,html:not(.no-anim) body.sl-psheet .sl-left{animation:knUp .28s cubic-bezier(.16,1,.3,1)}}
+html:not(.no-anim) #inv-list>:nth-child(-n+10),html:not(.no-anim) #prod-list>:nth-child(-n+10),html:not(.no-anim) #wh-list>:nth-child(-n+10),html:not(.no-anim) #transactions-container>:nth-child(-n+10){animation:knRow .3s cubic-bezier(.2,.8,.2,1) both}
+html:not(.no-anim) #inv-list>:nth-child(2),html:not(.no-anim) #prod-list>:nth-child(2),html:not(.no-anim) #wh-list>:nth-child(2),html:not(.no-anim) #transactions-container>:nth-child(2){animation-delay:.04s}
+html:not(.no-anim) #inv-list>:nth-child(3),html:not(.no-anim) #prod-list>:nth-child(3),html:not(.no-anim) #wh-list>:nth-child(3),html:not(.no-anim) #transactions-container>:nth-child(3){animation-delay:.08s}
+html:not(.no-anim) #inv-list>:nth-child(n+4),html:not(.no-anim) #prod-list>:nth-child(n+4),html:not(.no-anim) #wh-list>:nth-child(n+4),html:not(.no-anim) #transactions-container>:nth-child(n+4){animation-delay:.12s}
 </style>
 </head>
 <body class="text-slate-800 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
@@ -2434,6 +2455,13 @@ html.kn-lock,html.kn-lock body{overflow:hidden!important}html.kn-lock{scrollbar-
                     </label>
                 </div>
 
+                <div data-stab="app" class="flex items-center justify-between border-b dark:border-slate-700 py-3">
+                    <span class="text-sm font-bold text-slate-700 dark:text-slate-300">✨ الحركات والانتقالات</span>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" id="input-anim" onchange="animSet(this.checked)" class="sr-only peer">
+                        <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer dark:bg-slate-700 tgl-track after:content-[''] after:absolute after:top-[2px] after:right-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:-translate-x-full peer-checked:bg-blue-600"></div>
+                    </label>
+                </div>
                 <div data-stab="ntf" id="ntf-box" class="fn-card space-y-3"></div>
                 <div data-stab="warn" id="warn-box" class="fn-card space-y-3"></div>
                 <!-- التحديثات -->
@@ -5209,6 +5237,7 @@ html.kn-lock,html.kn-lock body{overflow:hidden!important}html.kn-lock{scrollbar-
             tabs.forEach(b => b.classList.toggle('on', b.dataset.st === t));
             if (t === 'ntf') { try { ntfSettingsRender(); } catch (e) {} }
             if (t === 'warn') { try { warnSettingsRender(); } catch (e) {} }
+            if (t === 'app') { try { animApply(); } catch (e) {} }
             const sc = document.querySelector('#form-settings .st-scroll'); if (sc) sc.scrollTop = 0;
         }
         function openSettingsModal() {
@@ -10644,7 +10673,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
         // ---- نظام التحديثات: بطاقة بشرح مختصر + «تحديث الآن» / «لاحقاً» + تحقق يدوي من الإعدادات ----
         // عند إصدار تحديث: ارفع APP_VER هنا و VERSION في sw.js وحدّث version.json (الرقم والملاحظات)
         try { if (window.karniDesktop) document.documentElement.classList.add('is-desk'); } catch (e) {}
-        const APP_VER = 'v80';
+        const APP_VER = 'v81';
         var updInfo = null, updAvail = false, updBusy = false, updSwReady = false, updLastCheck = 0;
         function updLang() { try { return localStorage.getItem('app_lang') || 'ar'; } catch (e) { return 'ar'; } }
         function updSnoozed(v) { try { return Date.now() < +(localStorage.getItem('upd_snooze_' + v) || 0); } catch (e) { return false; } }
@@ -11744,6 +11773,12 @@ async function lbRestore(id) {
     new MutationObserver(req).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'style'] });
     req();
 })();
+
+/* الحركات */
+function animOn() { try { const v = localStorage.getItem('karni_anim'); if (v === '0') return false; if (v === '1') return true; } catch (e) { } return !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
+function animApply() { document.documentElement.classList.toggle('no-anim', !animOn()); const c = document.getElementById('input-anim'); if (c) c.checked = animOn(); }
+function animSet(v) { try { localStorage.setItem('karni_anim', v ? '1' : '0'); } catch (e) { } animApply(); }
+animApply();
 </script>
 </body>
 </html>
