@@ -1396,7 +1396,7 @@ html[dir="rtl"] .drw{animation-name:drwInR}@keyframes drwInR{from{transform:tran
  header.app-header .hdr-menu{display:flex;grid-column:3;grid-row:1;justify-self:end;align-items:center;justify-content:center;width:2.4rem;height:2.4rem;border-radius:.8rem;background:#1e293b;border:1px solid #334155;color:#fff;font-size:1.3rem;position:relative}
  header.app-header .hdr-menu.upd-dot::after{content:"";position:absolute;top:.25rem;inset-inline-end:.25rem;width:.55rem;height:.55rem;border-radius:50%;background:#ef4444}
  header.app-header #sync-badge{grid-row:2;grid-column:1/-1;justify-self:center;margin-top:.3rem}
- header.app-header #user-badge,header.app-header #btn-logout,header.app-header #ntf-bell,header.app-header #btn-settings,header.app-header #btn-install-pwa{display:none!important}
+ header.app-header #btn-upd,header.app-header #user-badge,header.app-header #btn-logout,header.app-header #ntf-bell,header.app-header #btn-settings,header.app-header #btn-install-pwa{display:none!important}
  .sl-left{display:none}
  .sl-r1 .cam-only{display:none!important}
  .sl-scanrow{display:flex;gap:.4rem;align-items:stretch}.sl-scanrow #sl-scan{flex:1;min-width:0}
@@ -1420,6 +1420,7 @@ html.dark .lb-box,html[data-theme="night"] .lb-box{background:#111b30;color:#e2e
 .lb-row .t{font-weight:900}.lb-row .a{display:flex;flex-direction:column;gap:.3rem}.lb-row .a button{padding:.25rem .8rem;font-size:.75rem;border-radius:.6rem;font-weight:800;border:0;color:#fff}
 
 /* v78 */
+#btn-upd.upd-dot{position:relative}#btn-upd.upd-dot::after{content:"";position:absolute;top:.3rem;inset-inline-end:.3rem;width:.6rem;height:.6rem;border-radius:50%;background:#ef4444;box-shadow:0 0 0 2px #0f172a}
 #screen-reports .screen-bar{position:relative}
 .rp-menu-btn{flex:none;min-width:2.4rem;width:2.4rem;height:2.4rem;border-radius:.8rem;background:#1e293b;color:#fff;font-size:1.25rem;border:0;display:flex;align-items:center;justify-content:center}
 .rp-pop.rp-secs{display:none!important;position:absolute;z-index:60;top:calc(100% + .35rem);inset-inline:0;background:#fff;padding:.5rem;border-radius:1rem;box-shadow:0 12px 30px rgba(0,0,0,.25);grid-template-columns:repeat(4,1fr)}
@@ -1517,6 +1518,7 @@ html.kn-lock,html.kn-lock body{overflow:hidden!important}html.kn-lock{scrollbar-
                 </button>
                 <button id="btn-logout" onclick="handleLogout()" class="hidden bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-xs font-bold px-3 py-1.5 rounded-xl transition">🚪 خروج</button>
                 <button id="ntf-bell" type="button" onclick="ntfOpen()" title="الإشعارات" aria-label="الإشعارات" class="hidden relative bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-base rounded-xl" style="width:2.4rem;height:2.4rem;align-items:center;justify-content:center">🔔<span id="ntf-n" class="gr-badge hidden" style="position:absolute;top:-.35rem;left:-.35rem;font-size:.65rem"></span></button>
+                <button id="btn-upd" onclick="updWin()" title="التحديثات" aria-label="التحديثات" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-base flex items-center justify-center rounded-xl transition" style="width:2.35rem;height:2.35rem">🔄</button>
                 <button id="btn-settings" onclick="openSettingsModal()" title="الإعدادات" aria-label="الإعدادات" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-base flex items-center justify-center rounded-xl transition" style="width:2.35rem;height:2.35rem">⚙️</button>
                 <button id="hdr-menu" class="hdr-menu" type="button" onclick="drawerOpen()" aria-label="القائمة">☰</button>
                 <div class="clock-box text-center">
@@ -10642,7 +10644,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
         // ---- نظام التحديثات: بطاقة بشرح مختصر + «تحديث الآن» / «لاحقاً» + تحقق يدوي من الإعدادات ----
         // عند إصدار تحديث: ارفع APP_VER هنا و VERSION في sw.js وحدّث version.json (الرقم والملاحظات)
         try { if (window.karniDesktop) document.documentElement.classList.add('is-desk'); } catch (e) {}
-        const APP_VER = 'v78';
+        const APP_VER = 'v79';
         var updInfo = null, updAvail = false, updBusy = false, updSwReady = false, updLastCheck = 0;
         function updLang() { try { return localStorage.getItem('app_lang') || 'ar'; } catch (e) { return 'ar'; } }
         function updSnoozed(v) { try { return Date.now() < +(localStorage.getItem('upd_snooze_' + v) || 0); } catch (e) { return false; } }
@@ -10652,7 +10654,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
         function updNotes(j) { const n = j && j.notes; if (!n) return []; if (Array.isArray(n)) return n; return n[updLang()] || n.ar || []; }
         function updStatus(msg) { const s = document.getElementById('upd-status'); if (s) s.textContent = msg; }
         function updMark(on) {
-            const b = document.getElementById('btn-settings'); if (b) b.classList.toggle('upd-dot', !!on); const hm = document.getElementById('hdr-menu'); if (hm) hm.classList.toggle('upd-dot', !!on);
+            const b = document.getElementById('btn-settings'); if (b) b.classList.toggle('upd-dot', !!on); const hm = document.getElementById('hdr-menu'); if (hm) hm.classList.toggle('upd-dot', !!on); const bu = document.getElementById('btn-upd'); if (bu) bu.classList.toggle('upd-dot', !!on);
             updStatus(on ? '🆕 ' + i18nT('يتوفر تحديث جديد') + (updInfo && updInfo.version && !updInfo.generic ? ' (' + updInfo.version + ')' : '') : i18nT('الإصدار الحالي') + ': ' + APP_VER);
         }
         function updShow(info, force) {
