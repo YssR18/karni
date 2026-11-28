@@ -1418,6 +1418,17 @@ html.dark .lb-box,html[data-theme="night"] .lb-box{background:#111b30;color:#e2e
 .lb-btn{border-radius:.9rem;padding:.8rem 1rem;font-weight:900;border:0;color:#fff;background:#2563eb}.lb-btn.g{background:#059669}.lb-btn.o{background:#475569}.lb-btn.r{background:#dc2626}
 .lb-row{border:1px solid #cbd5e1;border-radius:.9rem;padding:.55rem .75rem;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:.5rem}.lb-ov.full{padding:0}.lb-ov.full .lb-box{width:100%;max-width:none;height:100%;max-height:100%;border-radius:0}
 .lb-row .t{font-weight:900}.lb-row .a{display:flex;flex-direction:column;gap:.3rem}.lb-row .a button{padding:.25rem .8rem;font-size:.75rem;border-radius:.6rem;font-weight:800;border:0;color:#fff}
+
+/* v78 */
+#screen-reports .screen-bar{position:relative}
+.rp-menu-btn{flex:none;min-width:2.4rem;width:2.4rem;height:2.4rem;border-radius:.8rem;background:#1e293b;color:#fff;font-size:1.25rem;border:0;display:flex;align-items:center;justify-content:center}
+.rp-pop.rp-secs{display:none!important;position:absolute;z-index:60;top:calc(100% + .35rem);inset-inline:0;background:#fff;padding:.5rem;border-radius:1rem;box-shadow:0 12px 30px rgba(0,0,0,.25);grid-template-columns:repeat(4,1fr)}
+.rp-pop.rp-secs.open{display:grid!important}
+.dark .rp-pop.rp-secs{background:#0f172a}
+#rp-range>div:first-child{flex-wrap:nowrap!important;gap:.25rem!important;overflow-x:auto;justify-content:safe center!important}
+#rp-range>div:first-child .fn-btn{padding:.25rem .4rem!important;font-size:.68rem!important;white-space:nowrap;flex:0 0 auto}
+html.kn-lock,html.kn-lock body{overflow:hidden!important}html.kn-lock{scrollbar-gutter:stable}
+.fixed.inset-0,.fixed.inset-0 *,.lb-ov,.lb-ov *,.upd-ov,.drw-ov,.dlg-back,.dlg-back *,.vcd-ov,.vcd-ov *,body.sl-psheet .sl-left{overscroll-behavior:contain}
 </style>
 </head>
 <body class="text-slate-800 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
@@ -1835,10 +1846,11 @@ html.dark .lb-box,html[data-theme="night"] .lb-box{background:#111b30;color:#e2e
             <div class="screen-bar">
                 <div class="flex items-center gap-3">
                     <button onclick="showScreen('home')" class="btn-back">← العودة</button>
-                    <h2 class="text-xl font-extrabold text-slate-800 dark:text-slate-100">📈 <span>التقارير</span></h2>
+                    <div class="flex items-center gap-2"><h2 class="text-xl font-extrabold text-slate-800 dark:text-slate-100">📈 <span>التقارير</span></h2>
+                    <button type="button" id="rp-menu-btn" class="rp-menu-btn" onclick="rpMenu()" aria-label="الأقسام">☰</button></div>
                 </div>
+                <div id="rp-secs" class="rp-secs rp-pop"></div>
             </div>
-            <div id="rp-secs" class="rp-secs"></div>
             <div id="rp-subs" class="fn-tabs rp-subs"></div>
             <div id="rp-range" class="fn-card space-y-2.5">
                 <div class="flex flex-wrap gap-1.5">
@@ -8439,7 +8451,9 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
             const sb = document.getElementById('rp-subs'); sb.style.display = sec.subs.length < 2 ? 'none' : '';
             sb.innerHTML = sec.subs.map(k => `<button type="button" id="rp-tab-${k}" class="fn-tab sm ${k === rpT ? 'on' : ''}" onclick="rpTab('${k}')">${RP_SUB[k][0]} <span>${esc(i18nT(RP_SUB[k][1]))}</span></button>`).join('');
         }
-        function rpSecGo(k) { rpTab(RP_SECS.find(s => s.k === k).subs[0]); }
+        function rpMenu(f) { const e = document.getElementById('rp-secs'); e.classList.toggle('open', f === undefined ? !e.classList.contains('open') : f); }
+        document.addEventListener('click', e => { if (!e.target.closest || (!e.target.closest('#rp-secs') && !e.target.closest('#rp-menu-btn'))) { const x = document.getElementById('rp-secs'); if (x) x.classList.remove('open'); } });
+        function rpSecGo(k) { rpMenu(false); rpTab(RP_SECS.find(s => s.k === k).subs[0]); }
         function rpFSet(k, v) { rpF[k] = v; rpNewRes(); }
         function rpOpenP(sec, id) { state.activeSection = sec; openPersonDetail(id); showScreen('detail'); }
         const rpIn = (k, ph, list) => list
@@ -10628,7 +10642,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
         // ---- نظام التحديثات: بطاقة بشرح مختصر + «تحديث الآن» / «لاحقاً» + تحقق يدوي من الإعدادات ----
         // عند إصدار تحديث: ارفع APP_VER هنا و VERSION في sw.js وحدّث version.json (الرقم والملاحظات)
         try { if (window.karniDesktop) document.documentElement.classList.add('is-desk'); } catch (e) {}
-        const APP_VER = 'v77';
+        const APP_VER = 'v78';
         var updInfo = null, updAvail = false, updBusy = false, updSwReady = false, updLastCheck = 0;
         function updLang() { try { return localStorage.getItem('app_lang') || 'ar'; } catch (e) { return 'ar'; } }
         function updSnoozed(v) { try { return Date.now() < +(localStorage.getItem('upd_snooze_' + v) || 0); } catch (e) { return false; } }
@@ -11718,6 +11732,16 @@ async function lbRestore(id) {
         lbClose(); appAlert('✅ تمت الاستعادة.');
     } catch (e) { appAlert('فشلت الاستعادة: ' + (e && e.message || e)); }
 }
+
+/* قفل تمرير الخلفية عند فتح أي نافذة */
+(function () {
+    const SEL = '.fixed.inset-0:not(.hidden),.dlg-back,.lb-ov,.upd-ov,.vcd-ov:not(.hidden),.drw-ov:not(.hidden),body.sl-psheet';
+    let q = 0;
+    const sync = () => { q = 0; let on = false; try { on = [...document.querySelectorAll(SEL)].some(e => e === document.body || (e.offsetParent !== null || getComputedStyle(e).position === 'fixed') && getComputedStyle(e).display !== 'none'); } catch (e) { } document.documentElement.classList.toggle('kn-lock', on); };
+    const req = () => { if (!q) q = requestAnimationFrame(sync); };
+    new MutationObserver(req).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'style'] });
+    req();
+})();
 </script>
 </body>
 </html>
