@@ -1141,7 +1141,7 @@ html.has-side.side-mini .sn .gr-badge{position:absolute;top:.4rem;left:calc(50% 
 .fx-fd .r b.fx-red,.dark .fx-fd .r b.fx-red{color:#dc2626}.fx-fd .r b.fx-grn,.dark .fx-fd .r b.fx-grn{color:#059669;font-size:1.3rem}
 @media(max-width:640px){.tx-amt-in>span{align-items:flex-start!important;padding-top:.15rem}.tx-amt-in{min-height:5rem}}
 /* v72 */
-@media(min-width:641px){#hp-hero:not(.hp-mini) .hp-row{display:grid!important;grid-template-columns:1fr auto 1fr;align-items:center}#hp-hero:not(.hp-mini) .hp-bal{grid-column:2;grid-row:1;min-width:14rem}#hp-hero:not(.hp-mini) .hp-btns{grid-column:3;grid-row:1;justify-self:start}}
+#hp-hero.hp-mini .hp-bal{flex:1;text-align:center}#hp-hero.hp-mini .hp-bal #person-balance{text-align:center}
 .tx-row.tx-inv{cursor:pointer}
 .fx-mini{grid-template-columns:repeat(auto-fit,minmax(88px,1fr))!important}.fx-mini small{font-size:.8rem!important;font-weight:800;color:#475569!important;margin-bottom:.1rem}.dark .fx-mini small{color:#cbd5e1!important}.fx-mini b{font-size:1.1rem!important;font-weight:900!important}
 .fx-sw{position:relative;display:flex;flex:none;width:11rem;height:2.2rem;border-radius:999px;background:rgba(100,116,139,.18);border:1px solid rgba(100,116,139,.35);padding:0;overflow:hidden;cursor:pointer;direction:rtl}
@@ -1162,7 +1162,7 @@ html.has-side.side-mini .sn .gr-badge{position:absolute;top:.4rem;left:calc(50% 
 .app-header .brand-pill span:first-of-type{font-size:1.5rem}
 @media(max-width:640px){.app-header .brand-pill span:nth-of-type(2){font-size:1.35rem}}
 /* v63 */
-#hp-hero .hp-bal{text-align:center}#hp-hero #person-balance{font-size:3.1rem!important;line-height:1.1}#hp-hero #balance-label{text-align:center}
+#hp-hero #person-balance{font-size:3.1rem!important;line-height:1.1}
 @media(max-width:640px){#hp-hero #person-balance{font-size:2.3rem!important}}
 #hp-hero.hp-mini #person-balance{font-size:1.9rem!important;line-height:1.1;font-weight:900}
 @media(max-width:640px){#hp-hero.hp-mini #person-balance{font-size:1.55rem!important}#hp-hero.hp-mini .wk-head{flex:0 1 30%}#hp-hero.hp-mini .hp-t{display:none}#hp-hero.hp-mini .hp-btns button{width:2.1rem;height:2.1rem;padding:0!important;font-size:1.05rem!important;display:flex;align-items:center;justify-content:center}}
@@ -10632,7 +10632,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
         // ---- نظام التحديثات: بطاقة بشرح مختصر + «تحديث الآن» / «لاحقاً» + تحقق يدوي من الإعدادات ----
         // عند إصدار تحديث: ارفع APP_VER هنا و VERSION في sw.js وحدّث version.json (الرقم والملاحظات)
         try { if (window.karniDesktop) document.documentElement.classList.add('is-desk'); } catch (e) {}
-        const APP_VER = 'v75';
+        const APP_VER = 'v76';
         var updInfo = null, updAvail = false, updBusy = false, updSwReady = false, updLastCheck = 0;
         function updLang() { try { return localStorage.getItem('app_lang') || 'ar'; } catch (e) { return 'ar'; } }
         function updSnoozed(v) { try { return Date.now() < +(localStorage.getItem('upd_snooze_' + v) || 0); } catch (e) { return false; } }
