@@ -6904,10 +6904,10 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
             if (ic) ic.innerText = String((state.invoices || []).filter(x => ['sales', 'orders', 'purchases'].includes(x.type)).length);
             const oc = document.getElementById('home-inv-orders');
             const op = (state.invoices || []).filter(x => x.type === 'orders' && x.status !== 'archived').length;
-            if (oc) { oc.innerText = '📋 ' + i18nT('طلبات مفتوحة') + ': ' + op; oc.classList.toggle('hidden', !op); }
+            if (oc) { oc.innerText = '📋 ' + op; oc.title = i18nT('طلبات مفتوحة'); oc.classList.toggle('hidden', !op); }
             const nc = document.getElementById('home-inv-nop');
             const npc = (state.invoices || []).filter(x => x.type === 'purchases' && x.noParty).length;
-            if (nc) { nc.innerText = '⚠️ ' + i18nT('بدون مورّد') + ': ' + npc; nc.classList.toggle('hidden', !npc); }
+            if (nc) { nc.innerText = '⚠️ ' + npc; nc.title = i18nT('بدون مورّد'); nc.classList.toggle('hidden', !npc); }
             if (screenVisible('expenses')) renderExpenses();
             try { grnRefresh(); } catch (e) { console.warn(e); }
             const pc = document.getElementById('home-prod-count'); if (pc) pc.innerText = String(prodItems().length);
@@ -8440,7 +8440,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
             if (rpT === 'profit') {
                 const d = rpProfitData();
                 const rows = d.top.slice(0, 10).map(o => `<div class="fn-inv" style="cursor:default"><div class="flex-1 min-w-0"><div class="font-bold truncate" data-notr>${esc(o.name)}</div><div class="text-xs text-slate-500">${esc(i18nT('الكمية'))}: ${esc(fnNum(fnRound(o.qty)))} · ${esc(i18nT('المبيعات'))}: ${esc(A(fnRound(o.rev)))}</div></div><div class="fn-amt ${o.profit >= 0 ? 'text-emerald-600' : 'text-red-600'}" dir="ltr">${esc(A(fnRound(o.profit)))}</div></div>`).join('');
-                el.innerHTML = `<div class="fn-sum" style="grid-template-columns:repeat(2,1fr)">${rpBox('عدد الفواتير', d.n)}${rpBox('صافي المبيعات (بعد المرتجع)', esc(A(d.rev)))}${rpBox('تكلفة البضاعة المباعة', esc(A(d.cost)))}${rpBox('الربح الإجمالي', esc(A(d.gross)), d.gross >= 0 ? 'text-emerald-600' : 'text-red-600')}${rpBox('المصاريف', esc(A(d.exp)), 'text-red-600')}${d.inc ? rpBox('مداخيل أخرى', esc(A(d.inc)), 'text-emerald-600') : ''}${d.ret ? rpBox('مرتجعات الفترة', esc(A(d.ret)), 'text-red-600') : ''}${rpBox('صافي الربح', esc(A(d.net)), d.net >= 0 ? 'text-emerald-600' : 'text-red-600')}</div>`
+                el.innerHTML = ``
                     + (d.unk > 0 ? `<div class="text-xs text-amber-700 dark:text-amber-400 px-1">⚠️ ${esc(i18nT('مبيعات بقيمة'))} ${esc(A(d.unk))} ${esc(i18nT('لمنتجات بلا سعر شراء مسجَّل، لذا لم تُحسب في الربح. أضف سعر الشراء من قسم المنتجات.'))}</div>` : '')
                     + `<div class="font-bold text-sm text-slate-700 dark:text-slate-200 px-1 pt-1">${esc(i18nT('أكثر المنتجات ربحاً'))}</div>` + (rows || `<div class="text-center text-slate-400 py-6 text-sm">${esc(i18nT('لا توجد مبيعات في هذه الفترة'))}</div>`);
             } else if (rpT === 'stock') {
@@ -8939,11 +8939,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
         }
         function pendShare() {
             const L = pendList(); if (!L.length) { appAlert('لا توجد منتجات بانتظار التسعير 👌'); return; }
-            const groups = new Map();
-            L.forEach(p => { const inv = (state.invoices || []).find(x => (p.pending.invId && x.id === p.pending.invId) || (!p.pending.invId && x.number === p.pending.inv && x.type === 'purchases')); const k = inv ? inv.id : '_'; if (!groups.has(k)) groups.set(k, { inv, l: [] }); groups.get(k).l.push(p); });
-            const parts = []; groups.forEach(g => { if (g.inv) parts.push(pendMsg(g.inv, g.l)); });
-            if (!parts.length) { appAlert('لا توجد منتجات بانتظار التسعير 👌'); return; }
-            pendWaOpen(parts.join('\n\n━━━━━━━━\n\n'));
+            pendWaOpen('🔔 ' + i18nT('منتجات يجب تسعيرها') + ' (' + L.length + ')\n👇\n' + location.origin + location.pathname + '?go=pend');
         }
         // لوحة التسعير داخل صفحة فاتورة المشتريات
         function renderInvPend(x) {
@@ -8967,6 +8963,18 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
             if (a === 'wa') pendWaOpen(pendMsg(inv, l));
         }
         // ---- فتح رابط مباشر لفاتورة (?inv=ID) ----
+        let deepGo = (() => { try { return new URLSearchParams(location.search).get('go') || ''; } catch (e) { return ''; } })();
+        if (deepGo) {
+            try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
+            let tr2 = 0; const tm2 = setInterval(() => {
+                tr2++; const login = document.getElementById('screen-login');
+                if (tr2 > 240) { clearInterval(tm2); return; }
+                if (login && !login.classList.contains('hidden')) return;
+                if (!(state.products || []).length && tr2 < 20) return;
+                clearInterval(tm2);
+                if (deepGo === 'pend') { try { prodTab = 'pend'; openProducts(); } catch (e) { console.error(e); } }
+            }, 500);
+        }
         let deepInv = (() => { try { return new URLSearchParams(location.search).get('inv') || ''; } catch (e) { return ''; } })();
         if (deepInv) {
             try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
@@ -10676,7 +10684,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
         // ---- نظام التحديثات: بطاقة بشرح مختصر + «تحديث الآن» / «لاحقاً» + تحقق يدوي من الإعدادات ----
         // عند إصدار تحديث: ارفع APP_VER هنا و VERSION في sw.js وحدّث version.json (الرقم والملاحظات)
         try { if (window.karniDesktop) document.documentElement.classList.add('is-desk'); } catch (e) {}
-        const APP_VER = 'v82';
+        const APP_VER = 'v83';
         var updInfo = null, updAvail = false, updBusy = false, updSwReady = false, updLastCheck = 0;
         function updLang() { try { return localStorage.getItem('app_lang') || 'ar'; } catch (e) { return 'ar'; } }
         function updSnoozed(v) { try { return Date.now() < +(localStorage.getItem('upd_snooze_' + v) || 0); } catch (e) { return false; } }
