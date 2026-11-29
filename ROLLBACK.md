@@ -14,6 +14,7 @@ git push origin main
 ## الجدول
 | الإصدار | الرمز | التاريخ | الوصف |
 |---|---|---|---|
+| v83 | `7182421` | 2026-11-29 | pricing-list share sends direct link to pending products; compact home chips; remove profit summary card |
 | v82 | `aa46090` | 2026-11-28 | confirm dialogs and toasts always above windows |
 | v81 | `3a6ae3f` | 2026-11-28 | smooth animations (buttons, dialogs, menus, screens, rows) with on/off switch |
 | v80 | `d3cf6c6` | 2026-11-28 | update button inside settings tabs |
