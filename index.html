@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head>
+<head><script>try{var f=localStorage.getItem('karni_fs');if(f)document.documentElement.setAttribute('data-fs',f)}catch(e){}</script>
     <meta charset="UTF-8">
     <script>
         (function () { try { var t = localStorage.getItem('app_theme'), h = document.documentElement; if (t && t !== 'classic' && t !== 'glass') { h.setAttribute('data-theme', t); if (t !== 'calm') h.classList.add('dark'); } if (localStorage.getItem('app_lite') === '1') h.classList.add('lite'); if (localStorage.getItem('app_side') === '1') h.classList.add('has-side'); if (localStorage.getItem('app_quick') === '1') h.classList.add('has-quick'); } catch (e) {} })();
@@ -1454,6 +1454,16 @@ html:not(.no-anim) #inv-list>:nth-child(n+4),html:not(.no-anim) #prod-list>:nth-
 
 /* v82 stacking: dialogs/toasts/dropdowns above every window */
 .dlg-back{z-index:9800!important}.app-toast{z-index:9900!important}.cb-pop{z-index:9850!important}
+
+/* v84 font size (phone) */
+.fs-only{display:none!important}
+@media(max-width:640px){
+ .fs-only:not(.hidden){display:block!important}
+ html[data-fs="xs"]{font-size:78%}html[data-fs="s"]{font-size:88%}html[data-fs="l"]{font-size:112%}
+ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+}
+.fs-row{display:flex;gap:.4rem}.fs-row button{flex:1;border:1px solid #cbd5e1;border-radius:.8rem;padding:.55rem .2rem;font-weight:800;background:transparent;color:inherit}
+.fs-row button.on{background:#2563eb;color:#fff;border-color:#2563eb}
 </style>
 </head>
 <body class="text-slate-800 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
@@ -2464,6 +2474,11 @@ html:not(.no-anim) #inv-list>:nth-child(n+4),html:not(.no-anim) #prod-list>:nth-
                         <input type="checkbox" id="input-anim" onchange="animSet(this.checked)" class="sr-only peer">
                         <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer dark:bg-slate-700 tgl-track after:content-[''] after:absolute after:top-[2px] after:right-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:-translate-x-full peer-checked:bg-blue-600"></div>
                     </label>
+                </div>
+                <div data-stab="app" class="fs-only border-b dark:border-slate-700 py-3 space-y-2">
+                    <div class="text-sm font-bold text-slate-700 dark:text-slate-300">🔠 حجم خط التطبيق (الهاتف)</div>
+                    <div class="fs-row" id="fs-row"><button type="button" data-v="xs" onclick="fsSet('xs')">صغير جداً</button><button type="button" data-v="s" onclick="fsSet('s')">صغير</button><button type="button" data-v="" onclick="fsSet('')">عادي</button><button type="button" data-v="l" onclick="fsSet('l')">كبير</button></div>
+                    <div class="text-xs text-slate-500 dark:text-slate-400">إن كان خط هاتفك كبيراً أو عريضاً ويتداخل مع الشاشات فاختر «صغير» أو «صغير جداً».</div>
                 </div>
                 <div data-stab="ntf" id="ntf-box" class="fn-card space-y-3"></div>
                 <div data-stab="warn" id="warn-box" class="fn-card space-y-3"></div>
@@ -5240,7 +5255,7 @@ html:not(.no-anim) #inv-list>:nth-child(n+4),html:not(.no-anim) #prod-list>:nth-
             tabs.forEach(b => b.classList.toggle('on', b.dataset.st === t));
             if (t === 'ntf') { try { ntfSettingsRender(); } catch (e) {} }
             if (t === 'warn') { try { warnSettingsRender(); } catch (e) {} }
-            if (t === 'app') { try { animApply(); } catch (e) {} }
+            if (t === 'app') { try { animApply(); fsApply(); } catch (e) {} }
             const sc = document.querySelector('#form-settings .st-scroll'); if (sc) sc.scrollTop = 0;
         }
         function openSettingsModal() {
@@ -9607,7 +9622,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
                     const mt = fnRound(mtot[ym] || 0);
                     html += `<div class="iv-mh"><span>${esc(monthLabel(ym))}</span><span>${esc(formatAmount(mt))}</span></div>`;
                 }
-                const badge = x.type === 'orders' ? (x.status === 'archived' ? `<span class="od-box gray">${esc(i18nT('مؤرشفة'))}</span>` : (x.prep === 'new' ? `<span class="od-box warn">⏳ ${esc(i18nT('قيد التجهيز'))}</span>` : x.prep === 'ready' ? `<span class="od-box paid">✅ ${esc(i18nT('جاهزة'))}${x.prepLoc ? ' · ' + esc(x.prepLoc) : ''}</span>` : `<span class="od-box blue">${esc(i18nT('طلب مفتوح'))}</span>`))
+                const badge = x.type === 'orders' ? (x.status === 'archived' ? `<span class="od-box ${x.cancel ? 'warn' : 'gray'}">${esc(i18nT(x.cancel ? 'ملغاة من المخزن' : 'مؤرشفة'))}</span>` : (x.prep === 'new' ? `<span class="od-box warn">⏳ ${esc(i18nT('قيد التجهيز'))}</span>` : x.prep === 'ready' ? `<span class="od-box paid">✅ ${esc(i18nT('جاهزة'))}${x.prepLoc ? ' · ' + esc(x.prepLoc) : ''}</span>` : `<span class="od-box blue">${esc(i18nT('طلب مفتوح'))}</span>`))
                     : x.noParty ? `<span class="od-box warn">⚠️ <span>${esc(i18nT('بدون مورّد'))}</span></span>` : (x.pay === 'credit' ? `<span class="od-box unpaid">${esc(i18nT('غير خالص'))}</span>` : `<span class="od-box paid">${esc(i18nT('خالص'))}</span>`);
                 const n = (x.items || []).length;
                 html += `<div class="iv-card t-${x.type}" onclick="openInvView('${x.id}')"><div class="nt-body" style="min-width:0"><div class="iv-nm" data-notr>${esc(invNm(x))}</div>
@@ -9887,7 +9902,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
             document.getElementById('invview-doc').innerHTML = invoiceHtml(x); renderInvPend(x);
             { const dv = document.getElementById('invview-doc'); let pb = document.getElementById('invview-prep'); if (!pb) { pb = document.createElement('div'); pb.id = 'invview-prep'; dv.parentNode.insertBefore(pb, dv); }
               pb.className = x.type === 'orders' && x.prep && x.status !== 'archived' ? 'ord-prep ' + (x.prep === 'ready' ? 'ready' : 'wait') : 'hidden';
-              pb.innerHTML = x.type === 'orders' && x.prep && x.status !== 'archived' ? (x.prep === 'ready' ? `✅ <b>${esc(i18nT('الطلبية جاهزة'))}</b>${x.prepLoc ? ' — ' + esc(i18nT('مكان التخزين')) + ': <b data-notr>' + esc(x.prepLoc) + '</b>' : ''}${x.prepBy ? ' <small data-notr>· ' + esc(x.prepBy) + '</small>' : ''}` : `⏳ ${esc(i18nT('الطلبية عند عامل المخزن قيد التجهيز'))}`) : ''; }
+              pb.innerHTML = x.type === 'orders' && x.prep && x.status !== 'archived' ? (x.prep === 'ready' ? `✅ <b>${esc(i18nT('الطلبية جاهزة'))}</b>${x.prepLoc ? ' — ' + esc(i18nT('مكان التخزين')) + ': <b data-notr>' + esc(x.prepLoc) + '</b>' : ''}${x.prepBy ? ' <small data-notr>· ' + esc(x.prepBy) + '</small>' : ''}` : `⏳ ${esc(i18nT('الطلبية عند عامل المخزن قيد التجهيز'))}`) + (x.whNote ? `<div data-notr>🏭 ${esc(x.whNote)}</div>` : '') : ''; }
             { const pb2 = document.getElementById('invview-prep'); if (pb2 && x.type === 'orders' && x.delivered) { pb2.className = 'ord-prep ready'; pb2.innerHTML = `🚚 <b>${esc(i18nT('سُلّمت إلى'))}</b> <span data-notr>${esc(x.delivered.name || '')}</span>${x.delivered.phone ? ' <small data-notr dir="ltr">· ' + esc(x.delivered.phone) + '</small>' : ''}${x.delivered.note ? ' — ' + esc(x.delivered.note) : ''}${x.delivered.at ? ' <small>· ' + esc(new Date(x.delivered.at).toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' })) + '</small>' : ''}`; } }
             const b = [`<button class="fn-btn primary" onclick="printInvoice()">🖨️ طباعة / PDF</button>`, `<button class="fn-btn ok" onclick="invoiceWhatsApp()">📲 إرسال عبر واتساب</button>`];
             if (x.type === 'orders' && x.status !== 'archived') {
@@ -10684,7 +10699,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
         // ---- نظام التحديثات: بطاقة بشرح مختصر + «تحديث الآن» / «لاحقاً» + تحقق يدوي من الإعدادات ----
         // عند إصدار تحديث: ارفع APP_VER هنا و VERSION في sw.js وحدّث version.json (الرقم والملاحظات)
         try { if (window.karniDesktop) document.documentElement.classList.add('is-desk'); } catch (e) {}
-        const APP_VER = 'v83';
+        const APP_VER = 'v84';
         var updInfo = null, updAvail = false, updBusy = false, updSwReady = false, updLastCheck = 0;
         function updLang() { try { return localStorage.getItem('app_lang') || 'ar'; } catch (e) { return 'ar'; } }
         function updSnoozed(v) { try { return Date.now() < +(localStorage.getItem('upd_snooze_' + v) || 0); } catch (e) { return false; } }
@@ -10946,6 +10961,30 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
             if (!loc) { appAlert('اكتب مكان تخزين الطلبية.'); return; }
             finSave('invoices', { ...o, prep: 'ready', prepLoc: loc, prepBy: (me && me.name) || '', prepAt: Date.now() }); renderGrn(); appToast('✅ ' + i18nT('الطلبية جاهزة — أُبلغ العامل الرئيسي'));
         }
+        function ordEdit(id) {
+            const o = invById(id); if (!o || !(grnCanCount() || isOwner())) return;
+            const rows = (o.items || []).map((i, k) => `<div class="lb-row" id="oe-r${k}"><div class="t" data-notr style="flex:1;min-width:0">${esc(i.name)}${+i.uq > 1 ? ' <small>(' + esc(i.uqName || i.unit || '×' + i.uq) + ')</small>' : ''}</div><input type="number" inputmode="decimal" min="0" step="any" class="fn-in" style="width:5.5rem" id="oe-q${k}" value="${esc(i.qty)}"><button type="button" class="lb-btn r" style="padding:.4rem .7rem" onclick="const r=document.getElementById('oe-r${k}');r.dataset.del=r.dataset.del?'':'1';r.style.opacity=r.dataset.del?.35:1;document.getElementById('oe-q${k}').value=r.dataset.del?0:'${esc(i.qty)}'">✕</button></div>`).join('');
+            lbShell(`<div class="flex justify-between items-center"><h3>✏️ ${esc(i18nT('تعديل الطلبية'))} <span data-notr>${esc(o.number || '')}</span></h3><button class="lb-btn o" style="padding:.3rem .7rem" onclick="lbClose()">✕</button></div>
+                <small>${esc(i18nT('غيّر الكمية أو احذف منتجاً لا يتوفر (✕). تعود الطلبية إلى «بانتظار التجهيز» ويُرى التعديل عند العامل الرئيسي.'))}</small>${rows}
+                <input id="oe-note" class="fn-in" placeholder="${esc(i18nT('ملاحظة للعامل الرئيسي (مثلاً: المنتج غير متوفر)'))}" value="${esc(o.whNote || '')}">
+                <button class="lb-btn g" onclick="ordEditSave('${o.id}')">💾 ${esc(i18nT('حفظ التعديل'))}</button>`, true);
+        }
+        function ordEditSave(id) {
+            const o = invById(id); if (!o) return;
+            const items = []; (o.items || []).forEach((i, k) => { const r = document.getElementById('oe-r' + k), q = fnRound(document.getElementById('oe-q' + k).value); if (r && !r.dataset.del && q > 0) items.push({ ...i, qty: q }); });
+            if (!items.length) { appAlert('لم يبق أي منتج في الطلبية. استعمل زر «حذف» لإلغائها.'); return; }
+            const subtotal = invSubtotal(items), total = invCalcTotal(items, o.discount || 0), st = actorStamp();
+            finSave('invoices', { ...o, items, subtotal, total, prep: 'new', prepAt: null, whNote: document.getElementById('oe-note').value.trim(), whEdit: { by: st.by || (me && me.name) || '', at: Date.now() } });
+            lbClose(); appToast('✔ ' + i18nT('تم تعديل الطلبية'));
+        }
+        async function ordCancel(id) {
+            const o = invById(id); if (!o) return;
+            if (isOwner() || (canDelete() && canEditF('invoices'))) { await invDelete(id); try { renderGrn(); } catch (e) { } return; }
+            if (!await appConfirm(i18nT('إلغاء هذه الطلبية؟ ستُنقل إلى الأرشيف ويُرى الإلغاء عند العامل الرئيسي.'))) return;
+            const st = actorStamp();
+            finSave('invoices', { ...o, status: 'archived', prep: null, prepAt: null, cancel: { by: st.by || (me && me.name) || '', at: Date.now() } });
+            appToast('🗑️ ' + i18nT('أُلغيت الطلبية')); try { renderGrn(); } catch (e) { }
+        }
         function ordReopen(id) { const o = invById(id); if (!o) return; finSave('invoices', { ...o, prep: 'new', prepAt: null }); renderGrn(); }
         // الطلبية الجاهزة تُشعِر مرة واحدة: تزول النقطة بمجرد فتح تبويب الطلبيات
         function ordSeenGet() { try { return JSON.parse(localStorage.getItem('karni_ord_seen') || '[]'); } catch (e) { return []; } }
@@ -10973,7 +11012,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
             return sw + dl + L.map(o => {
                 const items = (o.items || []).map(i => { const sh = shelfText(i.name); return `<div class="gr-oi"><b>${esc(fnNum(i.qty))}</b> × <span data-notr>${esc(i.name)}</span>${sh ? ` <small class="gr-sh" data-notr>📍 ${esc(sh)}</small>` : ''}</div>`; }).join('');
                 const act = o.prep === 'new' ? (grnCanCount() ? `<div class="gr-ol"><input id="ordloc-${o.id}" class="fn-in" list="ord-locs" placeholder="${esc(i18nT('مكان تخزين الطلبية (رف، مخزن، ...)'))}"><button class="fn-btn ok" onclick="ordReady('${o.id}')">✅ ${esc(i18nT('تم التجهيز'))}</button></div>` : '') : `<div class="gr-ol"><span>✅ ${esc(i18nT('جاهزة'))} — ${esc(i18nT('المكان'))}: <b data-notr>${esc(o.prepLoc || '')}</b></span>${grnCanCount() ? `<button class="fn-btn" onclick="ordReopen('${o.id}')">↩️</button>` : ''}${(grnCanEnter() || grnCanCount()) ? `<button class="fn-btn ok" onclick="ordDeliver('${o.id}')">🚚 ${esc(i18nT('تسليم'))}</button>` : ''}</div>`;
-                return `<div class="fn-inv gr-card ${o.prep === 'new' ? 'gr-me' : ''}" style="cursor:default"><div class="gr-top gr-ordtop" style="cursor:default"><div class="gr-on font-bold" data-notr>${esc(o.number)}${o.date ? ` <small class="gr-od">· ${esc(isoToDisplay(o.date))}</small>` : ''}</div><div class="gr-cn font-bold" data-notr>${esc(o.name || i18nT('زبون'))}</div><span class="gr-chip ${o.prep === 'new' ? 'a' : 'g'}">${o.prep === 'new' ? '⏳ ' + esc(i18nT('بانتظار التجهيز')) : '✅ ' + esc(i18nT('جاهزة'))}</span></div><div class="gr-body"><div class="gr-ordgrid"><div class="gr-oitems">${items}</div>${o.notes ? `<div class="gr-note">📝 ${esc(o.notes)}</div>` : ''}</div>${act}</div></div>`;
+                return `<div class="fn-inv gr-card ${o.prep === 'new' ? 'gr-me' : ''}" style="cursor:default"><div class="gr-top gr-ordtop" style="cursor:default"><div class="gr-on font-bold" data-notr>${esc(o.number)}${o.date ? ` <small class="gr-od">· ${esc(isoToDisplay(o.date))}</small>` : ''}</div><div class="gr-cn font-bold" data-notr>${esc(o.name || i18nT('زبون'))}</div><span class="gr-chip ${o.prep === 'new' ? 'a' : 'g'}">${o.prep === 'new' ? '⏳ ' + esc(i18nT('بانتظار التجهيز')) : '✅ ' + esc(i18nT('جاهزة'))}</span></div><div class="gr-body"><div class="gr-ordgrid"><div class="gr-oitems">${items}</div>${o.notes ? `<div class="gr-note">📝 ${esc(o.notes)}</div>` : ''}${o.whNote ? `<div class="gr-note">🏭 ${esc(o.whNote)}</div>` : ''}</div>${act}${(grnCanCount() || isOwner()) ? `<div class="flex gap-2 mt-2"><button type="button" class="fn-btn flex-1" onclick="ordEdit('${o.id}')">✏️ ${esc(i18nT('تعديل'))}</button><button type="button" class="fn-btn flex-1" style="color:#dc2626" onclick="ordCancel('${o.id}')">🗑️ ${esc(i18nT('حذف'))}</button></div>` : ''}</div></div>`;
             }).join('');
         }
         // ---- نقل السلع بين المخازن (عامل المخزن) ----
@@ -11790,6 +11829,10 @@ function animOn() { try { const v = localStorage.getItem('karni_anim'); if (v ==
 function animApply() { document.documentElement.classList.toggle('no-anim', !animOn()); const c = document.getElementById('input-anim'); if (c) c.checked = animOn(); }
 function animSet(v) { try { localStorage.setItem('karni_anim', v ? '1' : '0'); } catch (e) { } animApply(); }
 animApply();
+
+function fsApply() { let v = ''; try { v = localStorage.getItem('karni_fs') || ''; } catch (e) { } if (v) document.documentElement.setAttribute('data-fs', v); else document.documentElement.removeAttribute('data-fs'); document.querySelectorAll('#fs-row button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); }
+function fsSet(v) { try { localStorage.setItem('karni_fs', v); } catch (e) { } fsApply(); }
+fsApply();
 </script>
 </body>
 </html>
