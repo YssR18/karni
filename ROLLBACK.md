@@ -14,6 +14,7 @@ git push origin main
 ## الجدول
 | الإصدار | الرمز | التاريخ | الوصف |
 |---|---|---|---|
+| v84 | `636bc0c` | 2026-11-30 | phone font size option; warehouse can edit/cancel orders |
 | v83 | `7182421` | 2026-11-29 | pricing-list share sends direct link to pending products; compact home chips; remove profit summary card |
 | v82 | `aa46090` | 2026-11-28 | confirm dialogs and toasts always above windows |
 | v81 | `3a6ae3f` | 2026-11-28 | smooth animations (buttons, dialogs, menus, screens, rows) with on/off switch |
