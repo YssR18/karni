@@ -14,6 +14,7 @@ git push origin main
 ## الجدول
 | الإصدار | الرمز | التاريخ | الوصف |
 |---|---|---|---|
+| v92 | `82d42d8` | 2026-12-01 | payment dialog wording, warning beside stock, custom product suggest list with wheel scroll |
 | v91 | `08f2185` | 2026-12-01 | invoice price type, paid amount, payment dialog on save, per-item note, smaller fields |
 | v90 | `acfdf0a` | 2026-12-01 | WebP 480px photos with total space budget |
 | v89 | `465884a` | 2026-12-01 | photo limit 10, 28KB each |
