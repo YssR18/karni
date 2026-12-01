@@ -1,1 +1,1 @@
-{"version": "v94", "date": "2026-11-28", "notes": {"ar": ["صور فاتورة الوصول: دقة وجودة أعلى بكثير (حتى 960 بكسل)."], "fr": ["Photos plus nettes."], "en": ["Sharper arrival photos."]}}
+{"version": "v95", "date": "2026-11-28", "notes": {"ar": ["إصلاح إعادة تشغيل التطبيق عند التقاط عدة صور: تقليل استهلاك الذاكرة، مصغّرات خفيفة، وحفظ مسودة الصور."], "fr": ["Correctif: redémarrage lors de plusieurs photos."], "en": ["Fix: restart when taking many photos (memory)."]}}

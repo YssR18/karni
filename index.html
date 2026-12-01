@@ -10814,7 +10814,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
         // ---- نظام التحديثات: بطاقة بشرح مختصر + «تحديث الآن» / «لاحقاً» + تحقق يدوي من الإعدادات ----
         // عند إصدار تحديث: ارفع APP_VER هنا و VERSION في sw.js وحدّث version.json (الرقم والملاحظات)
         try { if (window.karniDesktop) document.documentElement.classList.add('is-desk'); } catch (e) {}
-        const APP_VER = 'v94';
+        const APP_VER = 'v95';
         var updInfo = null, updAvail = false, updBusy = false, updSwReady = false, updLastCheck = 0;
         function updLang() { try { return localStorage.getItem('app_lang') || 'ar'; } catch (e) { return 'ar'; } }
         function updSnoozed(v) { try { return Date.now() < +(localStorage.getItem('upd_snooze_' + v) || 0); } catch (e) { return false; } }
@@ -10977,7 +10977,8 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
         let grnEd = null;
         function grnEditInvoice(id) {
             const x = invById(id); if (!x || !(x.st === 'arrived' ? grnCanEnter() : isOwner())) return;
-            grnEd = { id, lines: (x.lines || []).filter(l => !l.extra).map(l => ({ name: l.name, qty: l.qty, price: l.price, ph: l.ph || '' })) };
+            grnEd = { id, lines: (x.lines || []).filter(l => !l.extra).map(l => ({ name: l.name, qty: l.qty, price: l.price, ph: l.ph || '', th: l.th || '' })) };
+            try { const dr = JSON.parse(sessionStorage.getItem('grn_ed_' + id) || 'null'); if (Array.isArray(dr) && dr.some(l => l.ph)) grnEd.lines = dr; } catch (e) { }
             if (!grnEd.lines.length) grnEd.lines.push({ name: '', qty: '', price: '' });
             grnEdDraw(x);
         }
@@ -10988,21 +10989,22 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
                 <input id="gre-supn" class="fn-in" value="${esc(x.partyId ? '' : (x.sup || ''))}" placeholder="${esc(i18nT('أو اكتب اسم المورّد'))}">
                 <datalist id="gre-prods">${(typeof prodItems === 'function' ? prodItems() : []).map(p => `<option value="${esc(p.name)}">`).join('')}</datalist>
                 <div class="gr-ln gr-hd"><span>${esc(i18nT('المنتج'))}</span><span>${esc(i18nT('الكمية'))}</span><span>${esc(i18nT('سعر الشراء'))}</span><span></span><span></span></div>
-                <div id="gre-lines">${grnEd.lines.map((l, i) => `<div class="gr-ln"><input class="fn-in" data-dl="gre-prods" value="${esc(l.name)}" oninput="grnEd.lines[${i}].name=this.value" placeholder="${esc(i18nT('المنتج'))}"><input class="fn-in" type="number" inputmode="decimal" min="0" step="any" value="${esc(l.qty)}" oninput="grnEd.lines[${i}].qty=this.value"><input class="fn-in" type="number" inputmode="decimal" min="0" step="any" value="${esc(l.price)}" oninput="grnEd.lines[${i}].price=this.value"><button type="button" class="gr-cam" onclick="grnPhPick(${i})" aria-label="📷">${l.ph ? `<img src="${l.ph}" alt="">` : '📷'}</button><button type="button" class="fn-x" onclick="grnEdDel(${i})">✕</button></div>`).join('')}</div>
+                <div id="gre-lines">${grnEd.lines.map((l, i) => `<div class="gr-ln"><input class="fn-in" data-dl="gre-prods" value="${esc(l.name)}" oninput="grnEd.lines[${i}].name=this.value" placeholder="${esc(i18nT('المنتج'))}"><input class="fn-in" type="number" inputmode="decimal" min="0" step="any" value="${esc(l.qty)}" oninput="grnEd.lines[${i}].qty=this.value"><input class="fn-in" type="number" inputmode="decimal" min="0" step="any" value="${esc(l.price)}" oninput="grnEd.lines[${i}].price=this.value"><button type="button" class="gr-cam" onclick="grnPhPick(${i})" aria-label="📷">${l.ph ? `<img src="${l.th || l.ph}" alt="">` : '📷'}</button><button type="button" class="fn-x" onclick="grnEdDel(${i})">✕</button></div>`).join('')}</div>
                 <input type="file" id="gre-file" accept="image/*" capture="environment" style="display:none" onchange="grnPhGot(this)">
                 <small class="gr-phn">📷 ${grnEd.lines.filter(l => l.ph).length}/${GRN_PH_MAX}</small>
                 <button type="button" class="fn-btn" onclick="grnEdAdd()">➕ ${esc(i18nT('إضافة سطر'))}</button>
-                <div class="flex gap-2"><button type="button" class="fn-btn primary flex-1" onclick="grnEdSave()">📤 ${esc(i18nT('حفظ وإرسال لعامل المخزن'))}</button><button type="button" class="fn-btn" onclick="grnClose()">${esc(i18nT('إلغاء'))}</button></div></div>`;
+                <div class="flex gap-2"><button type="button" class="fn-btn primary flex-1" onclick="grnEdSave()">📤 ${esc(i18nT('حفظ وإرسال لعامل المخزن'))}</button><button type="button" class="fn-btn" onclick="try{sessionStorage.removeItem('grn_ed_'+grnEd.id)}catch(e){}grnClose()">${esc(i18nT('إلغاء'))}</button></div></div>`;
             m.classList.remove('hidden');
         }
         function grnEdAdd() { grnEd.lines.push({ name: '', qty: '', price: '', ph: '' }); grnEdDraw(invById(grnEd.id)); }
         function grnEdDel(i) { grnEd.lines.splice(i, 1); if (!grnEd.lines.length) grnEd.lines.push({ name: '', qty: '', price: '' }); grnEdDraw(invById(grnEd.id)); }
         function grnEdSave() {
             const x = invById(grnEd.id); if (!x) return;
-            const lines = grnEd.lines.filter(l => (l.name || '').trim() && +l.qty > 0).map(l => ({ name: l.name.trim(), qty: fnRound(+l.qty), price: l.price === '' ? '' : fnRound(+l.price), got: '', ...(l.ph ? { ph: l.ph } : {}) }));
+            const lines = grnEd.lines.filter(l => (l.name || '').trim() && +l.qty > 0).map(l => ({ name: l.name.trim(), qty: fnRound(+l.qty), price: l.price === '' ? '' : fnRound(+l.price), got: '', ...(l.ph ? { ph: l.ph, th: l.th || '' } : {}) }));
             if (!lines.length) { appAlert('أضف سطراً واحداً على الأقل (المنتج والكمية).'); return; }
             const sid = document.getElementById('gre-sup').value, su = (state.suppliers || []).find(s => s.id === sid);
             const sup = su ? su.name : document.getElementById('gre-supn').value.trim() || x.sup || '';
+            try { sessionStorage.removeItem('grn_ed_' + grnEd.id); } catch (e) { }
             grnSaveDoc(x, 'invoiced', '', { lines, sup, partyId: su ? su.id : '', invBy: (me && me.name) || '', invAt: Date.now(), cntNote: '' });
             grnClose(); appToast('✔ ' + i18nT('أُرسلت الفاتورة لعامل المخزن'));
         }
@@ -11013,30 +11015,36 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
             const l = grnEd.lines[i]; if (!l) return;
             if (l.ph) { grnPhView(i); return; }
             if (grnEd.lines.filter(z => z.ph).length >= GRN_PH_MAX || GRN_PH_BUDGET - grnPhUsed(-1) < GRN_PH_MIN) { grnPhFull(); return; }
-            const f = document.getElementById('gre-file'); f.dataset.i = i; f.value = ''; f.click();
+            const f = document.getElementById('gre-file'); f.dataset.i = i; f.value = ''; window.__camAt = Date.now(); f.click();
         }
-        function grnPhGot(inp) {
+        async function grnPhGot(inp) {
             const i = +inp.dataset.i, f = inp.files && inp.files[0]; if (!f || !grnEd.lines[i]) return;
-            const url = URL.createObjectURL(f), im = new Image();
-            im.onload = () => {
-                const w = im.width, h = im.height, left = GRN_PH_BUDGET - grnPhUsed(i), cap = Math.min(95000, left);
+            const url = URL.createObjectURL(f); let bm = null, im = null;
+            try {
+                im = await new Promise((ok, no) => { const m = new Image(); m.onload = () => ok(m); m.onerror = no; m.src = url; });
+                const w = im.naturalWidth, h = im.naturalHeight, left = GRN_PH_BUDGET - grnPhUsed(i), cap = Math.min(95000, left);
                 let sc = Math.min(1, 960 / Math.max(w, h)), q = .8, out = '';
+                const tw = Math.max(1, Math.round(w * sc)), thh = Math.max(1, Math.round(h * sc));
+                try { bm = await createImageBitmap(im, { resizeWidth: tw, resizeHeight: thh, resizeQuality: 'high' }); } catch (e) { bm = null; }
+                const srcImg = bm || im, sw = bm ? bm.width : w, sh = bm ? bm.height : h; let s2 = bm ? 1 : sc;
                 for (let k = 0; k < 14; k++) {
-                    const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * sc)); c.height = Math.max(1, Math.round(h * sc));
-                    const cx = c.getContext('2d'); cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high'; cx.drawImage(im, 0, 0, c.width, c.height);
+                    const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(sw * s2)); c.height = Math.max(1, Math.round(sh * s2));
+                    const cx = c.getContext('2d'); cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high'; cx.drawImage(srcImg, 0, 0, c.width, c.height);
                     out = c.toDataURL('image/webp', q); if (out.indexOf('data:image/webp') !== 0) out = c.toDataURL('image/jpeg', q);
+                    c.width = c.height = 0;
                     if (out.length <= cap) break;
-                    if (q > .5) q -= .07; else sc *= .88;
+                    if (q > .5) q -= .07; else s2 *= .88;
                 }
-                URL.revokeObjectURL(url);
                 if (out.length > cap) { appAlert('تعذّر ضغط الصورة بالقدر الكافي، حاول مرة أخرى.'); return; }
-                grnEd.lines[i].ph = out; grnEdDraw(invById(grnEd.id));
+                const tc = document.createElement('canvas'), tr = 96 / Math.max(sw, sh); tc.width = Math.max(1, Math.round(sw * tr)); tc.height = Math.max(1, Math.round(sh * tr));
+                tc.getContext('2d').drawImage(srcImg, 0, 0, tc.width, tc.height); const th = tc.toDataURL('image/jpeg', .6); tc.width = tc.height = 0;
+                grnEd.lines[i].ph = out; grnEd.lines[i].th = th; grnEdDraft(); grnEdDraw(invById(grnEd.id));
                 if (grnEd.lines.filter(z => z.ph).length >= GRN_PH_MAX || GRN_PH_BUDGET - grnPhUsed(-1) < GRN_PH_MIN) appToast('📷 ' + i18nT('وصلت للحد الأقصى من الصور'));
-            };
-            im.onerror = () => { URL.revokeObjectURL(url); appAlert('تعذّر قراءة الصورة.'); };
-            im.src = url;
+            } catch (e) { appAlert('تعذّر قراءة الصورة.'); }
+            finally { if (bm && bm.close) bm.close(); if (im) im.src = ''; URL.revokeObjectURL(url); inp.value = ''; }
         }
-        function grnPhRm(i) { if (grnEd && grnEd.lines[i]) { grnEd.lines[i].ph = ''; lbClose(); grnEdDraw(invById(grnEd.id)); } }
+        function grnEdDraft() { try { if (grnEd && grnEd.lines.some(l => l.ph)) sessionStorage.setItem('grn_ed_' + grnEd.id, JSON.stringify(grnEd.lines)); else sessionStorage.removeItem('grn_ed_' + grnEd.id); } catch (e) { } }
+        function grnPhRm(i) { if (grnEd && grnEd.lines[i]) { grnEd.lines[i].ph = ''; grnEd.lines[i].th = ''; grnEdDraft(); lbClose(); grnEdDraw(invById(grnEd.id)); } }
         function grnPhView(i) {
             const l = grnEd.lines[i]; if (!l || !l.ph) return;
             lbShell(`<div class="flex justify-between items-center"><h3 data-notr>${esc(l.name || '📷')}</h3><button class="lb-btn o" style="padding:.3rem .7rem" onclick="lbClose()">✕</button></div><img src="${l.ph}" alt="" style="width:100%;border-radius:.75rem"><button class="lb-btn r" onclick="grnPhRm(${i})">🗑️ حذف الصورة</button>`);
@@ -11048,7 +11056,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
         function grnPhFull() {
             lbShell(`<div class="flex justify-between items-center"><h3>⚠️ وصلت للحد الأقصى للصور</h3><button class="lb-btn o" style="padding:.3rem .7rem" onclick="lbClose()">✕</button></div>
                 <small>الحد الأقصى ${GRN_PH_MAX} صور (أو اكتمال المساحة المخصصة لها) لكل فاتورة حفاظاً على المساحة. لالتقاط صورة جديدة احذف إحدى الصور الملتقطة:</small>
-                ${grnEd.lines.map((l, i) => l.ph ? `<div class="flex items-center gap-2" style="margin:.3rem 0"><img src="${l.ph}" alt="" style="width:3.2rem;height:3.2rem;object-fit:cover;border-radius:.5rem"><span class="flex-1" data-notr>${esc(l.name || '—')}</span><button class="lb-btn r" style="padding:.3rem .6rem" onclick="grnPhRm(${i})">🗑️ حذف</button></div>` : '').join('')}`);
+                ${grnEd.lines.map((l, i) => l.ph ? `<div class="flex items-center gap-2" style="margin:.3rem 0"><img src="${l.th || l.ph}" alt="" style="width:3.2rem;height:3.2rem;object-fit:cover;border-radius:.5rem"><span class="flex-1" data-notr>${esc(l.name || '—')}</span><button class="lb-btn r" style="padding:.3rem .6rem" onclick="grnPhRm(${i})">🗑️ حذف</button></div>` : '').join('')}`);
         }
         // ---- 3) العدّ والمطابقة (عامل المخزن) ----
         function grnSet(id, i, v) {
@@ -11090,7 +11098,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
             const items = (x.lines || []).filter(l => +l.got > 0).map(l => ({ name: l.name, qty: +l.got, price: l.price === '' ? '' : l.price }));
             openInvForm('purchases', null, { partyId: su ? su.id : '', name: su ? su.name : (x.sup || ''), phone: su ? (su.phone || '') : '', address: su ? (su.address || '') : '', items, fromGrn: id });
         }
-        function grnDone(id, inv) { const x = invById(id); if (x) { finSave('invoices', { ...x, lines: (x.lines || []).map(l => { const { ph, ...r } = l; return r; }), st: 'done', invId: inv.id, invNo: inv.number, hist: grnHist(x, 'done', inv.number) }); } }
+        function grnDone(id, inv) { const x = invById(id); if (x) { finSave('invoices', { ...x, lines: (x.lines || []).map(l => { const { ph, th, ...r } = l; return r; }), st: 'done', invId: inv.id, invNo: inv.number, hist: grnHist(x, 'done', inv.number) }); } }
         // ---- العرض ----
         function grnActions(x) {
             const b = [];
@@ -11111,8 +11119,8 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
                 const ok = l.got !== '' && l.got != null && +l.got === +l.qty, df = (l.got === '' || l.got == null) ? '' : ok ? '✓' : ((l.got - l.qty > 0 ? '+' : '') + fnNum(fnRound(l.got - l.qty)));
                 const nm = l.extra && counting ? `<input class="fn-in" value="${esc(l.name)}" placeholder="${esc(i18nT('اسم السلعة'))}" oninput="grnName('${x.id}',${i},this.value)" onchange="grnPersist('${x.id}')">` : `<span data-notr>${esc(l.name)}${l.extra ? ' ⚠️' : ''}</span>`;
                 const gt = counting ? `<input class="fn-in" type="number" inputmode="decimal" min="0" step="any" value="${esc(l.got)}" oninput="grnSet('${x.id}',${i},this.value)" onchange="grnPersist('${x.id}')"><b id="gd-${x.id}-${i}" class="gr-df ${df === '' ? '' : ok ? 'ok' : 'bad'}">${esc(df)}</b>` : (showGot ? `<span>${esc(fnNum(l.got))} <b class="gr-df ${ok ? 'ok' : 'bad'}">${esc(df)}</b></span>` : '<span></span>');
-                const th = l.ph ? `<img class="gr-th" src="${l.ph}" alt="" onclick="grnPhShow('${x.id}',${i})">` : '';
-                return `<div class="gr-ln"><div class="gr-nm">${nm}${th}</div><span>${esc(fnNum(l.qty))}</span><span>${l.price === '' || l.price == null ? '—' : esc(fnNum(l.price))}</span><div class="gr-got">${gt}</div></div>`;
+                const thb = l.ph ? `<img class="gr-th" src="${l.th || l.ph}" alt="" onclick="grnPhShow('${x.id}',${i})">` : '';
+                return `<div class="gr-ln"><div class="gr-nm">${nm}${thb}</div><span>${esc(fnNum(l.qty))}</span><span>${l.price === '' || l.price == null ? '—' : esc(fnNum(l.price))}</span><div class="gr-got">${gt}</div></div>`;
             }).join('') + (counting ? `<textarea class="fn-in" rows="2" placeholder="${esc(i18nT('ملاحظة عن الاستلام (اختياري)'))}" oninput="grnNote('${x.id}',this.value)" onchange="grnPersist('${x.id}')">${esc(x.cntNote || '')}</textarea>` : (x.cntNote ? `<div class="vc-note"><small>${esc(i18nT('ملاحظة'))}</small><span data-notr>${esc(x.cntNote)}</span></div>` : ''));
         }
         // ---- تجهيز الطلبيات (عامل المخزن) ----
@@ -11905,8 +11913,8 @@ function lbKey() {
 }
 async function lbSnapshot() { const o = await buildFullBackup(true); o.app = 'karni-local-backup'; o.v = 2; o.at = Date.now(); return o; }
 async function lbSave(auto, force, label) {
-    const snap = await lbSnapshot(), txt = JSON.stringify(snap), bytes = new TextEncoder().encode(txt);
-    const dg = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify({ ...snap, at: 0, exportedAt: '' }))))).slice(0, 8).join('');
+    const NOPH = (k, v) => (k === 'ph' || k === 'th') ? undefined : v, snap = await lbSnapshot(), txt = JSON.stringify(snap, NOPH), bytes = new TextEncoder().encode(txt);
+    const dg = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify({ ...snap, at: 0, exportedAt: '' }, NOPH))))).slice(0, 8).join('');
     const who = (me && me.uid) || 'local', hk = 'lb_h_' + who;
     if (auto && !force) { let last = ''; try { last = localStorage.getItem(hk) || ''; } catch (e) { } if (last === dg) return null; }
     const key = await lbKey(), iv = crypto.getRandomValues(new Uint8Array(12));
@@ -11921,6 +11929,7 @@ let lbBusy = false, lbLastAuto = 0;
 async function lbAuto(force, label) {
     if (lbBusy || !window.crypto || !crypto.subtle || !window.indexedDB) return;
     if (!force && Date.now() - lbLastAuto < 20000) return;
+    if (!force && Date.now() - (window.__camAt || 0) < 120000) return;
     const loaded = ['customers', 'suppliers', 'products', 'invoices', 'expenses'].some(c => (state[c] || []).length);
     if (!loaded) return;
     try { const ap = localStorage.getItem('lb_auto'); if (ap === '0' && !force) return; } catch (e) { }
