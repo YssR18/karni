@@ -1490,6 +1490,11 @@ html.dark .rp-s-big{color:#cbd5e1}
 .iv-ig{gap:.3rem}
 .iv-bar .iv-disc input{width:100%}
 @media(max-width:560px){.iv-bar .iv-disc{flex:1 1 40%}}
+
+/* v92 */
+.iv-info{display:flex;flex-wrap:wrap;gap:.1rem .7rem;align-items:center;font-size:.75rem}.iv-info:empty{display:none}
+.iv-item .it-wn{margin:0}
+.dl-pop{overscroll-behavior:contain}
 </style>
 </head>
 <body class="text-slate-800 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
@@ -9710,7 +9715,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
             const pr = isPur ? prodByName(it.name) : null;
             const rv = v => (v == null || v === '') ? '' : v;
             const d = document.createElement('div'); d.className = 'iv-item'; d.dataset.uq = it.uq > 1 ? it.uq : ''; d.dataset.un = it.uq > 1 ? (it.un || '') : '';
-            d.innerHTML = `<div class="iv-ih"><span class="iv-n"></span><input class="fn-in it-name" type="text" maxlength="120" placeholder="اسم المنتج" list="inv-prodlist" onchange="invNameChange(this)" oninput="invStockHint(this.closest('.iv-item'))" value="${esc(it.name)}">
+            d.innerHTML = `<div class="iv-ih"><span class="iv-n"></span><input class="fn-in it-name" type="text" maxlength="120" placeholder="اسم المنتج" data-dl="inv-prodlist" onchange="invNameChange(this)" oninput="invStockHint(this.closest('.iv-item'))" value="${esc(it.name)}">
                 <input class="fn-in it-note" type="text" maxlength="80" placeholder="ملاحظة" value="${esc(it.note || '')}">
                 <button type="button" class="fn-x" onclick="invDelRow(this)" title="حذف">✕</button></div>
                 <div class="iv-ig${isPur ? '' : ' four'}"><div><label>الكمية</label><input class="fn-in it-qty" type="number" inputmode="decimal" min="0" step="any" value="${esc(it.qty)}" oninput="invUpdateTotals()"></div>
@@ -9725,11 +9730,12 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
             if (!it.name && document.getElementById('inv-items').children.length > 1) d.querySelector('.it-name').focus();
             if (typeof i18nTree === 'function') { try { i18nTree(d); } catch (e) {} }
         }
+        const invInfo = r => { let b = r.querySelector('.iv-info'); if (!b) { b = document.createElement('div'); b.className = 'iv-info'; r.querySelector('.iv-ih').after(b); } return b; };
         function invStockHint(r) {
             let h = r.querySelector('.it-stk'); const pr = prodByName(r.querySelector('.it-name').value), t = invDraft && invDraft.type;
             if (t === 'purchases') { if (h) h.remove(); return; }
             const nm = r.querySelector('.it-name').value.trim();
-            if (!h) { h = document.createElement('div'); h.className = 'it-stk text-xs'; h.style.cssText = 'margin:.2rem 0;font-weight:700'; r.querySelector('.iv-ih').after(h); }
+            if (!h) { h = document.createElement('div'); h.className = 'it-stk text-xs'; h.style.cssText = 'font-weight:700'; invInfo(r).prepend(h); }
             if (!nm) { h.remove(); return; }
             if (!pr) { h.style.color = '#d97706'; h.textContent = '⚠️ ' + i18nT('منتج غير موجود في المخزون — لن يُخصم من المخزون'); return; }
             const tot = pTotal(pr); h.style.color = tot > 0 ? '#059669' : '#dc2626'; h.textContent = i18nT('المتوفر') + ': ' + fnNum(tot) + (pr.units && pUnits(pr).length ? unitBreak(pr, tot).replace(/<[^>]+>/g, '') : '');
@@ -9842,7 +9848,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
                 lbShell(`<div class="flex justify-between items-center"><h3>💳 ${esc(i18nT('طريقة الدفع'))}</h3><button class="lb-btn o" style="padding:.3rem .7rem" onclick="__ipp(null)">✕</button></div>
                     <small>${esc(i18nT('إجمالي الفاتورة'))}: <b>${esc(formatAmount(total))}</b>${paidNow > 0 ? ' · ' + esc(i18nT('مدفوع')) + ': <b>' + esc(formatAmount(paidNow)) + '</b> · ' + esc(i18nT('المتبقي')) + ': <b>' + esc(formatAmount(rem)) + '</b>' : ''}</small>
                     <button class="lb-btn g" onclick="__ipp('cash')">✅ ${esc(i18nT('خالص'))}</button>
-                    <button class="lb-btn r" onclick="__ipp('credit')">🧾 ${esc(i18nT('غير خالص (تُضاف إلى الدين)'))} — ${esc(formatAmount(rem))}</button>`);
+                    <button class="lb-btn r" onclick="__ipp('credit')">🧾 ${esc(i18nT('غير خالص'))}</button>`);
                 const o = document.getElementById('lb-ov'); if (o) o.onclick = e => { if (e.target === o && window.__ipp) window.__ipp(null); };
             });
         }
@@ -10791,7 +10797,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
         // ---- نظام التحديثات: بطاقة بشرح مختصر + «تحديث الآن» / «لاحقاً» + تحقق يدوي من الإعدادات ----
         // عند إصدار تحديث: ارفع APP_VER هنا و VERSION في sw.js وحدّث version.json (الرقم والملاحظات)
         try { if (window.karniDesktop) document.documentElement.classList.add('is-desk'); } catch (e) {}
-        const APP_VER = 'v91';
+        const APP_VER = 'v92';
         var updInfo = null, updAvail = false, updBusy = false, updSwReady = false, updLastCheck = 0;
         function updLang() { try { return localStorage.getItem('app_lang') || 'ar'; } catch (e) { return 'ar'; } }
         function updSnoozed(v) { try { return Date.now() < +(localStorage.getItem('upd_snooze_' + v) || 0); } catch (e) { return false; } }
@@ -10965,7 +10971,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
                 <input id="gre-supn" class="fn-in" value="${esc(x.partyId ? '' : (x.sup || ''))}" placeholder="${esc(i18nT('أو اكتب اسم المورّد'))}">
                 <datalist id="gre-prods">${(typeof prodItems === 'function' ? prodItems() : []).map(p => `<option value="${esc(p.name)}">`).join('')}</datalist>
                 <div class="gr-ln gr-hd"><span>${esc(i18nT('المنتج'))}</span><span>${esc(i18nT('الكمية'))}</span><span>${esc(i18nT('سعر الشراء'))}</span><span></span><span></span></div>
-                <div id="gre-lines">${grnEd.lines.map((l, i) => `<div class="gr-ln"><input class="fn-in" list="gre-prods" value="${esc(l.name)}" oninput="grnEd.lines[${i}].name=this.value" placeholder="${esc(i18nT('المنتج'))}"><input class="fn-in" type="number" inputmode="decimal" min="0" step="any" value="${esc(l.qty)}" oninput="grnEd.lines[${i}].qty=this.value"><input class="fn-in" type="number" inputmode="decimal" min="0" step="any" value="${esc(l.price)}" oninput="grnEd.lines[${i}].price=this.value"><button type="button" class="gr-cam" onclick="grnPhPick(${i})" aria-label="📷">${l.ph ? `<img src="${l.ph}" alt="">` : '📷'}</button><button type="button" class="fn-x" onclick="grnEdDel(${i})">✕</button></div>`).join('')}</div>
+                <div id="gre-lines">${grnEd.lines.map((l, i) => `<div class="gr-ln"><input class="fn-in" data-dl="gre-prods" value="${esc(l.name)}" oninput="grnEd.lines[${i}].name=this.value" placeholder="${esc(i18nT('المنتج'))}"><input class="fn-in" type="number" inputmode="decimal" min="0" step="any" value="${esc(l.qty)}" oninput="grnEd.lines[${i}].qty=this.value"><input class="fn-in" type="number" inputmode="decimal" min="0" step="any" value="${esc(l.price)}" oninput="grnEd.lines[${i}].price=this.value"><button type="button" class="gr-cam" onclick="grnPhPick(${i})" aria-label="📷">${l.ph ? `<img src="${l.ph}" alt="">` : '📷'}</button><button type="button" class="fn-x" onclick="grnEdDel(${i})">✕</button></div>`).join('')}</div>
                 <input type="file" id="gre-file" accept="image/*" capture="environment" style="display:none" onchange="grnPhGot(this)">
                 <small class="gr-phn">📷 ${grnEd.lines.filter(l => l.ph).length}/${GRN_PH_MAX}</small>
                 <button type="button" class="fn-btn" onclick="grnEdAdd()">➕ ${esc(i18nT('إضافة سطر'))}</button>
@@ -11825,7 +11831,7 @@ function invWarn(r) {
     const w = lineWarn(nm.value, r.querySelector('.it-qty').value, r.querySelector('.it-price').value, r.dataset.uq, ['sales', 'orders'].includes(invDraft.type) ? oldQ / Math.max(1, +r.dataset.uq || 1) : 0);
     let h = r.querySelector('.it-wn');
     if (!w) { if (h) h.remove(); return; }
-    if (!h) { h = document.createElement('div'); h.className = 'it-wn'; r.appendChild(h); }
+    if (!h) { h = document.createElement('div'); h.className = 'it-wn'; invInfo(r).appendChild(h); }
     h.textContent = '⚠️ ' + w;
 }
 function slSheet(on) { document.body.classList.toggle('sl-psheet', !!on); if (on) { try { renderSaleGrid(); } catch (e) { } } }
@@ -11982,6 +11988,47 @@ function rpCustPrint() {
         <table><tr><th class="r">#</th><th class="r">${esc(i18nT('اسم العميل'))}</th><th class="r">${esc(i18nT('تاريخ آخر تسديد'))}</th><th class="r">${esc(i18nT('المبلغ المتبقي'))}</th></tr>${rows.map((r, i) => `<tr><td class="r">${i + 1}</td><td class="r" data-notr>${esc(r.n)}</td><td class="r">${r.last ? esc(isoToDisplay(r.last)) : '—'}</td><td class="r"><b>${esc(A(r.bal))}</b></td></tr>`).join('')}</table>
         <div class="inv-tot"><div class="inv-sub">${esc(i18nT('إجمالي المتبقي عند العملاء'))} (${rows.length})</div><b>${esc(A(tot))}</b></div>`, 'Customers ' + today);
 }
+
+/* قائمة اقتراحات المنتجات (تقبل عجلة الفأرة) بدل datalist الأصلية */
+(function () {
+    let pop = null, cur = null, items = [], hi = -1;
+    const get = () => {
+        if (pop) return pop;
+        pop = document.createElement('div'); pop.className = 'cb-pop dl-pop hidden no-print'; document.body.appendChild(pop);
+        pop.addEventListener('mousedown', e => { e.preventDefault(); const it = e.target.closest('.cb-it'); if (it) pick(+it.dataset.i); });
+        pop.addEventListener('touchstart', e => { const it = e.target.closest('.cb-it'); if (it) { e.preventDefault(); pick(+it.dataset.i); } }, { passive: false });
+        return pop;
+    };
+    const close = () => { if (pop) pop.classList.add('hidden'); hi = -1; };
+    const open = inp => {
+        cur = inp; const dl = document.getElementById(inp.dataset.dl); if (!dl) return close();
+        const t = inp.value.trim().toLowerCase();
+        items = [...dl.options].filter(o => !t || o.value.toLowerCase().includes(t)).slice(0, 200);
+        if (!items.length || (items.length === 1 && items[0].value.toLowerCase() === t)) return close();
+        const p = get();
+        p.innerHTML = items.map((o, i) => `<div class="cb-it" data-i="${i}" data-notr>${esc(o.value)}${o.label ? `<small style="opacity:.65;margin-inline-start:.5rem">${esc(o.label)}</small>` : ''}</div>`).join('');
+        const r = inp.getBoundingClientRect(), below = window.innerHeight - r.bottom;
+        p.style.left = r.left + 'px'; p.style.width = Math.max(r.width, 200) + 'px';
+        if (below < 220 && r.top > below) { p.style.top = 'auto'; p.style.bottom = (window.innerHeight - r.top + 4) + 'px'; p.style.maxHeight = Math.min(260, r.top - 12) + 'px'; }
+        else { p.style.bottom = 'auto'; p.style.top = (r.bottom + 4) + 'px'; p.style.maxHeight = Math.min(260, below - 12) + 'px'; }
+        p.classList.remove('hidden'); p.scrollTop = 0; hi = -1;
+    };
+    const pick = i => { const o = items[i]; if (!o || !cur) return; const c = cur; c.value = o.value; c.dispatchEvent(new Event('input', { bubbles: true })); c.dispatchEvent(new Event('change', { bubbles: true })); close(); };
+    const isDl = e => e.target && e.target.dataset && e.target.dataset.dl;
+    document.addEventListener('focusin', e => { if (isDl(e)) open(e.target); });
+    document.addEventListener('input', e => { if (isDl(e)) open(e.target); });
+    document.addEventListener('click', e => { if (isDl(e)) open(e.target); });
+    document.addEventListener('focusout', e => { if (isDl(e)) setTimeout(close, 150); });
+    document.addEventListener('keydown', e => {
+        if (!isDl(e) || !pop || pop.classList.contains('hidden')) return;
+        const n = pop.children.length;
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); hi = (hi + (e.key === 'ArrowDown' ? 1 : -1) + n) % n; [...pop.children].forEach((c, i) => c.classList.toggle('on', i === hi)); pop.children[hi].scrollIntoView({ block: 'nearest' }); }
+        else if (e.key === 'Enter' && hi >= 0) { e.preventDefault(); pick(hi); }
+        else if (e.key === 'Escape') close();
+    });
+    window.addEventListener('scroll', e => { if (pop && !pop.classList.contains('hidden') && !pop.contains(e.target)) { if (cur && document.activeElement === cur) open(cur); else close(); } }, true);
+    window.addEventListener('resize', close);
+})();
 </script>
 </body>
 </html>
