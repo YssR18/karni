@@ -14,6 +14,7 @@ git push origin main
 ## الجدول
 | الإصدار | الرمز | التاريخ | الوصف |
 |---|---|---|---|
+| v88 | `00a9609` | 2026-12-01 | remove photo hint sentence |
 | v87 | `a545215` | 2026-12-01 | temporary compressed line photos in arrival invoice, max 6, auto-delete on entry |
 | v86 | `017a7c5` | 2026-12-01 | reports print button beside dates, customers report |
 | v85 | `a2694bd` | 2026-12-01 | full-coverage backups (settings, notes, activity, team, extra Excel sheets), reports layout tweaks, warehouse tab rename and invoice sending for workers |
