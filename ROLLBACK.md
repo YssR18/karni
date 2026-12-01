@@ -14,6 +14,7 @@ git push origin main
 ## الجدول
 | الإصدار | الرمز | التاريخ | الوصف |
 |---|---|---|---|
+| v94 | `c576b2a` | 2026-12-01 | sharper arrival photos (960px, ~56KB each, budget 720KB) |
 | v93 | `a34433c` | 2026-12-01 | compact top bars, invoice view actions in menu |
 | v92 | `82d42d8` | 2026-12-01 | payment dialog wording, warning beside stock, custom product suggest list with wheel scroll |
 | v91 | `08f2185` | 2026-12-01 | invoice price type, paid amount, payment dialog on save, per-item note, smaller fields |
