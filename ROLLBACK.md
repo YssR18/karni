@@ -14,6 +14,7 @@ git push origin main
 ## الجدول
 | الإصدار | الرمز | التاريخ | الوصف |
 |---|---|---|---|
+| v86 | `017a7c5` | 2026-12-01 | reports print button beside dates, customers report |
 | v85 | `a2694bd` | 2026-12-01 | full-coverage backups (settings, notes, activity, team, extra Excel sheets), reports layout tweaks, warehouse tab rename and invoice sending for workers |
 | v84 | `636bc0c` | 2026-11-30 | phone font size option; warehouse can edit/cancel orders |
 | v83 | `7182421` | 2026-11-29 | pricing-list share sends direct link to pending products; compact home chips; remove profit summary card |
