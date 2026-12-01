@@ -10814,7 +10814,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
         // ---- نظام التحديثات: بطاقة بشرح مختصر + «تحديث الآن» / «لاحقاً» + تحقق يدوي من الإعدادات ----
         // عند إصدار تحديث: ارفع APP_VER هنا و VERSION في sw.js وحدّث version.json (الرقم والملاحظات)
         try { if (window.karniDesktop) document.documentElement.classList.add('is-desk'); } catch (e) {}
-        const APP_VER = 'v93';
+        const APP_VER = 'v94';
         var updInfo = null, updAvail = false, updBusy = false, updSwReady = false, updLastCheck = 0;
         function updLang() { try { return localStorage.getItem('app_lang') || 'ar'; } catch (e) { return 'ar'; } }
         function updSnoozed(v) { try { return Date.now() < +(localStorage.getItem('upd_snooze_' + v) || 0); } catch (e) { return false; } }
@@ -11008,7 +11008,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
         }
 
         // ---- صور مؤقتة لسطور فاتورة الوصول (مضغوطة بصرامة، حدّ أقصى، تُحذف عند الإدخال) ----
-        const GRN_PH_MAX = 10, GRN_PH_BUDGET = 260000, GRN_PH_MIN = 8000, grnPhUsed = skip => grnEd.lines.reduce((a, l, i) => a + (i !== skip && l.ph ? l.ph.length : 0), 0);
+        const GRN_PH_MAX = 10, GRN_PH_BUDGET = 720000, GRN_PH_MIN = 25000, grnPhUsed = skip => grnEd.lines.reduce((a, l, i) => a + (i !== skip && l.ph ? l.ph.length : 0), 0);
         function grnPhPick(i) {
             const l = grnEd.lines[i]; if (!l) return;
             if (l.ph) { grnPhView(i); return; }
@@ -11019,14 +11019,14 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
             const i = +inp.dataset.i, f = inp.files && inp.files[0]; if (!f || !grnEd.lines[i]) return;
             const url = URL.createObjectURL(f), im = new Image();
             im.onload = () => {
-                const w = im.width, h = im.height, left = GRN_PH_BUDGET - grnPhUsed(i), cap = Math.min(42000, left);
-                let sc = Math.min(1, 480 / Math.max(w, h)), q = .72, out = '';
+                const w = im.width, h = im.height, left = GRN_PH_BUDGET - grnPhUsed(i), cap = Math.min(95000, left);
+                let sc = Math.min(1, 960 / Math.max(w, h)), q = .8, out = '';
                 for (let k = 0; k < 14; k++) {
                     const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * sc)); c.height = Math.max(1, Math.round(h * sc));
-                    c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+                    const cx = c.getContext('2d'); cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high'; cx.drawImage(im, 0, 0, c.width, c.height);
                     out = c.toDataURL('image/webp', q); if (out.indexOf('data:image/webp') !== 0) out = c.toDataURL('image/jpeg', q);
                     if (out.length <= cap) break;
-                    if (q > .4) q -= .08; else sc *= .85;
+                    if (q > .5) q -= .07; else sc *= .88;
                 }
                 URL.revokeObjectURL(url);
                 if (out.length > cap) { appAlert('تعذّر ضغط الصورة بالقدر الكافي، حاول مرة أخرى.'); return; }
