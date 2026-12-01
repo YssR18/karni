@@ -14,6 +14,7 @@ git push origin main
 ## الجدول
 | الإصدار | الرمز | التاريخ | الوصف |
 |---|---|---|---|
+| v98 | `3e2921d` | 2026-12-01 | send window print button + alternative share, voucher save via imgSaveOut, native WhatsApp URI grant |
 | v97 | `5990b81` | 2026-12-01 | customer debt permission + limit warnings |
 | v96 | `c1c256b` | 2026-12-01 | in-page camera (getUserMedia) for arrival photos to avoid app kill |
 | v95 | `25ad525` | 2026-12-01 | fix app restart with many photos (memory), light thumbnails, photo draft, backups skip photos |
