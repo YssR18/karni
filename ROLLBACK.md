@@ -14,6 +14,7 @@ git push origin main
 ## الجدول
 | الإصدار | الرمز | التاريخ | الوصف |
 |---|---|---|---|
+| v90 | `acfdf0a` | 2026-12-01 | WebP 480px photos with total space budget |
 | v89 | `465884a` | 2026-12-01 | photo limit 10, 28KB each |
 | v88 | `00a9609` | 2026-12-01 | remove photo hint sentence |
 | v87 | `a545215` | 2026-12-01 | temporary compressed line photos in arrival invoice, max 6, auto-delete on entry |
