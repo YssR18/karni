@@ -14,6 +14,7 @@ git push origin main
 ## الجدول
 | الإصدار | الرمز | التاريخ | الوصف |
 |---|---|---|---|
+| v96 | `c1c256b` | 2026-12-01 | in-page camera (getUserMedia) for arrival photos to avoid app kill |
 | v95 | `25ad525` | 2026-12-01 | fix app restart with many photos (memory), light thumbnails, photo draft, backups skip photos |
 | v94 | `c576b2a` | 2026-12-01 | sharper arrival photos (960px, ~56KB each, budget 720KB) |
 | v93 | `a34433c` | 2026-12-01 | compact top bars, invoice view actions in menu |
