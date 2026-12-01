@@ -1480,6 +1480,16 @@ html.dark .rp-s-big{color:#cbd5e1}
 .gr-cam img{width:100%;height:100%;object-fit:cover}
 .gr-th{display:block;width:2.6rem;height:2.6rem;object-fit:cover;border-radius:.5rem;margin-top:.25rem;cursor:pointer}
 .gr-phn{display:block;opacity:.75;margin:.3rem 0}
+
+/* v91 */
+.iv-ih .it-name{flex:1.3;min-width:0;padding:.4rem .5rem;font-size:.88rem}
+.iv-ih .it-note{flex:1;min-width:0;padding:.4rem .5rem;font-size:.8rem}
+.iv-ig .fn-in{padding:.3rem .3rem;font-size:.8rem;text-align:center;min-width:0}
+.iv-ig .iv-lt{padding:.35rem .1rem;font-size:.8rem}
+.iv-ig.four{grid-template-columns:repeat(4,1fr)}
+.iv-ig{gap:.3rem}
+.iv-bar .iv-disc input{width:100%}
+@media(max-width:560px){.iv-bar .iv-disc{flex:1 1 40%}}
 </style>
 </head>
 <body class="text-slate-800 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
@@ -1966,7 +1976,11 @@ html.dark .rp-s-big{color:#cbd5e1}
                         <div><label class="fn-lbl">رقم الفاتورة</label><div id="inv-number" class="fn-in fn-ro"></div></div>
                         <div><label class="fn-lbl">التاريخ</label><input id="inv-date" type="date" required class="fn-in"></div>
                     </div>
-                    <div id="inv-pay-box">
+                    <div id="inv-ptype-box">
+                        <label class="fn-lbl">نوع السعر المحتسب</label>
+                        <select id="inv-ptype" onchange="invPtypeChange()" class="fn-in"><option value="priceDetail">ديطاي</option><option value="priceSemi">دومي قرو</option><option value="priceGros">قرو</option></select>
+                    </div>
+                    <div id="inv-pay-box" class="hidden">
                         <label class="fn-lbl">طريقة الدفع</label>
                         <select id="inv-pay" onchange="invUpdateTotals()" class="fn-in">
                             <option value="cash">خالص</option>
@@ -1987,7 +2001,8 @@ html.dark .rp-s-big{color:#cbd5e1}
                 </div>
                 <div id="inv-debt-after" class="fn-debt hidden"></div>
                 <div class="iv-bar">
-                    <div><small>إجمالي الفاتورة</small><b id="inv-total">0</b></div>
+                    <div><small>إجمالي الفاتورة</small><b id="inv-total">0</b><small id="inv-net" class="hidden"></small></div>
+                    <div id="inv-paid-box" class="iv-disc"><small>💵 مبلغ مدفوع من الفاتورة</small><input id="inv-paidnow" type="number" inputmode="decimal" min="0" step="any" class="fn-in" placeholder="0" oninput="invUpdateTotals()"></div>
                     <div id="inv-disc-box" class="iv-disc"><small>% خصم من صافي الفاتورة</small><input id="inv-disc" type="number" inputmode="decimal" min="0" step="any" class="fn-in" placeholder="0" oninput="invUpdateTotals()"><div id="inv-sub" class="iv-subl"></div></div>
                     <button type="submit" class="fn-btn primary" style="padding:.7rem 1.2rem;font-size:.95rem">💾 حفظ الفاتورة</button>
                 </div>
@@ -9675,7 +9690,10 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
             document.getElementById('inv-disc-box').classList.toggle('hidden', isPur);
             document.getElementById('inv-disc').value = (src.discount > 0) ? src.discount : '';
             document.getElementById('inv-pay').value = (old && old.pay) || 'cash';
-            document.getElementById('inv-pay-box').classList.toggle('hidden', type === 'orders');
+            document.getElementById('inv-ptype-box').classList.toggle('hidden', isPur);
+            document.getElementById('inv-ptype').value = (old && old.ptype) || 'priceDetail';
+            document.getElementById('inv-paid-box').classList.toggle('hidden', type === 'orders');
+            document.getElementById('inv-paidnow').value = (old && old.paid > 0) ? old.paid : '';
             const items = document.getElementById('inv-items'); items.innerHTML = '';
             const its = (src.items && src.items.length) ? src.items : [{ name: '', qty: 1, price: '' }];
             its.forEach(it => invAddRow(it));
@@ -9693,6 +9711,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
             const rv = v => (v == null || v === '') ? '' : v;
             const d = document.createElement('div'); d.className = 'iv-item'; d.dataset.uq = it.uq > 1 ? it.uq : ''; d.dataset.un = it.uq > 1 ? (it.un || '') : '';
             d.innerHTML = `<div class="iv-ih"><span class="iv-n"></span><input class="fn-in it-name" type="text" maxlength="120" placeholder="اسم المنتج" list="inv-prodlist" onchange="invNameChange(this)" oninput="invStockHint(this.closest('.iv-item'))" value="${esc(it.name)}">
+                <input class="fn-in it-note" type="text" maxlength="80" placeholder="ملاحظة" value="${esc(it.note || '')}">
                 <button type="button" class="fn-x" onclick="invDelRow(this)" title="حذف">✕</button></div>
                 <div class="iv-ig${isPur ? '' : ' four'}"><div><label>الكمية</label><input class="fn-in it-qty" type="number" inputmode="decimal" min="0" step="any" value="${esc(it.qty)}" oninput="invUpdateTotals()"></div>
                 <div><label>${isPur ? 'سعر الشراء' : 'السعر'}</label><input class="fn-in it-price" type="number" inputmode="decimal" min="0" step="any" value="${esc(it.price)}" oninput="invUpdateTotals()"></div>
@@ -9722,11 +9741,23 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
             const hit = us.some(u => +u.q === uq && u.n === un);
             w.innerHTML = `<select class="fn-in" style="padding:.25rem .4rem;font-size:.8rem" onchange="invUnitChange(this)"><option value="">${esc(i18nT('قطعة'))}</option>${us.map(u => `<option value="${u.k}"${hit && +u.q === uq && u.n === un ? ' selected' : ''}>${esc(u.n)} (${esc(fnNum(u.q))})</option>`).join('')}${uq > 1 && !hit ? `<option value="x" selected>${esc(un)} (${esc(fnNum(uq))})</option>` : ''}</select>`;
         }
+        const invPtype = () => { const e = document.getElementById('inv-ptype'), b = document.getElementById('inv-ptype-box'); return (e && b && !b.classList.contains('hidden') && e.value) || 'priceDetail'; };
+        function invPtypeChange() {
+            const k = invPtype(); let miss = 0;
+            document.querySelectorAll('#inv-items .iv-item').forEach(r => {
+                const pr = prodByName(r.querySelector('.it-name').value); if (!pr) return;
+                const uq = +r.dataset.uq || 1, u = uq > 1 ? pUnits(pr).find(x => +x.q === uq && x.n === r.dataset.un) : null, np = u ? unitPrice(pr, u, k) : pr[k];
+                if (np == null) { miss++; return; }
+                const pe = r.querySelector('.it-price'); pe.value = np; r.dataset.autop = String(np);
+            });
+            if (miss) appToast(i18nT('بعض المنتجات ليس لها هذا النوع من السعر'));
+            invUpdateTotals();
+        }
         function invUnitChange(sel) {
             const r = sel.closest('.iv-item'), pr = prodByName(r.querySelector('.it-name').value); if (!pr || sel.value === 'x') return;
             const u = sel.value === '' ? null : pUnits(pr).find(x => x.k === +sel.value), isPur = invDraft && invDraft.type === 'purchases';
             r.dataset.uq = u ? u.q : ''; r.dataset.un = u ? u.n : '';
-            const base = isPur ? pr.buyPrice : pr.priceDetail, np = u ? (isPur ? (base == null ? null : fnRound(base * u.q)) : unitPrice(pr, u, 'priceDetail')) : base;
+            const pk = invPtype(), base = isPur ? pr.buyPrice : pr[pk], np = u ? (isPur ? (base == null ? null : fnRound(base * u.q)) : unitPrice(pr, u, pk)) : base;
             if (np != null) r.querySelector('.it-price').value = np;
             invUpdateTotals();
         }
@@ -9735,7 +9766,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
             const r = inp.closest('.iv-item'); r.dataset.uq = ''; r.dataset.un = ''; const set = (c, v) => { const e = r.querySelector(c); if (e && !e.value && v != null) e.value = v; };
             invUnitSel(r);
             if (invDraft && invDraft.type === 'purchases') { set('.it-price', pr.buyPrice); set('.it-pd', pr.priceDetail); set('.it-ps', pr.priceSemi); set('.it-pg', pr.priceGros); }
-            else { const pe = r.querySelector('.it-price'); if (pe && pr.priceDetail != null && (pe.value === '' || pe.value === r.dataset.autop)) { pe.value = pr.priceDetail; r.dataset.autop = String(pr.priceDetail); } }
+            else { const pe = r.querySelector('.it-price'); const pv = pr[invPtype()]; if (pe && pv != null && (pe.value === '' || pe.value === r.dataset.autop)) { pe.value = pv; r.dataset.autop = String(pv); } }
             invStockHint(r); invUpdateTotals();
         }
         function invDelRow(btn) {
@@ -9752,7 +9783,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
                 price: parseFloat(r.querySelector('.it-price').value) || 0,
                 pd: num(r, '.it-pd'), ps: num(r, '.it-ps'), pg: num(r, '.it-pg'),
                 disc: Math.max(0, num(r, '.it-disc') || 0),
-                uq: +r.dataset.uq || 1, un: r.dataset.un || ''
+                uq: +r.dataset.uq || 1, un: r.dataset.un || '', note: (r.querySelector('.it-note').value || '').trim()
             }));
         }
         const invUnit = i => Math.max(0, (i.price || 0) - (i.disc || 0));
@@ -9784,7 +9815,9 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
             const subEl = document.getElementById('inv-sub');
             if (subEl) subEl.innerText = i18nT('المجموع قبل الخصم:') + ' ' + formatAmount(total);
             total = fnRound(Math.max(0, total - dv));
-            document.getElementById('inv-total').innerText = formatAmount(total);
+            const pn = invDraft.type === 'orders' ? 0 : Math.min(total, Math.max(0, parseFloat((document.getElementById('inv-paidnow') || {}).value) || 0));
+            document.getElementById('inv-total').innerText = formatAmount(fnRound(total - pn));
+            const nt = document.getElementById('inv-net'); if (nt) { nt.classList.toggle('hidden', !(pn > 0)); nt.innerText = pn > 0 ? formatAmount(total) + ' − ' + formatAmount(pn) + ' ' + i18nT('مدفوع') : ''; }
             const pid = document.getElementById('inv-party').value, isPur = invDraft.type === 'purchases';
             const dn = document.getElementById('inv-debt-now'), da = document.getElementById('inv-debt-after');
             const ign = invDraft.old && invDraft.old.partyId === pid ? invDraft.old.txId : null;
@@ -9792,9 +9825,9 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
             if (debt == null) { dn.classList.add('hidden'); da.classList.add('hidden'); return; }
             dn.classList.remove('hidden');
             dn.innerHTML = `<div class="fn-dl">${esc(isPur ? i18nT('ما عليك لهذا المورّد حالياً:') : i18nT('دين هذا العميل الحالي:'))}</div><div class="fn-dv">${esc(formatAmount(debt))}</div>`;
-            const credit = invDraft.type !== 'orders' && document.getElementById('inv-pay').value === 'credit';
+            const credit = invDraft.type !== 'orders' && (document.getElementById('inv-pay').value === 'credit' || (pn > 0 && pn < total));
             da.classList.toggle('hidden', !credit);
-            if (credit) da.innerHTML = `<div class="fn-dl">${esc(i18nT('الرصيد بعد إضافة هذه الفاتورة:'))}</div><div class="fn-dv">${esc(formatAmount(fnRound(debt + total - (invDraft.old && invDraft.old.paid || 0))))}</div>`;
+            if (credit) da.innerHTML = `<div class="fn-dl">${esc(i18nT('الرصيد بعد إضافة هذه الفاتورة:'))}</div><div class="fn-dv">${esc(formatAmount(fnRound(debt + total - pn)))}</div>`;
         }
 
         async function personTxMutate(section, personId, fn) {
@@ -9802,11 +9835,22 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
             if (db) await commitTransactions(section, p, fn);
             else { p.transactions = fn(p.transactions || []); localStorage.setItem('app_' + section, JSON.stringify(state[section])); updateHomeTotals(); }
         }
+        function invPayAsk(total, paidNow) {
+            return new Promise(res => {
+                const rem = fnRound(total - paidNow);
+                window.__ipp = v => { window.__ipp = null; lbClose(); res(v); };
+                lbShell(`<div class="flex justify-between items-center"><h3>💳 ${esc(i18nT('طريقة الدفع'))}</h3><button class="lb-btn o" style="padding:.3rem .7rem" onclick="__ipp(null)">✕</button></div>
+                    <small>${esc(i18nT('إجمالي الفاتورة'))}: <b>${esc(formatAmount(total))}</b>${paidNow > 0 ? ' · ' + esc(i18nT('مدفوع')) + ': <b>' + esc(formatAmount(paidNow)) + '</b> · ' + esc(i18nT('المتبقي')) + ': <b>' + esc(formatAmount(rem)) + '</b>' : ''}</small>
+                    <button class="lb-btn g" onclick="__ipp('cash')">✅ ${esc(i18nT('خالص'))}</button>
+                    <button class="lb-btn r" onclick="__ipp('credit')">🧾 ${esc(i18nT('غير خالص (تُضاف إلى الدين)'))} — ${esc(formatAmount(rem))}</button>`);
+                const o = document.getElementById('lb-ov'); if (o) o.onclick = e => { if (e.target === o && window.__ipp) window.__ipp(null); };
+            });
+        }
         async function saveInvoice(e) {
             e.preventDefault();
             const type = invDraft.type, T = INV_T[type], old = invDraft.old;
             const rows = invReadItems().filter(i => i.name || i.qty * i.price);
-            const items = rows.map(i => { const o = { name: i.name, qty: i.qty, price: i.price }; if (type !== 'purchases' && i.disc > 0) o.disc = i.disc; if (i.uq > 1) { o.uq = i.uq; o.un = i.un; } return o; });
+            const items = rows.map(i => { const o = { name: i.name, qty: i.qty, price: i.price }; if (type !== 'purchases' && i.disc > 0) o.disc = i.disc; if (i.uq > 1) { o.uq = i.uq; o.un = i.un; } if (i.note) o.note = i.note; return o; });
             const discount = type === 'purchases' ? 0 : invDiscountVal();
             if (!items.length || items.some(i => !i.name || !(i.qty > 0))) { appAlert('أدخل منتجاً واحداً على الأقل بكمية أكبر من صفر، وتأكد أن لكل منتج اسماً.'); return; }
             const name = document.getElementById('inv-name').value.trim();
@@ -9822,7 +9866,9 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
                 if (unk.length && !await appConfirm(i18nT('منتجات غير موجودة في المخزون ولن يُخصم لها شيء:') + ' ' + unk.join('، ') + ' — ' + i18nT('هل تريد المتابعة؟'))) return;
             }
             const subtotal = invSubtotal(items), total = invCalcTotal(items, discount);
-            const pay = type === 'orders' ? 'cash' : document.getElementById('inv-pay').value;
+            const paidNow = type === 'orders' ? 0 : Math.min(total, Math.max(0, parseFloat(document.getElementById('inv-paidnow').value) || 0));
+            let pay = 'cash';
+            if (type !== 'orders' && total > 0 && paidNow < total) { pay = await invPayAsk(total, paidNow); if (!pay) return; }
             let partyId = document.getElementById('inv-party').value;
             const phone = document.getElementById('inv-phone').value.trim(), address = document.getElementById('inv-address').value.trim();
             const date = document.getElementById('inv-date').value || toISODate(new Date());
@@ -9832,7 +9878,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
             let newPerson = null;
             if (!isOwner() && old && old.txId && old.partyId && (!wantDebt || old.partyId !== partyId)) { appAlert('تغيير طريقة الدفع أو الطرف في فاتورة غير خالصة يحتاج صلاحية المدير.'); return; }
             const txId = (old && old.txId) || Date.now();
-            const paidKeep = (type === 'sales' && old && old.paid > 0) ? Math.min(old.paid, total) : 0, owedAmt = fnRound(total - paidKeep);
+            const paidKeep = pay === 'credit' ? paidNow : 0, owedAmt = fnRound(total - paidKeep);
             const mkTx = () => ({ id: txId, type: 'add', amount: owedAmt, docType: 'فاتورة', invoice: '', note: '', date: isoToDisplay(date), ...stamp });
             const number = old ? old.number : nextInvNumber(type, noParty);
             if (wantDebt && !partyId) {
@@ -9847,7 +9893,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
             const prevDebt = wantDebt ? (newPerson ? 0 : fnRound(invPartyDebt(partyId, old && old.partyId === partyId ? old.txId : null) || 0)) : null;
             const inv = {
                 ...(old || {}), id: old ? old.id : finNewId('invoices'), type, number, date, partyId: partyId || '', name, phone, address,
-                noParty, items, subtotal, discount, total, pay, paid: (wantDebt && paidKeep > 0) ? paidKeep : null, prevDebt, txId: wantDebt ? txId : null, notes: document.getElementById('inv-notes').value.trim(),
+                noParty, items, subtotal, discount, total, pay, ptype: type === 'purchases' ? null : invPtype(), paid: (wantDebt && paidKeep > 0) ? paidKeep : null, prevDebt, txId: wantDebt ? txId : null, notes: document.getElementById('inv-notes').value.trim(),
                 status: type === 'orders' ? ((old && old.status) || 'open') : null,
                 createdAt: old ? old.createdAt : Date.now()
             };
@@ -9896,7 +9942,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
         function invoiceHtml(x) {
             const sh = shopHead(), T = INV_T[x.type];
             const anyDisc = (x.items || []).some(i => i.disc > 0);
-            const rows = (x.items || []).map((i, n) => `<tr><td>${n + 1}</td><td data-notr>${esc(i.name + uTag(i))}</td><td class="r">${esc(fnNum(i.qty))}</td><td class="r">${esc(fnNum(i.price))}</td>${anyDisc ? `<td class="r">${i.disc > 0 ? esc(fnNum(i.disc)) : '—'}</td>` : ''}<td class="r">${esc(fnNum(fnRound(i.qty * invUnit(i))))}</td></tr>`).join('');
+            const rows = (x.items || []).map((i, n) => `<tr><td>${n + 1}</td><td data-notr>${esc(i.name + uTag(i))}${i.note ? `<div class="inv-sub">${esc(i.note)}</div>` : ''}</td><td class="r">${esc(fnNum(i.qty))}</td><td class="r">${esc(fnNum(i.price))}</td>${anyDisc ? `<td class="r">${i.disc > 0 ? esc(fnNum(i.disc)) : '—'}</td>` : ''}<td class="r">${esc(fnNum(fnRound(i.qty * invUnit(i))))}</td></tr>`).join('');
             const isPur = x.type === 'purchases';
             const payTxt = x.type === 'orders' ? '' : (x.pay === 'credit' ? 'غير خالص' : 'خالص');
             const debt = (x.pay === 'credit' && x.type !== 'orders' && x.prevDebt != null)
@@ -10745,7 +10791,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
         // ---- نظام التحديثات: بطاقة بشرح مختصر + «تحديث الآن» / «لاحقاً» + تحقق يدوي من الإعدادات ----
         // عند إصدار تحديث: ارفع APP_VER هنا و VERSION في sw.js وحدّث version.json (الرقم والملاحظات)
         try { if (window.karniDesktop) document.documentElement.classList.add('is-desk'); } catch (e) {}
-        const APP_VER = 'v90';
+        const APP_VER = 'v91';
         var updInfo = null, updAvail = false, updBusy = false, updSwReady = false, updLastCheck = 0;
         function updLang() { try { return localStorage.getItem('app_lang') || 'ar'; } catch (e) { return 'ar'; } }
         function updSnoozed(v) { try { return Date.now() < +(localStorage.getItem('upd_snooze_' + v) || 0); } catch (e) { return false; } }
