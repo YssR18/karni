@@ -1,1 +1,1 @@
-{"version": "v86", "date": "2026-11-28", "notes": {"ar": ["التقارير: زر طباعة التقرير بجانب خانتي التاريخ بلون واضح، وزر «تقرير العملاء» (الاسم، تاريخ آخر تسديد، المتبقي)."], "fr": ["Rapports: impression et rapport clients."], "en": ["Reports: print button next to dates; customers report."]}}
+{"version": "v87", "date": "2026-11-28", "notes": {"ar": ["فاتورة الوصول: زر كاميرا لكل منتج بصورة مضغوطة (حد أقصى 6) تُحذف نهائياً عند إدخال المنتجات."], "fr": ["Photos temporaires par produit."], "en": ["Temporary per-line photos."]}}

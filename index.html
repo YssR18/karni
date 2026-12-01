@@ -1473,6 +1473,13 @@ html.dark .rp-s-big{color:#cbd5e1}
 
 /* v86 */
 #rp-range .dt-wrap{gap:.2rem}#rp-range .dt-text{font-size:.74rem!important;padding-inline:.35rem!important;min-width:0}#rp-range .dt-btn{padding:0 .3rem;font-size:.8rem}
+
+/* v87 */
+.gr-box .gr-ln{grid-template-columns:minmax(0,1.5fr) 3.8rem 4rem 2.4rem 1.8rem}
+.gr-cam{width:2.4rem;height:2.4rem;border-radius:.6rem;border:1px solid var(--border-soft);background:#e2e8f0;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:0;font-size:1.1rem}
+.gr-cam img{width:100%;height:100%;object-fit:cover}
+.gr-th{display:block;width:2.6rem;height:2.6rem;object-fit:cover;border-radius:.5rem;margin-top:.25rem;cursor:pointer}
+.gr-phn{display:block;opacity:.75;margin:.3rem 0}
 </style>
 </head>
 <body class="text-slate-800 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
@@ -10738,7 +10745,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
         // ---- نظام التحديثات: بطاقة بشرح مختصر + «تحديث الآن» / «لاحقاً» + تحقق يدوي من الإعدادات ----
         // عند إصدار تحديث: ارفع APP_VER هنا و VERSION في sw.js وحدّث version.json (الرقم والملاحظات)
         try { if (window.karniDesktop) document.documentElement.classList.add('is-desk'); } catch (e) {}
-        const APP_VER = 'v86';
+        const APP_VER = 'v87';
         var updInfo = null, updAvail = false, updBusy = false, updSwReady = false, updLastCheck = 0;
         function updLang() { try { return localStorage.getItem('app_lang') || 'ar'; } catch (e) { return 'ar'; } }
         function updSnoozed(v) { try { return Date.now() < +(localStorage.getItem('upd_snooze_' + v) || 0); } catch (e) { return false; } }
@@ -10901,7 +10908,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
         let grnEd = null;
         function grnEditInvoice(id) {
             const x = invById(id); if (!x || !(x.st === 'arrived' ? grnCanEnter() : isOwner())) return;
-            grnEd = { id, lines: (x.lines || []).filter(l => !l.extra).map(l => ({ name: l.name, qty: l.qty, price: l.price })) };
+            grnEd = { id, lines: (x.lines || []).filter(l => !l.extra).map(l => ({ name: l.name, qty: l.qty, price: l.price, ph: l.ph || '' })) };
             if (!grnEd.lines.length) grnEd.lines.push({ name: '', qty: '', price: '' });
             grnEdDraw(x);
         }
@@ -10911,22 +10918,67 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
                 <label class="fn-lbl">${esc(i18nT('المورّد'))}</label><select id="gre-sup" class="fn-in">${grnSuppliersOpts(x.partyId)}</select>
                 <input id="gre-supn" class="fn-in" value="${esc(x.partyId ? '' : (x.sup || ''))}" placeholder="${esc(i18nT('أو اكتب اسم المورّد'))}">
                 <datalist id="gre-prods">${(typeof prodItems === 'function' ? prodItems() : []).map(p => `<option value="${esc(p.name)}">`).join('')}</datalist>
-                <div class="gr-ln gr-hd"><span>${esc(i18nT('المنتج'))}</span><span>${esc(i18nT('الكمية'))}</span><span>${esc(i18nT('سعر الشراء'))}</span><span></span></div>
-                <div id="gre-lines">${grnEd.lines.map((l, i) => `<div class="gr-ln"><input class="fn-in" list="gre-prods" value="${esc(l.name)}" oninput="grnEd.lines[${i}].name=this.value" placeholder="${esc(i18nT('المنتج'))}"><input class="fn-in" type="number" inputmode="decimal" min="0" step="any" value="${esc(l.qty)}" oninput="grnEd.lines[${i}].qty=this.value"><input class="fn-in" type="number" inputmode="decimal" min="0" step="any" value="${esc(l.price)}" oninput="grnEd.lines[${i}].price=this.value"><button type="button" class="fn-x" onclick="grnEdDel(${i})">✕</button></div>`).join('')}</div>
+                <div class="gr-ln gr-hd"><span>${esc(i18nT('المنتج'))}</span><span>${esc(i18nT('الكمية'))}</span><span>${esc(i18nT('سعر الشراء'))}</span><span></span><span></span></div>
+                <div id="gre-lines">${grnEd.lines.map((l, i) => `<div class="gr-ln"><input class="fn-in" list="gre-prods" value="${esc(l.name)}" oninput="grnEd.lines[${i}].name=this.value" placeholder="${esc(i18nT('المنتج'))}"><input class="fn-in" type="number" inputmode="decimal" min="0" step="any" value="${esc(l.qty)}" oninput="grnEd.lines[${i}].qty=this.value"><input class="fn-in" type="number" inputmode="decimal" min="0" step="any" value="${esc(l.price)}" oninput="grnEd.lines[${i}].price=this.value"><button type="button" class="gr-cam" onclick="grnPhPick(${i})" aria-label="📷">${l.ph ? `<img src="${l.ph}" alt="">` : '📷'}</button><button type="button" class="fn-x" onclick="grnEdDel(${i})">✕</button></div>`).join('')}</div>
+                <input type="file" id="gre-file" accept="image/*" capture="environment" style="display:none" onchange="grnPhGot(this)">
+                <small class="gr-phn">📷 ${esc(i18nT('صور مؤقتة لمراجعة المدير، تُحذف نهائياً عند إدخال المنتجات'))} (${grnEd.lines.filter(l => l.ph).length}/${GRN_PH_MAX})</small>
                 <button type="button" class="fn-btn" onclick="grnEdAdd()">➕ ${esc(i18nT('إضافة سطر'))}</button>
                 <div class="flex gap-2"><button type="button" class="fn-btn primary flex-1" onclick="grnEdSave()">📤 ${esc(i18nT('حفظ وإرسال لعامل المخزن'))}</button><button type="button" class="fn-btn" onclick="grnClose()">${esc(i18nT('إلغاء'))}</button></div></div>`;
             m.classList.remove('hidden');
         }
-        function grnEdAdd() { grnEd.lines.push({ name: '', qty: '', price: '' }); grnEdDraw(invById(grnEd.id)); }
+        function grnEdAdd() { grnEd.lines.push({ name: '', qty: '', price: '', ph: '' }); grnEdDraw(invById(grnEd.id)); }
         function grnEdDel(i) { grnEd.lines.splice(i, 1); if (!grnEd.lines.length) grnEd.lines.push({ name: '', qty: '', price: '' }); grnEdDraw(invById(grnEd.id)); }
         function grnEdSave() {
             const x = invById(grnEd.id); if (!x) return;
-            const lines = grnEd.lines.filter(l => (l.name || '').trim() && +l.qty > 0).map(l => ({ name: l.name.trim(), qty: fnRound(+l.qty), price: l.price === '' ? '' : fnRound(+l.price), got: '' }));
+            const lines = grnEd.lines.filter(l => (l.name || '').trim() && +l.qty > 0).map(l => ({ name: l.name.trim(), qty: fnRound(+l.qty), price: l.price === '' ? '' : fnRound(+l.price), got: '', ...(l.ph ? { ph: l.ph } : {}) }));
             if (!lines.length) { appAlert('أضف سطراً واحداً على الأقل (المنتج والكمية).'); return; }
             const sid = document.getElementById('gre-sup').value, su = (state.suppliers || []).find(s => s.id === sid);
             const sup = su ? su.name : document.getElementById('gre-supn').value.trim() || x.sup || '';
             grnSaveDoc(x, 'invoiced', '', { lines, sup, partyId: su ? su.id : '', invBy: (me && me.name) || '', invAt: Date.now(), cntNote: '' });
             grnClose(); appToast('✔ ' + i18nT('أُرسلت الفاتورة لعامل المخزن'));
+        }
+
+        // ---- صور مؤقتة لسطور فاتورة الوصول (مضغوطة بصرامة، حدّ أقصى، تُحذف عند الإدخال) ----
+        const GRN_PH_MAX = 6, GRN_PH_BYTES = 36000;
+        function grnPhPick(i) {
+            const l = grnEd.lines[i]; if (!l) return;
+            if (l.ph) { grnPhView(i); return; }
+            if (grnEd.lines.filter(z => z.ph).length >= GRN_PH_MAX) { grnPhFull(); return; }
+            const f = document.getElementById('gre-file'); f.dataset.i = i; f.value = ''; f.click();
+        }
+        function grnPhGot(inp) {
+            const i = +inp.dataset.i, f = inp.files && inp.files[0]; if (!f || !grnEd.lines[i]) return;
+            const url = URL.createObjectURL(f), im = new Image();
+            im.onload = () => {
+                let w = im.width, h = im.height, sc = Math.min(1, 320 / Math.max(w, h)), q = .55, out = '';
+                for (let k = 0; k < 8; k++) {
+                    const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * sc)); c.height = Math.max(1, Math.round(h * sc));
+                    c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+                    out = c.toDataURL('image/jpeg', q);
+                    if (out.length <= GRN_PH_BYTES) break;
+                    if (q > .3) q -= .1; else sc *= .8;
+                }
+                URL.revokeObjectURL(url);
+                if (out.length > GRN_PH_BYTES * 1.6) { appAlert('تعذّر ضغط الصورة بالقدر الكافي، حاول مرة أخرى.'); return; }
+                grnEd.lines[i].ph = out; grnEdDraw(invById(grnEd.id));
+                if (grnEd.lines.filter(z => z.ph).length >= GRN_PH_MAX) appToast('📷 ' + i18nT('وصلت للحد الأقصى من الصور'));
+            };
+            im.onerror = () => { URL.revokeObjectURL(url); appAlert('تعذّر قراءة الصورة.'); };
+            im.src = url;
+        }
+        function grnPhRm(i) { if (grnEd && grnEd.lines[i]) { grnEd.lines[i].ph = ''; lbClose(); grnEdDraw(invById(grnEd.id)); } }
+        function grnPhView(i) {
+            const l = grnEd.lines[i]; if (!l || !l.ph) return;
+            lbShell(`<div class="flex justify-between items-center"><h3 data-notr>${esc(l.name || '📷')}</h3><button class="lb-btn o" style="padding:.3rem .7rem" onclick="lbClose()">✕</button></div><img src="${l.ph}" alt="" style="width:100%;border-radius:.75rem"><button class="lb-btn r" onclick="grnPhRm(${i})">🗑️ حذف الصورة</button>`);
+        }
+        function grnPhShow(id, i) {
+            const x = invById(id), l = x && x.lines && x.lines[i]; if (!l || !l.ph) return;
+            lbShell(`<div class="flex justify-between items-center"><h3 data-notr>${esc(l.name || '📷')}</h3><button class="lb-btn o" style="padding:.3rem .7rem" onclick="lbClose()">✕</button></div><img src="${l.ph}" alt="" style="width:100%;border-radius:.75rem"><small>الصورة مؤقتة وتُحذف نهائياً عند إدخال المنتجات.</small>`);
+        }
+        function grnPhFull() {
+            lbShell(`<div class="flex justify-between items-center"><h3>⚠️ وصلت للحد الأقصى للصور</h3><button class="lb-btn o" style="padding:.3rem .7rem" onclick="lbClose()">✕</button></div>
+                <small>الحد الأقصى ${GRN_PH_MAX} صور لكل فاتورة حفاظاً على المساحة. لالتقاط صورة جديدة احذف إحدى الصور الملتقطة:</small>
+                ${grnEd.lines.map((l, i) => l.ph ? `<div class="flex items-center gap-2" style="margin:.3rem 0"><img src="${l.ph}" alt="" style="width:3.2rem;height:3.2rem;object-fit:cover;border-radius:.5rem"><span class="flex-1" data-notr>${esc(l.name || '—')}</span><button class="lb-btn r" style="padding:.3rem .6rem" onclick="grnPhRm(${i})">🗑️ حذف</button></div>` : '').join('')}`);
         }
         // ---- 3) العدّ والمطابقة (عامل المخزن) ----
         function grnSet(id, i, v) {
@@ -10968,7 +11020,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
             const items = (x.lines || []).filter(l => +l.got > 0).map(l => ({ name: l.name, qty: +l.got, price: l.price === '' ? '' : l.price }));
             openInvForm('purchases', null, { partyId: su ? su.id : '', name: su ? su.name : (x.sup || ''), phone: su ? (su.phone || '') : '', address: su ? (su.address || '') : '', items, fromGrn: id });
         }
-        function grnDone(id, inv) { const x = invById(id); if (x) { finSave('invoices', { ...x, st: 'done', invId: inv.id, invNo: inv.number, hist: grnHist(x, 'done', inv.number) }); } }
+        function grnDone(id, inv) { const x = invById(id); if (x) { finSave('invoices', { ...x, lines: (x.lines || []).map(l => { const { ph, ...r } = l; return r; }), st: 'done', invId: inv.id, invNo: inv.number, hist: grnHist(x, 'done', inv.number) }); } }
         // ---- العرض ----
         function grnActions(x) {
             const b = [];
@@ -10989,7 +11041,8 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
                 const ok = l.got !== '' && l.got != null && +l.got === +l.qty, df = (l.got === '' || l.got == null) ? '' : ok ? '✓' : ((l.got - l.qty > 0 ? '+' : '') + fnNum(fnRound(l.got - l.qty)));
                 const nm = l.extra && counting ? `<input class="fn-in" value="${esc(l.name)}" placeholder="${esc(i18nT('اسم السلعة'))}" oninput="grnName('${x.id}',${i},this.value)" onchange="grnPersist('${x.id}')">` : `<span data-notr>${esc(l.name)}${l.extra ? ' ⚠️' : ''}</span>`;
                 const gt = counting ? `<input class="fn-in" type="number" inputmode="decimal" min="0" step="any" value="${esc(l.got)}" oninput="grnSet('${x.id}',${i},this.value)" onchange="grnPersist('${x.id}')"><b id="gd-${x.id}-${i}" class="gr-df ${df === '' ? '' : ok ? 'ok' : 'bad'}">${esc(df)}</b>` : (showGot ? `<span>${esc(fnNum(l.got))} <b class="gr-df ${ok ? 'ok' : 'bad'}">${esc(df)}</b></span>` : '<span></span>');
-                return `<div class="gr-ln"><div class="gr-nm">${nm}</div><span>${esc(fnNum(l.qty))}</span><span>${l.price === '' || l.price == null ? '—' : esc(fnNum(l.price))}</span><div class="gr-got">${gt}</div></div>`;
+                const th = l.ph ? `<img class="gr-th" src="${l.ph}" alt="" onclick="grnPhShow('${x.id}',${i})">` : '';
+                return `<div class="gr-ln"><div class="gr-nm">${nm}${th}</div><span>${esc(fnNum(l.qty))}</span><span>${l.price === '' || l.price == null ? '—' : esc(fnNum(l.price))}</span><div class="gr-got">${gt}</div></div>`;
             }).join('') + (counting ? `<textarea class="fn-in" rows="2" placeholder="${esc(i18nT('ملاحظة عن الاستلام (اختياري)'))}" oninput="grnNote('${x.id}',this.value)" onchange="grnPersist('${x.id}')">${esc(x.cntNote || '')}</textarea>` : (x.cntNote ? `<div class="vc-note"><small>${esc(i18nT('ملاحظة'))}</small><span data-notr>${esc(x.cntNote)}</span></div>` : ''));
         }
         // ---- تجهيز الطلبيات (عامل المخزن) ----
