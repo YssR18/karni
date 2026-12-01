@@ -10745,7 +10745,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
         // ---- نظام التحديثات: بطاقة بشرح مختصر + «تحديث الآن» / «لاحقاً» + تحقق يدوي من الإعدادات ----
         // عند إصدار تحديث: ارفع APP_VER هنا و VERSION في sw.js وحدّث version.json (الرقم والملاحظات)
         try { if (window.karniDesktop) document.documentElement.classList.add('is-desk'); } catch (e) {}
-        const APP_VER = 'v89';
+        const APP_VER = 'v90';
         var updInfo = null, updAvail = false, updBusy = false, updSwReady = false, updLastCheck = 0;
         function updLang() { try { return localStorage.getItem('app_lang') || 'ar'; } catch (e) { return 'ar'; } }
         function updSnoozed(v) { try { return Date.now() < +(localStorage.getItem('upd_snooze_' + v) || 0); } catch (e) { return false; } }
@@ -10939,29 +10939,30 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
         }
 
         // ---- صور مؤقتة لسطور فاتورة الوصول (مضغوطة بصرامة، حدّ أقصى، تُحذف عند الإدخال) ----
-        const GRN_PH_MAX = 10, GRN_PH_BYTES = 28000;
+        const GRN_PH_MAX = 10, GRN_PH_BUDGET = 260000, GRN_PH_MIN = 8000, grnPhUsed = skip => grnEd.lines.reduce((a, l, i) => a + (i !== skip && l.ph ? l.ph.length : 0), 0);
         function grnPhPick(i) {
             const l = grnEd.lines[i]; if (!l) return;
             if (l.ph) { grnPhView(i); return; }
-            if (grnEd.lines.filter(z => z.ph).length >= GRN_PH_MAX) { grnPhFull(); return; }
+            if (grnEd.lines.filter(z => z.ph).length >= GRN_PH_MAX || GRN_PH_BUDGET - grnPhUsed(-1) < GRN_PH_MIN) { grnPhFull(); return; }
             const f = document.getElementById('gre-file'); f.dataset.i = i; f.value = ''; f.click();
         }
         function grnPhGot(inp) {
             const i = +inp.dataset.i, f = inp.files && inp.files[0]; if (!f || !grnEd.lines[i]) return;
             const url = URL.createObjectURL(f), im = new Image();
             im.onload = () => {
-                let w = im.width, h = im.height, sc = Math.min(1, 320 / Math.max(w, h)), q = .55, out = '';
-                for (let k = 0; k < 8; k++) {
+                const w = im.width, h = im.height, left = GRN_PH_BUDGET - grnPhUsed(i), cap = Math.min(42000, left);
+                let sc = Math.min(1, 480 / Math.max(w, h)), q = .72, out = '';
+                for (let k = 0; k < 14; k++) {
                     const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * sc)); c.height = Math.max(1, Math.round(h * sc));
                     c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
-                    out = c.toDataURL('image/jpeg', q);
-                    if (out.length <= GRN_PH_BYTES) break;
-                    if (q > .3) q -= .1; else sc *= .8;
+                    out = c.toDataURL('image/webp', q); if (out.indexOf('data:image/webp') !== 0) out = c.toDataURL('image/jpeg', q);
+                    if (out.length <= cap) break;
+                    if (q > .4) q -= .08; else sc *= .85;
                 }
                 URL.revokeObjectURL(url);
-                if (out.length > GRN_PH_BYTES * 1.6) { appAlert('تعذّر ضغط الصورة بالقدر الكافي، حاول مرة أخرى.'); return; }
+                if (out.length > cap) { appAlert('تعذّر ضغط الصورة بالقدر الكافي، حاول مرة أخرى.'); return; }
                 grnEd.lines[i].ph = out; grnEdDraw(invById(grnEd.id));
-                if (grnEd.lines.filter(z => z.ph).length >= GRN_PH_MAX) appToast('📷 ' + i18nT('وصلت للحد الأقصى من الصور'));
+                if (grnEd.lines.filter(z => z.ph).length >= GRN_PH_MAX || GRN_PH_BUDGET - grnPhUsed(-1) < GRN_PH_MIN) appToast('📷 ' + i18nT('وصلت للحد الأقصى من الصور'));
             };
             im.onerror = () => { URL.revokeObjectURL(url); appAlert('تعذّر قراءة الصورة.'); };
             im.src = url;
@@ -10977,7 +10978,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
         }
         function grnPhFull() {
             lbShell(`<div class="flex justify-between items-center"><h3>⚠️ وصلت للحد الأقصى للصور</h3><button class="lb-btn o" style="padding:.3rem .7rem" onclick="lbClose()">✕</button></div>
-                <small>الحد الأقصى ${GRN_PH_MAX} صور لكل فاتورة حفاظاً على المساحة. لالتقاط صورة جديدة احذف إحدى الصور الملتقطة:</small>
+                <small>الحد الأقصى ${GRN_PH_MAX} صور (أو اكتمال المساحة المخصصة لها) لكل فاتورة حفاظاً على المساحة. لالتقاط صورة جديدة احذف إحدى الصور الملتقطة:</small>
                 ${grnEd.lines.map((l, i) => l.ph ? `<div class="flex items-center gap-2" style="margin:.3rem 0"><img src="${l.ph}" alt="" style="width:3.2rem;height:3.2rem;object-fit:cover;border-radius:.5rem"><span class="flex-1" data-notr>${esc(l.name || '—')}</span><button class="lb-btn r" style="padding:.3rem .6rem" onclick="grnPhRm(${i})">🗑️ حذف</button></div>` : '').join('')}`);
         }
         // ---- 3) العدّ والمطابقة (عامل المخزن) ----
