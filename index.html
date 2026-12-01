@@ -10745,7 +10745,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
         // ---- نظام التحديثات: بطاقة بشرح مختصر + «تحديث الآن» / «لاحقاً» + تحقق يدوي من الإعدادات ----
         // عند إصدار تحديث: ارفع APP_VER هنا و VERSION في sw.js وحدّث version.json (الرقم والملاحظات)
         try { if (window.karniDesktop) document.documentElement.classList.add('is-desk'); } catch (e) {}
-        const APP_VER = 'v87';
+        const APP_VER = 'v88';
         var updInfo = null, updAvail = false, updBusy = false, updSwReady = false, updLastCheck = 0;
         function updLang() { try { return localStorage.getItem('app_lang') || 'ar'; } catch (e) { return 'ar'; } }
         function updSnoozed(v) { try { return Date.now() < +(localStorage.getItem('upd_snooze_' + v) || 0); } catch (e) { return false; } }
@@ -10921,7 +10921,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
                 <div class="gr-ln gr-hd"><span>${esc(i18nT('المنتج'))}</span><span>${esc(i18nT('الكمية'))}</span><span>${esc(i18nT('سعر الشراء'))}</span><span></span><span></span></div>
                 <div id="gre-lines">${grnEd.lines.map((l, i) => `<div class="gr-ln"><input class="fn-in" list="gre-prods" value="${esc(l.name)}" oninput="grnEd.lines[${i}].name=this.value" placeholder="${esc(i18nT('المنتج'))}"><input class="fn-in" type="number" inputmode="decimal" min="0" step="any" value="${esc(l.qty)}" oninput="grnEd.lines[${i}].qty=this.value"><input class="fn-in" type="number" inputmode="decimal" min="0" step="any" value="${esc(l.price)}" oninput="grnEd.lines[${i}].price=this.value"><button type="button" class="gr-cam" onclick="grnPhPick(${i})" aria-label="📷">${l.ph ? `<img src="${l.ph}" alt="">` : '📷'}</button><button type="button" class="fn-x" onclick="grnEdDel(${i})">✕</button></div>`).join('')}</div>
                 <input type="file" id="gre-file" accept="image/*" capture="environment" style="display:none" onchange="grnPhGot(this)">
-                <small class="gr-phn">📷 ${esc(i18nT('صور مؤقتة لمراجعة المدير، تُحذف نهائياً عند إدخال المنتجات'))} (${grnEd.lines.filter(l => l.ph).length}/${GRN_PH_MAX})</small>
+                <small class="gr-phn">📷 ${grnEd.lines.filter(l => l.ph).length}/${GRN_PH_MAX}</small>
                 <button type="button" class="fn-btn" onclick="grnEdAdd()">➕ ${esc(i18nT('إضافة سطر'))}</button>
                 <div class="flex gap-2"><button type="button" class="fn-btn primary flex-1" onclick="grnEdSave()">📤 ${esc(i18nT('حفظ وإرسال لعامل المخزن'))}</button><button type="button" class="fn-btn" onclick="grnClose()">${esc(i18nT('إلغاء'))}</button></div></div>`;
             m.classList.remove('hidden');
