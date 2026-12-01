@@ -1464,6 +1464,12 @@ html:not(.no-anim) #inv-list>:nth-child(n+4),html:not(.no-anim) #prod-list>:nth-
 }
 .fs-row{display:flex;gap:.4rem}.fs-row button{flex:1;border:1px solid #cbd5e1;border-radius:.8rem;padding:.55rem .2rem;font-weight:800;background:transparent;color:inherit}
 .fs-row button.on{background:#2563eb;color:#fff;border-color:#2563eb}
+
+/* v85 */
+.rp-s-big{font-size:.95rem;font-weight:800;text-align:center;color:#475569}
+.rp-a-big{font-size:1.35rem!important;font-weight:900}
+html.dark .rp-s-big{color:#cbd5e1}
+#rp-fltbox:empty{display:none}
 </style>
 </head>
 <body class="text-slate-800 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
@@ -1881,24 +1887,19 @@ html:not(.no-anim) #inv-list>:nth-child(n+4),html:not(.no-anim) #prod-list>:nth-
             <div class="screen-bar">
                 <div class="flex items-center gap-3">
                     <button onclick="showScreen('home')" class="btn-back">← العودة</button>
-                    <div class="flex items-center gap-2"><h2 class="text-xl font-extrabold text-slate-800 dark:text-slate-100">📈 <span>التقارير</span></h2>
+                    <div class="flex items-center gap-2" style="width:100%;justify-content:space-between"><h2 class="text-xl font-extrabold text-slate-800 dark:text-slate-100">📈 <span>التقارير</span></h2>
                     <button type="button" id="rp-menu-btn" class="rp-menu-btn" onclick="rpMenu()" aria-label="الأقسام">☰</button></div>
                 </div>
                 <div id="rp-secs" class="rp-secs rp-pop"></div>
             </div>
             <div id="rp-subs" class="fn-tabs rp-subs"></div>
-            <div id="rp-range" class="fn-card space-y-2.5">
-                <div class="flex flex-wrap gap-1.5">
-                    <button type="button" class="fn-btn" onclick="rpQuick('today')">اليوم</button>
-                    <button type="button" class="fn-btn" onclick="rpQuick('yesterday')">أمس</button>
-                    <button type="button" class="fn-btn" onclick="rpQuick('week')">آخر 7 أيام</button>
-                    <button type="button" class="fn-btn" onclick="rpQuick('month')">هذا الشهر</button>
-                    <button type="button" class="fn-btn" onclick="rpQuick('lastmonth')">الشهر الماضي</button>
-                </div>
-                <div class="grid grid-cols-2 gap-2.5">
+            <div id="rp-range" class="fn-card space-y-2.5" style="position:relative">
+                                <div class="grid grid-cols-2 gap-2.5">
                     <div><label class="fn-lbl">من</label><input id="rp-from" type="date" class="fn-in" onchange="renderReports()"></div>
                     <div><label class="fn-lbl">إلى</label><input id="rp-to" type="date" class="fn-in" onchange="renderReports()"></div>
+                    <button type="button" id="rp-print-btn" class="fn-btn hidden" style="position:absolute;top:.55rem;inset-inline-end:.7rem;padding:.25rem .6rem;font-size:.72rem" onclick="rpResPrint()" title="طباعة التقرير">🖨️ <span>طباعة</span></button>
                 </div>
+                <div id="rp-fltbox" class="flex flex-wrap gap-2"></div>
             </div>
             <div id="rp-body" class="space-y-3"></div>
         </section>
@@ -4364,7 +4365,7 @@ html:not(.no-anim) #inv-list>:nth-child(n+4),html:not(.no-anim) #prod-list>:nth-
             if (!mirrorCfg() || !isOwner()) return false;
             if (!navigator.onLine) { if (manual) appAlert('لا يوجد اتصال بالإنترنت.'); return false; }
             if (db && !cloudStarted) return false;
-            const data = buildBackupData(driveWorkersOn());
+            const data = await buildFullBackup(driveWorkersOn());
             const r = await mirrorPost({ action: 'backup', name: 'karni-backup-' + todayISO() + '.json', content: JSON.stringify(data) });
             if (r.ok) { try { localStorage.setItem('app_drive_last', String(Date.now())); localStorage.removeItem('app_drive_err'); } catch (e) {} setDriveStatus(); return true; }
             const msg = r.error === 'token' ? 'الرمز السري غير صحيح' : (r.error === 'unknown action' ? 'حدّث سكربت Google إلى النسخة الجديدة' : 'تعذّر الإرسال');
@@ -8410,6 +8411,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
             const from = document.getElementById('rp-from'), to = document.getElementById('rp-to');
             if (t === 'close') { const d = to.value || toISODate(new Date()); from.value = d; to.value = d; }
             const b = document.getElementById('rp-body'); if (b) delete b.dataset.t;
+            { const pb = document.getElementById('rp-print-btn'); if (pb) pb.classList.add('hidden'); const fb = document.getElementById('rp-fltbox'); if (fb) fb.innerHTML = ''; }
             renderReports();
         }
         function rpQuick(k, silent) {
@@ -8548,13 +8550,13 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
                     return { p, bal: fnRound(getPersonBalance(p)), buy: fnRound(buy), pay: fnRound(pay) };
                 });
                 const k = rpF.sort; L.sort((a, b) => k === 'buy' ? b.buy - a.buy : k === 'pay' ? b.pay - a.pay : b.bal - a.bal);
-                return { sum: [S(cs ? 'إجمالي الديون' : 'إجمالي المستحق للموردين', A(sum(L.filter(o => o.bal > 0), o => o.bal)), 'text-red-600'), S(cs ? 'المشتريات في الفترة' : 'التوريد في الفترة', A(sum(L, o => o.buy))), S(cs ? 'التسديدات في الفترة' : 'المدفوعات في الفترة', A(sum(L, o => o.pay)), 'text-emerald-600')],
-                    rows: L.map((o, i) => ({ t: (i + 1) + '. ' + o.p.name, s: i18nT(cs ? 'شراء' : 'توريد') + ': ' + A(o.buy) + ' · ' + i18nT(cs ? 'تسديد' : 'دفع') + ': ' + A(o.pay), a: A(k === 'buy' ? o.buy : k === 'pay' ? o.pay : o.bal), cls: k === 'debt' && o.bal > 0 ? 'text-red-600' : '', click: `rpOpenP('${sec}','${esc(o.p.id)}')` })) };
+                return { sum: [],
+                    rows: L.map((o, i) => ({ t: (i + 1) + '. ' + o.p.name, s: i18nT(cs ? 'شراء' : 'توريد') + ': ' + A(o.buy) + ' · ' + i18nT(cs ? 'تسديد' : 'دفع') + ': ' + A(o.pay), a: A(k === 'buy' ? o.buy : k === 'pay' ? o.pay : o.bal), big: true, cls: k === 'debt' && o.bal > 0 ? 'text-red-600' : '', click: `rpOpenP('${sec}','${esc(o.p.id)}')` })) };
             }
             if (t === 'c_pay' || t === 's_pay') {
                 const L = []; (state[sec] || []).forEach(p => { if (q && !rpNm(p.name).includes(q)) return; (p.transactions || []).forEach(x => { const d = displayToISO(x.date); if (x.type === 'pay' && inR(d)) L.push({ p, x, d }); }); });
                 L.sort((a, b) => b.d.localeCompare(a.d));
-                const tot = sum(L, o => o.x.amount), base = { sum: [S(cs ? 'إجمالي مدفوعات العملاء' : 'إجمالي المدفوع للموردين', A(tot), 'text-emerald-600'), S('عدد العمليات', L.length), S(cs ? 'عدد العملاء' : 'عدد الموردين', new Set(L.map(o => o.p.id)).size)] };
+                const tot = sum(L, o => o.x.amount), base = { sum: [] };
                 if (rpF.g === 'by') { const m = {}; L.forEach(o => { const e = m[o.p.id] || (m[o.p.id] = { p: o.p, n: 0, a: 0 }); e.n++; e.a += o.x.amount || 0; }); base.rows = Object.values(m).sort((a, b) => b.a - a.a).map(e => ({ t: e.p.name, s: e.n + ' ' + i18nT('عملية'), a: A(fnRound(e.a)), cls: 'text-emerald-600', click: `rpOpenP('${sec}','${esc(e.p.id)}')` })); }
                 else base.rows = L.map(o => ({ t: o.p.name, s: isoToDisplay(o.d) + (o.x.note ? ' · ' + o.x.note : ''), a: A(o.x.amount || 0), cls: 'text-emerald-600', click: `rpOpenP('${sec}','${esc(o.p.id)}')` }));
                 return base;
@@ -8622,21 +8624,27 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
         function rpNewRes() {
             const box = document.getElementById('rp-res'); if (!box) return;
             const d = rpNewData(rpT), MAX = 200; rpLast = d;
-            box.innerHTML = `<div class="fn-sum" style="grid-template-columns:repeat(${Math.min(d.sum.length, 2) || 1},1fr)">${d.sum.map(s => rpBox(s[0], esc(String(s[1])), s[2])).join('')}</div>`
+            { const pb = document.getElementById('rp-print-btn'); if (pb) pb.classList.toggle('hidden', !d.rows.length || RP_NORANGE.includes(rpT)); }
+            box.innerHTML = (d.sum.length ? `<div class="fn-sum" style="grid-template-columns:repeat(${Math.min(d.sum.length, 2) || 1},1fr)">${d.sum.map(s => rpBox(s[0], esc(String(s[1])), s[2])).join('')}</div>` : '')
                 + (d.hint ? `<div class="text-center text-slate-400 py-8 text-sm">${esc(i18nT(d.hint))}</div>` : '')
-                + (d.rows.length ? `<button type="button" class="fn-btn w-full" onclick="rpResPrint()">🖨️ ${esc(i18nT('طباعة التقرير'))}</button>` : '')
-                + (d.rows.length ? d.rows.slice(0, MAX).map(r => r.mv ? rpMvCard(r) : `<div class="fn-inv" style="${r.click ? '' : 'cursor:default'}" ${r.click ? `onclick="${r.click}"` : ''}><div class="flex-1 min-w-0"><div class="font-bold truncate" data-notr>${esc(r.t)}</div><div class="text-xs text-slate-500" data-notr style="word-break:break-word">${esc(r.s)}</div></div><div class="fn-amt ${r.cls || ''}" dir="ltr">${esc(r.a)}</div></div>`).join('') + (d.rows.length > MAX ? `<div class="text-center text-xs text-slate-400 py-2">${esc(i18nT('يُعرض أول 200 نتيجة، ضيّق البحث لرؤية الباقي'))}</div>` : '')
+                + (d.rows.length && RP_NORANGE.includes(rpT) ? `<button type="button" class="fn-btn" style="padding:.4rem .8rem;font-size:.78rem" onclick="rpResPrint()">🖨️ ${esc(i18nT('طباعة'))}</button>` : '')
+                + (d.rows.length ? d.rows.slice(0, MAX).map(r => r.mv ? rpMvCard(r) : `<div class="fn-inv" style="${r.click ? '' : 'cursor:default'}" ${r.click ? `onclick="${r.click}"` : ''}><div class="flex-1 min-w-0"><div class="font-bold truncate" data-notr>${esc(r.t)}</div><div class="${r.big ? 'rp-s-big' : 'text-xs text-slate-500'}" data-notr style="word-break:break-word">${esc(r.s)}</div></div><div class="fn-amt ${r.cls || ''} ${r.big ? 'rp-a-big' : ''}" dir="ltr">${esc(r.a)}</div></div>`).join('') + (d.rows.length > MAX ? `<div class="text-center text-xs text-slate-400 py-2">${esc(i18nT('يُعرض أول 200 نتيجة، ضيّق البحث لرؤية الباقي'))}</div>` : '')
                     : (d.hint ? '' : `<div class="text-center text-slate-400 py-8 text-sm">${esc(i18nT('لا توجد نتائج مطابقة'))}</div>`));
         }
         function rpRenderNew(el) {
             if (el.dataset.t === rpT && document.getElementById('rp-res')) { rpNewRes(); return; }
             el.dataset.t = rpT;
-            el.innerHTML = `<div class="flex flex-wrap gap-2">${rpFlt(rpT)}</div><div id="rp-res" class="space-y-2"></div>`;
+            const fb = document.getElementById('rp-fltbox'), inCard = fb && !RP_NORANGE.includes(rpT);
+            if (fb) fb.innerHTML = inCard ? rpFlt(rpT) : '';
+            el.innerHTML = (inCard ? '' : `<div class="flex flex-wrap gap-2">${rpFlt(rpT)}</div>`) + `<div id="rp-res" class="space-y-2"></div>`;
             rpNewRes();
         }
         function rpResPrint() {
-            if (!rpLast) return; const { f, t } = rpRange(), title = i18nT(RP_SUB[rpT][1]);
-            printRoll(`<div style="padding:2mm 3mm 12mm;font-size:11px;color:#000"><div style="font-weight:800;font-size:14px;text-align:center">${esc(title)}</div><div style="text-align:center">${RP_NORANGE.includes(rpT) ? esc(isoToDisplay(toISODate(new Date()))) : esc((f > '0001' ? isoToDisplay(f) : '…') + ' → ' + (t < '9999' ? isoToDisplay(t) : '…'))}</div><hr style="border:0;border-top:1px dashed #000">${rpLast.sum.map(s => `<div style="display:flex;justify-content:space-between"><span>${esc(i18nT(s[0]))}</span><b>${esc(String(s[1]))}</b></div>`).join('')}<hr style="border:0;border-top:1px dashed #000">${rpLast.rows.slice(0, 300).map(r => `<div data-notr style="margin-bottom:3px"><div style="display:flex;justify-content:space-between"><span>${esc(r.t)}</span><b>${esc(r.a)}</b></div><div style="font-size:9px">${esc(r.s)}</div></div>`).join('')}</div>`, title, { w: 80, kind: 'receipt' });
+            if (!rpLast) return; const { f, t } = rpRange(), title = i18nT(RP_SUB[rpT][1]), sh = shopHead();
+            const per = RP_NORANGE.includes(rpT) ? isoToDisplay(toISODate(new Date())) : ((f > '0001' ? isoToDisplay(f) : '…') + ' → ' + (t < '9999' ? isoToDisplay(t) : '…'));
+            const rows = rpLast.rows.slice(0, 1000).map(r => r.mv ? `<tr><td class="r" data-notr>${esc(r.mv.who)} — ${esc(r.mv.nm)}</td><td class="r">${esc(r.mv.num)}</td><td class="r">${esc(r.mv.d)}</td><td class="r">${esc(r.mv.qty)}</td><td class="r"><b>${esc(r.mv.tot)}</b></td></tr>` : `<tr><td class="r" data-notr>${esc(r.t)}</td><td class="r" data-notr colspan="3">${esc(r.s || '')}</td><td class="r"><b>${esc(r.a)}</b></td></tr>`).join('');
+            const sm = rpLast.sum.length ? `<table><tr>${rpLast.sum.map(x => `<th class="r">${esc(i18nT(x[0]))}</th>`).join('')}</tr><tr>${rpLast.sum.map(x => `<td class="r"><b>${esc(String(x[1]))}</b></td>`).join('')}</tr></table>` : '';
+            printDoc(`<div class="inv-h"><div><div class="inv-shop">${esc(sh.name || 'KARNI')}</div><div class="inv-sub">${esc(sh.info)}</div></div><div class="inv-kind">${esc(title)}<div class="inv-sub">${esc(per)}</div></div></div>${sm}<table><tr><th class="r">${esc(i18nT('البيان'))}</th><th class="r" colspan="3"></th><th class="r">${esc(i18nT('المبلغ'))}</th></tr>${rows}</table>`, title + ' ' + toISODate(new Date()));
         }
         // ---- حساب الزكاة (زكاة عروض التجارة: الوعاء = الأصول − الخصوم، والزكاة 2.5%) ----
         const zkGet = () => { try { return Object.assign({ val: 'priceDetail', cash: '', bank: '', nisab: '' }, JSON.parse(localStorage.getItem('app_zk') || '{}')); } catch (e) { return { val: 'priceDetail', cash: '', bank: '', nisab: '' }; } };
@@ -10147,10 +10155,20 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
                 ['المحل', getShopName() || '-'], ['تاريخ التصدير', new Date().toLocaleString('en-GB', { hour12: false }).replace(',', '')],
                 ['صدّره', me && !me.legacy ? me.name : '-'], ['عدد العملاء', state.customers.length], ['عدد الموردين', state.suppliers.length],
                 ['إجمالي ما على العملاء', { n: sum(state.customers) }], ['إجمالي ما للموردين', { n: sum(state.suppliers) }]];
+            const prodS = [['المنتج', 'الباركود', 'سعر الشراء', 'سعر ديطاي', 'سعر دومي قرو', 'سعر قرو', 'الكمية الكلية', 'الحد الأدنى']].concat(prodItems().map(p => [p.name || '', p.barcode || '', { n: +p.buyPrice || 0 }, { n: +p.priceDetail || 0 }, { n: +p.priceSemi || 0 }, { n: +p.priceGros || 0 }, { n: pTotal(p) }, { n: +p.minQty || 0 }]));
+            const invS = [['الرقم', 'النوع', 'التاريخ', 'الطرف', 'الإجمالي', 'المدفوع', 'الدفع', 'ملاحظات']], itS = [['رقم الفاتورة', 'النوع', 'التاريخ', 'المنتج', 'الكمية', 'السعر']];
+            (state.invoices || []).filter(x => INV_T[x.type] && x.number).forEach(x => { invS.push([x.number || '', i18nT(INV_T[x.type].one), { d: dateSerial(isoToDisplay(x.date || '')) }, x.name || '', { n: +x.total || 0 }, { n: +x.paid || 0 }, x.pay || '', x.notes || '']); (x.items || []).forEach(i => itS.push([x.number || '', i18nT(INV_T[x.type].one), { d: dateSerial(isoToDisplay(x.date || '')) }, i.name || '', { n: +i.qty || 0 }, { n: +i.price || 0 }])); });
+            const expS = [['التاريخ', 'النوع', 'البيان', 'المبلغ', 'بواسطة']].concat((state.expenses || []).map(x => [{ d: dateSerial(isoToDisplay(x.date || '')) }, x.inc ? 'مدخول' : 'مصروف', x.note || '', { n: +x.amount || 0 }, x.by || '']));
+            const noteS = [['الملاحظة', 'التاريخ']].concat((state.notes || []).map(n => [String(n.text || n.title || n.body || ''), String(n.date || n.at || '')]));
             return [
                 { name: 'العملاء', rows: peopleRows(state.customers), widths: [28, 16, 28, 18, 16, 16, 18, 12] },
                 { name: 'الموردين', rows: peopleRows(state.suppliers), widths: [28, 16, 28, 18, 16, 16, 18, 12] },
                 { name: 'الحركات', rows: tx, widths: [9, 26, 13, 14, 16, 12, 14, 34, 18, 16, 18, 16] },
+                { name: 'المنتجات', rows: prodS, widths: [28, 16, 14, 14, 14, 14, 14, 12] },
+                { name: 'الفواتير', rows: invS, widths: [16, 14, 13, 26, 14, 14, 10, 30] },
+                { name: 'بنود الفواتير', rows: itS, widths: [16, 14, 13, 30, 10, 12] },
+                { name: 'المصاريف والمداخيل', rows: expS, widths: [13, 10, 34, 14, 16] },
+                { name: 'الملاحظات', rows: noteS, widths: [50, 16] },
                 { name: 'معلومات', rows: info, widths: [26, 30] }
             ].concat(hasPayroll() ? workerExcelSheets() : []);
         }
@@ -10168,10 +10186,25 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
             markBackupDone();
         }
 
+        const BK_LS_SKIP = /^(app_(customers|suppliers|workers|expenses|invoices|products|notes|mirror_.*|drive_(try|err|last)|last_backup|backup_snooze|scope)|karni_demo|karni_ord_seen|lb_.*|upd_.*)$/;
+        const BK_LS_OK = k => /^(app_|karni_|fx_|att_)/.test(k) && !BK_LS_SKIP.test(k);
+        function bkSettings() { const o = {}; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && BK_LS_OK(k)) o[k] = localStorage.getItem(k); } } catch (e) { } return o; }
+        function bkApplySettings(o) { if (!o || typeof o !== 'object') return; Object.keys(o).forEach(k => { if (BK_LS_OK(k) && typeof o[k] === 'string') try { localStorage.setItem(k, o[k]); } catch (e) { } }); }
+        async function buildFullBackup(withWorkers) {
+            const d = buildBackupData(withWorkers), partial = [];
+            if (db && isOwner()) {
+                try { d.activity = (await db.collection('activity').orderBy('at', 'desc').limit(5000).get()).docs.map(x => x.data()); } catch (e) { partial.push('activity'); }
+                try { d.team = (await db.collection('users').get()).docs.map(x => ({ id: x.id, ...x.data() })); } catch (e) { partial.push('team'); }
+            }
+            if (partial.length) d.partial = partial;
+            return d;
+        }
         function buildBackupData(withWorkers) {
             return {
                 app: 'daftar-alhisabat',
-                version: 2,
+                version: 3,
+                notes: state.notes || [],
+                settings: bkSettings(),
                 exportedAt: new Date().toISOString(),
                 shopName: localStorage.getItem('app_shop_name') || '',
                 shopInfo: localStorage.getItem('app_shop_info') || '',
@@ -10184,8 +10217,8 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
             };
         }
 
-        function exportData() {
-            const data = buildBackupData(true);
+        async function exportData() {
+            const data = await buildFullBackup(true);
             const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
@@ -10239,6 +10272,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
                 const cleanId = v => String(v).replace(/\//g, '_').replace(/^\.+$/, 'imp_x').replace(/^__.*__$/, 'imp_x');
                 const expsIn = (Array.isArray(data.expenses) ? data.expenses : []).filter(x => x && x.id && typeof x.amount === 'number' && x.date).map(x => ({ ...x, id: cleanId(x.id) }));
                 const prodsIn = (Array.isArray(data.products) ? data.products : []).filter(x => x && x.id && x.name).map(x => ({ ...x, id: cleanId(x.id) }));
+                const notesIn = (Array.isArray(data.notes) ? data.notes : []).filter(x => x && x.id).map(x => ({ ...x, id: cleanId(x.id) }));
                 const invsIn = (Array.isArray(data.invoices) ? data.invoices : []).filter(x => x && x.id && INV_T[x.type] && x.number).map(x => ({ ...x, id: cleanId(x.id) }));
                 if (!customers.length && !suppliers.length && !workers.length && !expsIn.length && !invsIn.length) {
                     appAlert('الملف لا يحتوي على بيانات صالحة.');
@@ -10254,7 +10288,8 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
                         ...prodsIn.map(p => ['products', p]),
                         ...customers.map(p => ['customers', p]),
                         ...suppliers.map(p => ['suppliers', p]),
-                        ...workers.map(p => ['workers', p])
+                        ...workers.map(p => ['workers', p]),
+                        ...notesIn.map(p => ['notes', p])
                     ];
                     for (let i = 0; i < ops.length; i += 400) {
                         const batch = db.batch();
@@ -10262,7 +10297,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
                         await batch.commit();
                     }
                 } else {
-                    [['customers', customers], ['suppliers', suppliers], ['workers', workers], ['expenses', expsIn], ['invoices', invsIn], ['products', prodsIn]].forEach(([col, items]) => {
+                    [['customers', customers], ['suppliers', suppliers], ['workers', workers], ['expenses', expsIn], ['invoices', invsIn], ['products', prodsIn], ['notes', notesIn]].forEach(([col, items]) => {
                         items.forEach(p => {
                             const idx = state[col].findIndex(x => x.id === p.id);
                             if (idx >= 0) state[col][idx] = p; else state[col].push(p);
@@ -10273,6 +10308,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
                     if (!document.getElementById('screen-list').classList.contains('hidden')) renderPeopleList();
                 }
                 if (!db) refreshFin();
+                if (isOwner() && data.settings) { bkApplySettings(data.settings); try { updateHomeShopNameDisplay(); pushShopSettings(); } catch (e) { } }
                 if (isOwner() && (data.shopName || data.shopInfo)) {
                     if (data.shopName) localStorage.setItem('app_shop_name', String(data.shopName));
                     if (typeof data.shopInfo === 'string') localStorage.setItem('app_shop_info', data.shopInfo);
@@ -10699,7 +10735,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
         // ---- نظام التحديثات: بطاقة بشرح مختصر + «تحديث الآن» / «لاحقاً» + تحقق يدوي من الإعدادات ----
         // عند إصدار تحديث: ارفع APP_VER هنا و VERSION في sw.js وحدّث version.json (الرقم والملاحظات)
         try { if (window.karniDesktop) document.documentElement.classList.add('is-desk'); } catch (e) {}
-        const APP_VER = 'v84';
+        const APP_VER = 'v85';
         var updInfo = null, updAvail = false, updBusy = false, updSwReady = false, updLastCheck = 0;
         function updLang() { try { return localStorage.getItem('app_lang') || 'ar'; } catch (e) { return 'ar'; } }
         function updSnoozed(v) { try { return Date.now() < +(localStorage.getItem('upd_snooze_' + v) || 0); } catch (e) { return false; } }
@@ -10812,7 +10848,8 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
         const grnCanEnter = () => isOwner() || (!isStore() && canEditF('invoices'));
         // هل الوثيقة تنتظر إجراءً مني؟
         function grnNeedsMe(x) {
-            if (x.st === 'arrived' || x.st === 'mismatch' || x.st === 'claimed') return isOwner();
+            if (x.st === 'arrived') return grnCanEnter();
+            if (x.st === 'mismatch' || x.st === 'claimed') return isOwner();
             if (x.st === 'invoiced') return grnCanCount() && (isStore() || isOwner());
             if (x.st === 'review') return grnCanEnter();
             return false;
@@ -10860,7 +10897,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
         // ---- 2) فاتورة المدير (إنشاء / تعديل) ----
         let grnEd = null;
         function grnEditInvoice(id) {
-            const x = invById(id); if (!x || !isOwner()) return;
+            const x = invById(id); if (!x || !(x.st === 'arrived' ? grnCanEnter() : isOwner())) return;
             grnEd = { id, lines: (x.lines || []).filter(l => !l.extra).map(l => ({ name: l.name, qty: l.qty, price: l.price })) };
             if (!grnEd.lines.length) grnEd.lines.push({ name: '', qty: '', price: '' });
             grnEdDraw(x);
@@ -10932,7 +10969,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
         // ---- العرض ----
         function grnActions(x) {
             const b = [];
-            if (x.st === 'arrived' && isOwner()) b.push(`<button class="fn-btn primary" onclick="grnEditInvoice('${x.id}')">🧾 ${esc(i18nT('إرسال الفاتورة'))}</button>`);
+            if (x.st === 'arrived' && grnCanEnter()) b.push(`<button class="fn-btn primary" onclick="grnEditInvoice('${x.id}')">🧾 ${esc(i18nT('إرسال الفاتورة'))}</button>`);
             if (x.st === 'invoiced' && grnCanCount() && (isStore() || isOwner())) b.push(`<button class="fn-btn ok" onclick="grnFinish('${x.id}')">✅ ${esc(i18nT('إنهاء العدّ والمطابقة'))}</button><button class="fn-btn" onclick="grnAddExtra('${x.id}')">➕ ${esc(i18nT('سلعة غير موجودة في الفاتورة'))}</button>`);
             if (x.st === 'mismatch' || x.st === 'claimed') {
                 b.push(`<button class="fn-btn" onclick="grnWaReport('${x.id}')">📲 ${esc(i18nT('مشاركة التقرير'))}</button>`);
@@ -11260,7 +11297,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
             };
             const OPn = ordPrepList().filter(o => o.prep === 'new').length, empty = t => `<div class="text-center text-slate-400 py-8 text-sm">${esc(i18nT(t))}</div>`;
             if (!grnTab) grnTab = mine.length ? 'rcv' : OPn ? 'ord' : 'rcv';
-            const T = [['rcv', '📥', 'الاستلام', mine.length], ['ord', '🛒', 'الطلبيات', OPn], ['xf', '🔁', 'النقل', 0], ['shelf', '🗄️', 'الرفوف', 0], ['cnt', '📋', 'الجرد', isOwner() ? cnList().filter(x => x.st === 'submitted').length : 0]];
+            const T = [['rcv', '📥', 'وصول سلعة', mine.length], ['ord', '🛒', 'الطلبيات', OPn], ['xf', '🔁', 'النقل', 0], ['shelf', '🗄️', 'الرفوف', 0], ['cnt', '📋', 'الجرد', isOwner() ? cnList().filter(x => x.st === 'submitted').length : 0]];
             document.getElementById('grn-tabs').innerHTML = T.map(t => `<button type="button" class="gr-tab ${grnTab === t[0] ? 'on' : ''}" onclick="grnTab='${t[0]}';renderGrn()">${t[1]} ${esc(i18nT(t[2]))}${t[3] ? ` <b class="gr-badge">${t[3]}</b>` : ''}</button>`).join('');
             const xb = document.getElementById('grn-xf'); if (xb) xb.classList.toggle('hidden', !grnCanCount() || grnTab !== 'xf');
             if (nb) nb.classList.toggle('hidden', !grnCanCount() || grnTab !== 'rcv');
@@ -11740,20 +11777,16 @@ function lbKey() {
     if (LB.kp) return LB.kp;
     return LB.kp = (async () => { let k = await lbReq('keys', 'readonly', s => s.get('k')); if (!k) { k = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']); await lbReq('keys', 'readwrite', s => s.put(k, 'k')); } return k; })();
 }
-function lbSnapshot() {
-    const o = { app: 'karni-local-backup', v: 1, at: Date.now(), shopName: localStorage.getItem('app_shop_name') || '', shopInfo: localStorage.getItem('app_shop_info') || '' };
-    ['customers', 'suppliers', 'workers', 'notes', 'expenses', 'invoices', 'products'].forEach(c => { o[c] = (c === 'workers' && !hasPayroll()) ? [] : (state[c] || []); });
-    return o;
-}
+async function lbSnapshot() { const o = await buildFullBackup(true); o.app = 'karni-local-backup'; o.v = 2; o.at = Date.now(); return o; }
 async function lbSave(auto, force, label) {
-    const snap = lbSnapshot(), txt = JSON.stringify(snap), bytes = new TextEncoder().encode(txt);
-    const dg = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes.slice(0, bytes.length)))).slice(0, 8).join('');
+    const snap = await lbSnapshot(), txt = JSON.stringify(snap), bytes = new TextEncoder().encode(txt);
+    const dg = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify({ ...snap, at: 0, exportedAt: '' }))))).slice(0, 8).join('');
     const who = (me && me.uid) || 'local', hk = 'lb_h_' + who;
     if (auto && !force) { let last = ''; try { last = localStorage.getItem(hk) || ''; } catch (e) { } if (last === dg) return null; }
     const key = await lbKey(), iv = crypto.getRandomValues(new Uint8Array(12));
     const data = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, bytes);
     const rec = { id: 'b' + Date.now() + Math.random().toString(36).slice(2, 6), at: Date.now(), uid: who, who: (me && me.name) || '', auto: !!auto, label: label || '', size: data.byteLength, iv, data,
-        n: { c: snap.customers.length, s: snap.suppliers.length, p: snap.products.length, i: snap.invoices.filter(x => x.type !== 'trash').length, t: snap.invoices.filter(x => x.type === 'trash').length, e: snap.expenses.length } };
+        n: { a: (snap.activity || []).length, c: snap.customers.length, s: snap.suppliers.length, p: snap.products.length, i: snap.invoices.filter(x => x.type !== 'trash').length, t: snap.invoices.filter(x => x.type === 'trash').length, e: snap.expenses.length } };
     await lbReq('bk', 'readwrite', s => s.put(rec));
     try { localStorage.setItem(hk, dg); } catch (e) { }
     return rec;
@@ -11776,7 +11809,7 @@ function lbOpen() {
     if (!window.crypto || !crypto.subtle || !window.indexedDB) { appAlert('هذا المتصفح لا يدعم النسخ المحلي المشفّر.'); return; }
     let ap = '1'; try { ap = localStorage.getItem('lb_auto') === '0' ? '0' : '1'; } catch (e) { }
     lbShell(`<div class="flex justify-between items-center"><h3>💾 النسخ الاحتياطي المحلي</h3><button class="lb-btn o" style="padding:.3rem .7rem" onclick="lbClose()">✕</button></div>
-        <small>نسخ مشفّرة (AES-256) تُحفظ على هذا الجهاز وتشمل العملاء والموردين والمنتجات والحركات والفواتير والمصاريف وسلة المحذوفات. يُحفظ نسخة تلقائياً عند كل خروج من التطبيق إذا تغيّرت البيانات.</small>
+        <small>نسخ مشفّرة (AES-256) تُحفظ على هذا الجهاز وتشمل كل بيانات التطبيق: العملاء والموردين والمنتجات والفواتير والمصاريف والعمال والملاحظات وسلة المحذوفات والإعدادات وسجل النشاط. يُحفظ نسخة تلقائياً عند كل خروج من التطبيق إذا تغيّرت البيانات.</small>
         <button class="lb-btn g" onclick="lbNow()">💾 نسخ احتياطي محلي</button>
         <button class="lb-btn" onclick="lbManage()">🗂️ إدارة النسخ الاحتياطي</button>
         <label class="ntf-row"><input type="checkbox" ${ap === '1' ? 'checked' : ''} onchange="try{localStorage.setItem('lb_auto',this.checked?'1':'0')}catch(e){}"><span><b>حفظ تلقائي عند كل خروج</b></span></label>
@@ -11801,7 +11834,7 @@ async function lbRestore(id) {
     let data; try { data = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: rec.iv }, await lbKey(), rec.data))); } catch (e) { appAlert('تعذّر فك تشفير النسخة.'); return; }
     try {
         await lbSave(false, true, 'قبل الاستعادة');
-        const cols = ['customers', 'suppliers', 'workers', 'expenses', 'invoices', 'products'].concat(db ? [] : ['notes']);
+        const cols = ['customers', 'suppliers', 'workers', 'expenses', 'invoices', 'products', 'notes'];
         if (db) {
             const ops = []; cols.forEach(c => (data[c] || []).forEach(x => x && x.id && ops.push([c, x])));
             for (let i = 0; i < ops.length; i += 400) { const b = db.batch(); ops.slice(i, i + 400).forEach(([c, x]) => b.set(db.collection(c).doc(x.id), x)); await b.commit(); }
@@ -11809,6 +11842,7 @@ async function lbRestore(id) {
             cols.forEach(c => { state[c] = data[c] || []; localStorage.setItem('app_' + c, JSON.stringify(state[c])); });
             try { updateHomeTotals(); refreshFin(); } catch (e) { }
         }
+        if (isOwner() && data.settings) { bkApplySettings(data.settings); try { updateHomeShopNameDisplay(); pushShopSettings(); } catch (e) { } }
         try { logActivity('import', '', null, 'استعادة نسخة محلية ' + lbFmt(rec.at)); } catch (e) { }
         lbClose(); appAlert('✅ تمت الاستعادة.');
     } catch (e) { appAlert('فشلت الاستعادة: ' + (e && e.message || e)); }
