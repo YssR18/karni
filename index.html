@@ -2612,6 +2612,11 @@ html.dark .rp-s-big{color:#cbd5e1}
                     <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">العنوان</label>
                     <input type="text" id="input-address" class="fn-in">
                 </div>
+                <div id="debt-mode-field">
+                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">الاستدانة</label>
+                    <div class="flex gap-2"><button type="button" id="dm-allow" class="fn-btn flex-1" onclick="setDebtMode('allow')">✅ مسموح له الاستدانة</button><button type="button" id="dm-deny" class="fn-btn flex-1" onclick="setDebtMode('deny')">⛔ ممنوع من الاستدانة</button></div>
+                    <input type="hidden" id="input-debtmode" value="allow">
+                </div>
                 <div id="credit-limit-field">
                     <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">الحد الأقصى للدين (اختياري)</label>
                     <input type="number" min="0" step="any" id="input-limit" placeholder="0" class="fn-in">
@@ -5398,7 +5403,7 @@ html.dark .rp-s-big{color:#cbd5e1}
             if (!person) return;
 
             document.getElementById('person-name').innerText = person.name;
-            document.getElementById('person-phone').innerHTML = `<span class="wk-chip">📞 <small>${esc(i18nT('الهاتف'))}</small> <b data-notr>${esc(person.phone || i18nT('غير مدون'))}</b></span><span class="wk-chip">📍 <small>${esc(i18nT('العنوان'))}</small> <b data-notr>${esc(person.address || i18nT('غير مدون'))}</b></span>`;
+            document.getElementById('person-phone').innerHTML = `<span class="wk-chip">📞 <small>${esc(i18nT('الهاتف'))}</small> <b data-notr>${esc(person.phone || i18nT('غير مدون'))}</b></span><span class="wk-chip">📍 <small>${esc(i18nT('العنوان'))}</small> <b data-notr>${esc(person.address || i18nT('غير مدون'))}</b></span>` + (state.activeSection === 'customers' ? (person.debtMode === 'deny' ? `<span class="wk-chip" style="color:#dc2626">⛔ <b>${esc(i18nT('ممنوع من الاستدانة'))}</b></span>` : (person.creditLimit > 0 ? `<span class="wk-chip">💳 <small>${esc(i18nT('حد الدين'))}</small> <b>${esc(formatAmount(person.creditLimit))}</b></span>` : '')) : '');
             
             const isCust = state.activeSection === 'customers';
             document.getElementById('person-actions').classList.toggle('hidden', !(person.phone || '').replace(/\D/g, ''));
@@ -5514,6 +5519,7 @@ html.dark .rp-s-big{color:#cbd5e1}
             document.getElementById('initial-balance-field').classList.toggle('hidden', !isOwner());
             document.getElementById('credit-limit-field').classList.toggle('hidden', state.activeSection !== 'customers');
             document.getElementById('input-limit').value = parseFloat(person.creditLimit) || '';
+            document.getElementById('debt-mode-field').classList.toggle('hidden', state.activeSection !== 'customers'); setDebtMode(person.debtMode);
 
             document.getElementById('modal-add').classList.remove('hidden');
         }
@@ -6471,12 +6477,27 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
         }
 
         // --- 9. الحفظ والتحكم بالـ Modals ---
+        function setDebtMode(m) {
+            m = m === 'deny' ? 'deny' : 'allow';
+            document.getElementById('input-debtmode').value = m;
+            const a = document.getElementById('dm-allow'), d = document.getElementById('dm-deny');
+            a.style.cssText = m === 'allow' ? 'background:#059669;color:#fff;border-color:#059669' : ''; d.style.cssText = m === 'deny' ? 'background:#dc2626;color:#fff;border-color:#dc2626' : '';
+            document.getElementById('credit-limit-field').classList.toggle('hidden', state.activeSection !== 'customers' || m === 'deny');
+        }
+        async function debtGuard(cust, add, prevBal) {
+            if (!cust || !(add > 0)) return true;
+            if (cust.debtMode === 'deny') return appConfirm('⚠️ ' + i18nT('نوع التحذير') + ': ' + i18nT('هذا الزبون ممنوع من الاستدانة') + '\n' + cust.name + ' — ' + i18nT('الدين المطلوب') + ': ' + formatAmount(fnRound(add)) + '\n' + i18nT('هل تريد المتابعة؟'));
+            const lim = parseFloat(cust.creditLimit) || 0, after = fnRound((prevBal != null ? prevBal : (getPersonBalance(cust) || 0)) + add);
+            if (lim > 0 && after > lim) return appConfirm('⚠️ ' + i18nT('نوع التحذير') + ': ' + i18nT('هذا الزبون تجاوز حد الدين') + '\n' + cust.name + ' — ' + i18nT('الرصيد بعد الفاتورة') + ': ' + formatAmount(after) + ' · ' + i18nT('الحد') + ': ' + formatAmount(lim) + '\n' + i18nT('هل تريد المتابعة؟'));
+            return true;
+        }
         function openAddModal() {
             document.getElementById('modal-add-title').innerText = state.activeSection === 'customers' ? 'إضافة عميل جديد' : 'إضافة مورد جديد';
             document.getElementById('input-edit-person-id').value = '';
             document.getElementById('form-add-person').reset();
             document.getElementById('initial-balance-field').classList.remove('hidden');
             document.getElementById('credit-limit-field').classList.toggle('hidden', state.activeSection !== 'customers');
+            document.getElementById('debt-mode-field').classList.toggle('hidden', state.activeSection !== 'customers'); setDebtMode('allow');
             document.getElementById('modal-add').classList.remove('hidden');
         }
 
@@ -6524,7 +6545,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
                     person.phone = document.getElementById('input-phone').value;
                     person.address = document.getElementById('input-address').value;
                     person.initialBalance = newInitial;
-                    if (state.activeSection === 'customers') person.creditLimit = parseFloat(document.getElementById('input-limit').value) || 0;
+                    if (state.activeSection === 'customers') { person.creditLimit = parseFloat(document.getElementById('input-limit').value) || 0; person.debtMode = document.getElementById('input-debtmode').value === 'deny' ? 'deny' : 'allow'; }
 
                     if (db) {
                         dbWrite(db.collection(state.activeSection).doc(editId).update({
@@ -6532,7 +6553,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
                             phone: person.phone,
                             address: person.address,
                             initialBalance: newInitial,
-                            ...(state.activeSection === 'customers' ? { creditLimit: person.creditLimit } : {})
+                            ...(state.activeSection === 'customers' ? { creditLimit: person.creditLimit, debtMode: person.debtMode } : {})
                         }));
                     } else {
                         localStorage.setItem(`app_${state.activeSection}`, JSON.stringify(state[state.activeSection]));
@@ -6553,7 +6574,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
                     initialBalance: parseFloat(document.getElementById('input-initial').value) || 0,
                     transactions: []
                 };
-                if (state.activeSection === 'customers') newPerson.creditLimit = parseFloat(document.getElementById('input-limit').value) || 0;
+                if (state.activeSection === 'customers') { newPerson.creditLimit = parseFloat(document.getElementById('input-limit').value) || 0; newPerson.debtMode = document.getElementById('input-debtmode').value === 'deny' ? 'deny' : 'allow'; }
                 const st = actorStamp();
                 if (st.by) { newPerson.createdBy = st.by; newPerson.createdAt = st.at; }
 
@@ -9586,7 +9607,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
             if (c.owed > 0 && !cust) { appAlert('المبلغ المدفوع أقل من إجمالي الفاتورة. اختر زبوناً أو أضف زبوناً جديداً ليُسجَّل الباقي ديناً عليه.'); return; }
             const below = sale.lines.filter(l => { const p = prodItems().find(x => x.id === l.pid); return p && p.buyPrice > 0 && (+l.price || 0) - (+l.disc || 0) < p.buyPrice; });
             if (below.length && !await appConfirm(i18nT('بعض المنتجات ستُباع بأقل من سعر الشراء:') + ' ' + below.map(l => l.name).join('، ') + ' — ' + i18nT('هل تريد المتابعة؟'))) return;
-            if (cust && c.owed > 0 && cust.creditLimit > 0 && fnRound((getPersonBalance(cust) || 0) + c.owed) > cust.creditLimit && !await appConfirm(i18nT('هذا الدين سيجعل رصيد الزبون') + ' ' + formatAmount(fnRound((getPersonBalance(cust) || 0) + c.owed)) + ' ' + i18nT('وهو يتجاوز حده الأقصى') + ' ' + formatAmount(cust.creditLimit) + ' — ' + i18nT('هل تريد المتابعة؟'))) return;
+            if (cust && c.owed > 0 && !await debtGuard(cust, c.owed)) return;
             const need = {}; sale.lines.forEach(l => { need[l.pid] = (need[l.pid] || 0) + (+l.qty || 0) * (+l.uq || 1); });
             const short = Object.keys(need).map(id => prodItems().find(x => x.id === id)).filter(p => p && need[p.id] > pTotal(p));
             const shortU = short.filter(p => sale.lines.some(l => l.pid === p.id && +l.uq > 1));
@@ -9902,6 +9923,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
             if (!isOwner() && old && old.txId && old.partyId && (!wantDebt || old.partyId !== partyId)) { appAlert('تغيير طريقة الدفع أو الطرف في فاتورة غير خالصة يحتاج صلاحية المدير.'); return; }
             const txId = (old && old.txId) || Date.now();
             const paidKeep = pay === 'credit' ? paidNow : 0, owedAmt = fnRound(total - paidKeep);
+            if (wantDebt && type === 'sales' && partyId) { const cu = (state.customers || []).find(x => x.id === partyId); if (cu && !await debtGuard(cu, owedAmt, fnRound(invPartyDebt(partyId, old && old.partyId === partyId ? old.txId : null) || 0))) return; }
             const mkTx = () => ({ id: txId, type: 'add', amount: owedAmt, docType: 'فاتورة', invoice: '', note: '', date: isoToDisplay(date), ...stamp });
             const number = old ? old.number : nextInvNumber(type, noParty);
             if (wantDebt && !partyId) {
@@ -10814,7 +10836,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
         // ---- نظام التحديثات: بطاقة بشرح مختصر + «تحديث الآن» / «لاحقاً» + تحقق يدوي من الإعدادات ----
         // عند إصدار تحديث: ارفع APP_VER هنا و VERSION في sw.js وحدّث version.json (الرقم والملاحظات)
         try { if (window.karniDesktop) document.documentElement.classList.add('is-desk'); } catch (e) {}
-        const APP_VER = 'v96';
+        const APP_VER = 'v97';
         var updInfo = null, updAvail = false, updBusy = false, updSwReady = false, updLastCheck = 0;
         function updLang() { try { return localStorage.getItem('app_lang') || 'ar'; } catch (e) { return 'ar'; } }
         function updSnoozed(v) { try { return Date.now() < +(localStorage.getItem('upd_snooze_' + v) || 0); } catch (e) { return false; } }

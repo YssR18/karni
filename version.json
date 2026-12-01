@@ -1,1 +1,1 @@
-{"version": "v96", "date": "2026-11-28", "notes": {"ar": ["صور فاتورة الوصول: الكاميرا تعمل داخل الصفحة نفسها بدل تطبيق الكاميرا، لمنع توقف التطبيق."], "fr": ["Caméra intégrée."], "en": ["In-page camera to avoid app restarts."]}}
+{"version": "v97", "date": "2026-11-28", "notes": {"ar": ["ملف العميل: زرّا «مسموح له الاستدانة / ممنوع من الاستدانة» مع حد الدين، ونوافذ تحذير عند تجاوز الحد أو بيع غير خالص لزبون ممنوع."], "fr": ["Client: autorisation de crédit et limite avec avertissements."], "en": ["Customer credit permission/limit with warnings."]}}
