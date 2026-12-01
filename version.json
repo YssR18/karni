@@ -1,1 +1,1 @@
-{"version": "v95", "date": "2026-11-28", "notes": {"ar": ["إصلاح إعادة تشغيل التطبيق عند التقاط عدة صور: تقليل استهلاك الذاكرة، مصغّرات خفيفة، وحفظ مسودة الصور."], "fr": ["Correctif: redémarrage lors de plusieurs photos."], "en": ["Fix: restart when taking many photos (memory)."]}}
+{"version": "v96", "date": "2026-11-28", "notes": {"ar": ["صور فاتورة الوصول: الكاميرا تعمل داخل الصفحة نفسها بدل تطبيق الكاميرا، لمنع توقف التطبيق."], "fr": ["Caméra intégrée."], "en": ["In-page camera to avoid app restarts."]}}

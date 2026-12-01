@@ -10814,7 +10814,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
         // ---- نظام التحديثات: بطاقة بشرح مختصر + «تحديث الآن» / «لاحقاً» + تحقق يدوي من الإعدادات ----
         // عند إصدار تحديث: ارفع APP_VER هنا و VERSION في sw.js وحدّث version.json (الرقم والملاحظات)
         try { if (window.karniDesktop) document.documentElement.classList.add('is-desk'); } catch (e) {}
-        const APP_VER = 'v95';
+        const APP_VER = 'v96';
         var updInfo = null, updAvail = false, updBusy = false, updSwReady = false, updLastCheck = 0;
         function updLang() { try { return localStorage.getItem('app_lang') || 'ar'; } catch (e) { return 'ar'; } }
         function updSnoozed(v) { try { return Date.now() < +(localStorage.getItem('upd_snooze_' + v) || 0); } catch (e) { return false; } }
@@ -11015,34 +11015,56 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
             const l = grnEd.lines[i]; if (!l) return;
             if (l.ph) { grnPhView(i); return; }
             if (grnEd.lines.filter(z => z.ph).length >= GRN_PH_MAX || GRN_PH_BUDGET - grnPhUsed(-1) < GRN_PH_MIN) { grnPhFull(); return; }
-            const f = document.getElementById('gre-file'); f.dataset.i = i; f.value = ''; window.__camAt = Date.now(); f.click();
+            grnCamOpen(i).then(ok => { if (ok) return; const f = document.getElementById('gre-file'); if (!f) return; f.dataset.i = i; f.value = ''; window.__camAt = Date.now(); f.click(); });
         }
+        function grnPhEncode(i, srcImg, sw, sh) {
+            const left = GRN_PH_BUDGET - grnPhUsed(i), cap = Math.min(95000, left); let q = .8, s2 = Math.min(1, 1280 / Math.max(sw, sh)), out = '';
+            for (let k = 0; k < 14; k++) {
+                const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(sw * s2)); c.height = Math.max(1, Math.round(sh * s2));
+                const cx = c.getContext('2d'); cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high'; cx.drawImage(srcImg, 0, 0, c.width, c.height);
+                out = c.toDataURL('image/webp', q); if (out.indexOf('data:image/webp') !== 0) out = c.toDataURL('image/jpeg', q);
+                c.width = c.height = 0;
+                if (out.length <= cap) break;
+                if (q > .5) q -= .07; else s2 *= .88;
+            }
+            if (out.length > cap) { appAlert('تعذّر ضغط الصورة بالقدر الكافي، حاول مرة أخرى.'); return false; }
+            const tc = document.createElement('canvas'), tr = 96 / Math.max(sw, sh); tc.width = Math.max(1, Math.round(sw * tr)); tc.height = Math.max(1, Math.round(sh * tr));
+            tc.getContext('2d').drawImage(srcImg, 0, 0, tc.width, tc.height); const th = tc.toDataURL('image/jpeg', .6); tc.width = tc.height = 0;
+            grnEd.lines[i].ph = out; grnEd.lines[i].th = th; grnEdDraft(); grnEdDraw(invById(grnEd.id));
+            if (grnEd.lines.filter(z => z.ph).length >= GRN_PH_MAX || GRN_PH_BUDGET - grnPhUsed(-1) < GRN_PH_MIN) appToast('📷 ' + i18nT('وصلت للحد الأقصى من الصور'));
+            return true;
+        }
+        // احتياطي: التقاط عبر تطبيق الكاميرا (يستهلك ذاكرة أكبر)
         async function grnPhGot(inp) {
             const i = +inp.dataset.i, f = inp.files && inp.files[0]; if (!f || !grnEd.lines[i]) return;
             const url = URL.createObjectURL(f); let bm = null, im = null;
             try {
                 im = await new Promise((ok, no) => { const m = new Image(); m.onload = () => ok(m); m.onerror = no; m.src = url; });
-                const w = im.naturalWidth, h = im.naturalHeight, left = GRN_PH_BUDGET - grnPhUsed(i), cap = Math.min(95000, left);
-                let sc = Math.min(1, 960 / Math.max(w, h)), q = .8, out = '';
-                const tw = Math.max(1, Math.round(w * sc)), thh = Math.max(1, Math.round(h * sc));
-                try { bm = await createImageBitmap(im, { resizeWidth: tw, resizeHeight: thh, resizeQuality: 'high' }); } catch (e) { bm = null; }
-                const srcImg = bm || im, sw = bm ? bm.width : w, sh = bm ? bm.height : h; let s2 = bm ? 1 : sc;
-                for (let k = 0; k < 14; k++) {
-                    const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(sw * s2)); c.height = Math.max(1, Math.round(sh * s2));
-                    const cx = c.getContext('2d'); cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high'; cx.drawImage(srcImg, 0, 0, c.width, c.height);
-                    out = c.toDataURL('image/webp', q); if (out.indexOf('data:image/webp') !== 0) out = c.toDataURL('image/jpeg', q);
-                    c.width = c.height = 0;
-                    if (out.length <= cap) break;
-                    if (q > .5) q -= .07; else s2 *= .88;
-                }
-                if (out.length > cap) { appAlert('تعذّر ضغط الصورة بالقدر الكافي، حاول مرة أخرى.'); return; }
-                const tc = document.createElement('canvas'), tr = 96 / Math.max(sw, sh); tc.width = Math.max(1, Math.round(sw * tr)); tc.height = Math.max(1, Math.round(sh * tr));
-                tc.getContext('2d').drawImage(srcImg, 0, 0, tc.width, tc.height); const th = tc.toDataURL('image/jpeg', .6); tc.width = tc.height = 0;
-                grnEd.lines[i].ph = out; grnEd.lines[i].th = th; grnEdDraft(); grnEdDraw(invById(grnEd.id));
-                if (grnEd.lines.filter(z => z.ph).length >= GRN_PH_MAX || GRN_PH_BUDGET - grnPhUsed(-1) < GRN_PH_MIN) appToast('📷 ' + i18nT('وصلت للحد الأقصى من الصور'));
+                const w = im.naturalWidth, h = im.naturalHeight, sc = Math.min(1, 1280 / Math.max(w, h));
+                try { bm = await createImageBitmap(im, { resizeWidth: Math.max(1, Math.round(w * sc)), resizeHeight: Math.max(1, Math.round(h * sc)), resizeQuality: 'high' }); } catch (e) { bm = null; }
+                grnPhEncode(i, bm || im, bm ? bm.width : w, bm ? bm.height : h);
             } catch (e) { appAlert('تعذّر قراءة الصورة.'); }
             finally { if (bm && bm.close) bm.close(); if (im) im.src = ''; URL.revokeObjectURL(url); inp.value = ''; }
         }
+        // الكاميرا داخل الصفحة نفسها (بدون مغادرة التطبيق ولا فك صور ضخمة)
+        let grnCamStream = null;
+        function grnCamStop() { if (grnCamStream) { try { grnCamStream.getTracks().forEach(t => t.stop()); } catch (e) { } grnCamStream = null; } lbClose(); }
+        async function grnCamOpen(i) {
+            try { grnCamStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1600 }, height: { ideal: 1200 } }, audio: false }); }
+            catch (e) { return false; }
+            lbShell(`<div class="flex justify-between items-center"><h3 data-notr>📷 ${esc((grnEd.lines[i] && grnEd.lines[i].name) || '')}</h3><button class="lb-btn o" style="padding:.3rem .7rem" onclick="grnCamStop()">✕</button></div>
+                <video id="gcam-v" playsinline muted autoplay style="width:100%;max-height:60vh;border-radius:.75rem;background:#000"></video>
+                <button class="lb-btn g" onclick="grnCamShot(${i})">📸 ${esc(i18nT('التقاط'))}</button>`);
+            const o = document.getElementById('lb-ov'); if (o) o.onclick = e => { if (e.target === o) grnCamStop(); };
+            const v = document.getElementById('gcam-v'); v.srcObject = grnCamStream; try { await v.play(); } catch (e) { }
+            return true;
+        }
+        function grnCamShot(i) {
+            const v = document.getElementById('gcam-v'); if (!v || !v.videoWidth || !grnEd.lines[i]) return;
+            const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d').drawImage(v, 0, 0);
+            grnCamStop(); grnPhEncode(i, c, c.width, c.height); c.width = c.height = 0;
+        }
+        document.addEventListener('visibilitychange', () => { if (document.hidden && grnCamStream) grnCamStop(); });
         function grnEdDraft() { try { if (grnEd && grnEd.lines.some(l => l.ph)) sessionStorage.setItem('grn_ed_' + grnEd.id, JSON.stringify(grnEd.lines)); else sessionStorage.removeItem('grn_ed_' + grnEd.id); } catch (e) { } }
         function grnPhRm(i) { if (grnEd && grnEd.lines[i]) { grnEd.lines[i].ph = ''; grnEd.lines[i].th = ''; grnEdDraft(); lbClose(); grnEdDraw(invById(grnEd.id)); } }
         function grnPhView(i) {
