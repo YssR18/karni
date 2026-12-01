@@ -1,1 +1,1 @@
-{"version": "v88", "date": "2026-11-28", "notes": {"ar": ["إزالة جملة التنبيه من صور فاتورة الوصول."], "fr": ["Texte retiré."], "en": ["Removed photo hint text."]}}
+{"version": "v89", "date": "2026-11-28", "notes": {"ar": ["صور فاتورة الوصول: الحد الأقصى 10 صور بحجم أصغر لكل صورة."], "fr": ["Photos: max 10."], "en": ["Photos: max 10."]}}
