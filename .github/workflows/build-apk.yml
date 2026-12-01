@@ -173,6 +173,8 @@ jobs:
                                   if (caption != null && caption.length() > 0) it.putExtra(Intent.EXTRA_TEXT, caption);
                                   it.putExtra("jid", phone + "@s.whatsapp.net");
                                   it.setPackage(pk[i]);
+                                  it.setClipData(android.content.ClipData.newRawUri("", u));
+                                  MainActivity.this.grantUriPermission(pk[i], u, Intent.FLAG_GRANT_READ_URI_PERMISSION);
                                   it.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
                                   MainActivity.this.startActivity(it);
                                   return true;

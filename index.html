@@ -2972,9 +2972,11 @@ html.dark .rp-s-big{color:#cbd5e1}
                 <input type="tel" id="send-phone" dir="ltr" placeholder="0555123456" class="fn-in">
             </div>
             <div class="flex gap-2">
-                <button type="button" id="btn-send-go" onclick="sendGo(this)" class="flex-1 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-extrabold py-3.5 rounded-xl transition text-base">📲 إرسال عبر واتساب</button>
-                <button type="button" id="btn-send-dl" onclick="sendDl()" class="shrink-0 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 disabled:opacity-60 text-slate-700 dark:text-slate-100 font-extrabold px-4 py-3.5 rounded-xl transition text-base">⬇️ <span>تحميل</span></button>
+                <button type="button" id="btn-send-go" onclick="sendGo(this)" class="flex-1 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-extrabold py-3.5 rounded-xl transition text-sm">📲 إرسال عبر واتساب</button>
+                <button type="button" id="btn-send-dl" onclick="sendDl()" class="shrink-0 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 disabled:opacity-60 text-slate-700 dark:text-slate-100 font-extrabold px-3 py-3.5 rounded-xl transition text-sm">⬇️ <span>تحميل</span></button>
+            <button type="button" id="btn-send-pr" onclick="sendPrint()" class="shrink-0 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 disabled:opacity-60 text-slate-700 dark:text-slate-100 font-extrabold px-3 py-3.5 rounded-xl transition text-sm">🖨️ <span>طباعة</span></button>
             </div>
+            <button type="button" id="btn-send-sh" onclick="sendShareAny()" class="hidden w-full text-xs font-bold text-slate-600 dark:text-slate-300 underline py-1">📤 مشاركة عبر تطبيق آخر (اختيار المحادثة) — إن لم تظهر الصورة في واتساب</button>
             <p id="send-hint" class="text-[11px] text-slate-500 dark:text-slate-400 text-center"></p>
         </div>
     </div>
@@ -3661,7 +3663,7 @@ html.dark .rp-s-big{color:#cbd5e1}
         const sendBlob = (cv, type, q) => new Promise(res => cv.toBlob(res, type, q));
         async function sendRender() {
             const my = ++sendReq, pv = document.getElementById('send-preview'), go = document.getElementById('btn-send-go');
-            pv.innerHTML = `<div class="send-ld">⏳ ${esc(i18nT('جارٍ تجهيز الصورة...'))}</div>`; go.disabled = true; document.getElementById('btn-send-dl').disabled = true; sendFiles = null;
+            pv.innerHTML = `<div class="send-ld">⏳ ${esc(i18nT('جارٍ تجهيز الصورة...'))}</div>`; go.disabled = true; document.getElementById('btn-send-dl').disabled = true; { const pb = document.getElementById('btn-send-pr'); if (pb) pb.disabled = true; } sendFiles = null;
             sendUrls.forEach(u => URL.revokeObjectURL(u)); sendUrls = [];
             try {
                 const cvs = await sendCanvases(sendC); if (my !== sendReq) return;
@@ -3670,7 +3672,7 @@ html.dark .rp-s-big{color:#cbd5e1}
                 if (my !== sendReq) return;
                 sendFiles = { jpgs, png, name: sendName(sendC) };
                 sendUrls = jpgs.map(b => URL.createObjectURL(b));
-                pv.innerHTML = sendUrls.map(u => `<img src="${u}" alt="">`).join(''); go.disabled = false; document.getElementById('btn-send-dl').disabled = false;
+                pv.innerHTML = sendUrls.map(u => `<img src="${u}" alt="">`).join(''); go.disabled = false; document.getElementById('btn-send-dl').disabled = false; { const pb = document.getElementById('btn-send-pr'); if (pb) pb.disabled = false; const sh = document.getElementById('btn-send-sh'); if (sh) sh.classList.toggle('hidden', !(sendUseShare() && navigator.canShare)); }
             } catch (e) { console.error(e); if (my === sendReq) pv.innerHTML = `<div class="send-ld">⚠️ ${esc(i18nT('تعذّر تجهيز الصورة.'))}</div>`; }
         }
         function sendName(c) {
@@ -3695,6 +3697,19 @@ html.dark .rp-s-big{color:#cbd5e1}
             } catch (e) { console.error(e); appAlert('تعذّر التحميل.'); }
         }
 
+        async function sendPrint() {
+            const f = sendFiles; if (!f) return;
+            try {
+                const urls = await Promise.all(f.jpgs.map(b => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(b); })));
+                printDoc(urls.map(u => `<div style="text-align:center;page-break-after:always"><img src="${u}" style="width:100%;max-width:190mm"></div>`).join(''), f.name.f);
+            } catch (e) { console.error(e); appAlert('تعذّرت الطباعة.'); }
+        }
+        async function sendShareAny() {
+            const f = sendFiles; if (!f) return;
+            const files = f.jpgs.map((b, i) => new File([b], f.name.f + (f.jpgs.length > 1 ? '-' + (i + 1) : '') + '.jpg', { type: 'image/jpeg' }));
+            try { if (navigator.canShare && navigator.canShare({ files })) { await navigator.share({ files, title: f.name.t, text: f.name.t }); closeModal('modal-send'); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+            await sendDl();
+        }
         async function sendGo(btn) {
             const f = sendFiles; if (!f) return;
             if (sendUseShare()) {
@@ -8353,9 +8368,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
             const cv = await vchCanvas(v), blob = await new Promise(res => cv.toBlob(res, 'image/jpeg', 0.92));
             return pdfJoin([{ bytes: new Uint8Array(await blob.arrayBuffer()), w: PW, h: PH }]);
         }
-        function vchSaveBlob(blob, file, base, ext, hint) {
-            const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = base.replace(/[\\/:*?"<>|]+/g, ' ') + '.' + ext; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 10000); appAlert(hint);
-        }
+        function vchSaveBlob(blob, file, base, ext, hint) { return imgSaveOut(blob, base.replace(/[\\/:*?"<>|]+/g, ' ') + '.' + ext); }
         async function vchPdf(id) {
             const v = invById(id); if (!v) return; const V = VCH[v.type];
             try {
@@ -10836,7 +10849,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
         // ---- نظام التحديثات: بطاقة بشرح مختصر + «تحديث الآن» / «لاحقاً» + تحقق يدوي من الإعدادات ----
         // عند إصدار تحديث: ارفع APP_VER هنا و VERSION في sw.js وحدّث version.json (الرقم والملاحظات)
         try { if (window.karniDesktop) document.documentElement.classList.add('is-desk'); } catch (e) {}
-        const APP_VER = 'v97';
+        const APP_VER = 'v98';
         var updInfo = null, updAvail = false, updBusy = false, updSwReady = false, updLastCheck = 0;
         function updLang() { try { return localStorage.getItem('app_lang') || 'ar'; } catch (e) { return 'ar'; } }
         function updSnoozed(v) { try { return Date.now() < +(localStorage.getItem('upd_snooze_' + v) || 0); } catch (e) { return false; } }
@@ -11691,6 +11704,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
             const u = URL.createObjectURL(blob);
             const isNative = !!(window.KarniAndroid || (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())) || /Android|iPhone|iPad|; wv\)/i.test(navigator.userAgent);
             if (!isNative) { const a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); appToast('🖼️ ' + i18nT('تم حفظ الملف')); return; }
+            if (!isImg) { window.open(u, '_blank'); appToast('📄 ' + i18nT('تم فتح الملف')); return; }
             // 3) الهاتف بلا مشاركة ولا حفظ مباشر: عرض الصورة ليحفظها المستخدم أو يلتقطها
             const d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px';
             d.innerHTML = `<div style="color:#fff;font-weight:700;text-align:center;font-size:14px">${esc(i18nT('لم يتمكن التطبيق من الحفظ تلقائياً. اضغط على الصورة مطوّلاً واختر «حفظ الصورة»، أو التقط لقطة شاشة.'))}</div>${isImg ? `<img src="${u}" style="max-width:100%;max-height:62vh;background:#fff;border-radius:8px">` : ''}<div style="display:flex;gap:8px"><a href="${u}" download="${esc(name)}" style="background:#2563eb;color:#fff;padding:10px 18px;border-radius:10px;font-weight:700;text-decoration:none">⬇️ ${esc(i18nT('تنزيل'))}</a><button type="button" style="background:#fff;color:#0f172a;padding:10px 18px;border-radius:10px;font-weight:700">${esc(i18nT('إغلاق'))}</button></div>`;
