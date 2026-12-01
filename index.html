@@ -1495,6 +1495,20 @@ html.dark .rp-s-big{color:#cbd5e1}
 .iv-info{display:flex;flex-wrap:wrap;gap:.1rem .7rem;align-items:center;font-size:.75rem}.iv-info:empty{display:none}
 .iv-item .it-wn{margin:0}
 .dl-pop{overscroll-behavior:contain}
+
+/* v93 */
+#screen-invview .screen-bar{position:relative}
+#invview-actions{display:none;position:absolute;z-index:60;top:calc(100% + .35rem);inset-inline-end:0;min-width:15rem;max-width:calc(100vw - 1.5rem);flex-direction:column;gap:.4rem;background:#fff;padding:.55rem;border-radius:1rem;box-shadow:0 12px 30px rgba(0,0,0,.28)}
+.dark #invview-actions{background:#0f172a}
+#invview-actions.open{display:flex}
+#invview-actions .fn-btn{width:100%;justify-content:flex-start;text-align:start}
+@media(max-width:899px){
+ html body .screen-bar{flex-wrap:wrap;padding:.45rem .6rem;gap:.4rem;min-height:0}
+ html body .screen-bar>div:first-child:has(h2){display:flex!important;flex:1 1 auto!important;flex-wrap:nowrap!important;align-items:center;gap:.5rem!important;min-width:0}
+ html body .screen-bar h2{position:static!important;transform:none!important;flex:1 1 auto!important;order:0!important;margin:0!important;text-align:center;font-size:1rem!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;width:auto;pointer-events:auto}
+ html body .screen-bar .btn-back{flex:none;padding:.35rem .7rem;font-size:.8rem;white-space:nowrap}
+ html body .screen-bar>div:first-child:has(h2)>div{flex:1 1 auto;min-width:0}
+}
 </style>
 </head>
 <body class="text-slate-800 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
@@ -2021,8 +2035,9 @@ html.dark .rp-s-big{color:#cbd5e1}
                     <button onclick="openInvoices(invTab)" class="btn-back">← العودة</button>
                     <h2 class="text-xl font-extrabold text-slate-800 dark:text-slate-100">🧾 عرض الفاتورة</h2>
                 </div>
+                <button type="button" id="iv-menu-btn" class="rp-menu-btn" onclick="ivMenu()" aria-label="القائمة">☰</button>
+                <div id="invview-actions"></div>
             </div>
-            <div id="invview-actions" class="flex flex-wrap gap-2"></div>
             <div id="invview-pend" class="space-y-2" style="margin-top:.75rem"></div>
             <div id="invview-doc"></div>
         </section>
@@ -8532,6 +8547,8 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
             const sb = document.getElementById('rp-subs'); sb.style.display = sec.subs.length < 2 ? 'none' : '';
             sb.innerHTML = sec.subs.map(k => `<button type="button" id="rp-tab-${k}" class="fn-tab sm ${k === rpT ? 'on' : ''}" onclick="rpTab('${k}')">${RP_SUB[k][0]} <span>${esc(i18nT(RP_SUB[k][1]))}</span></button>`).join('');
         }
+        function ivMenu(f) { const e = document.getElementById('invview-actions'); e.classList.toggle('open', f === undefined ? !e.classList.contains('open') : f); }
+        document.addEventListener('click', e => { const x = document.getElementById('invview-actions'); if (!x || !x.classList.contains('open')) return; if (e.target.closest('#iv-menu-btn')) return; x.classList.remove('open'); });
         function rpMenu(f) { const e = document.getElementById('rp-secs'); e.classList.toggle('open', f === undefined ? !e.classList.contains('open') : f); }
         document.addEventListener('click', e => { if (!e.target.closest || (!e.target.closest('#rp-secs') && !e.target.closest('#rp-menu-btn'))) { const x = document.getElementById('rp-secs'); if (x) x.classList.remove('open'); } });
         function rpSecGo(k) { rpMenu(false); rpTab(RP_SECS.find(s => s.k === k).subs[0]); }
@@ -10797,7 +10814,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
         // ---- نظام التحديثات: بطاقة بشرح مختصر + «تحديث الآن» / «لاحقاً» + تحقق يدوي من الإعدادات ----
         // عند إصدار تحديث: ارفع APP_VER هنا و VERSION في sw.js وحدّث version.json (الرقم والملاحظات)
         try { if (window.karniDesktop) document.documentElement.classList.add('is-desk'); } catch (e) {}
-        const APP_VER = 'v92';
+        const APP_VER = 'v93';
         var updInfo = null, updAvail = false, updBusy = false, updSwReady = false, updLastCheck = 0;
         function updLang() { try { return localStorage.getItem('app_lang') || 'ar'; } catch (e) { return 'ar'; } }
         function updSnoozed(v) { try { return Date.now() < +(localStorage.getItem('upd_snooze_' + v) || 0); } catch (e) { return false; } }

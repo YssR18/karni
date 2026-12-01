@@ -1,1 +1,1 @@
-{"version": "v92", "date": "2026-11-28", "notes": {"ar": ["الفاتورة: «غير خالص» فقط في النافذة، تحذير الكمية بجانب المتوفر، وقائمة المنتجات تتمرر بعجلة الفأرة."], "fr": ["Facture: ajustements."], "en": ["Invoice tweaks; product list scrolls with wheel."]}}
+{"version": "v93", "date": "2026-11-28", "notes": {"ar": ["الأشرطة العلوية: زر العودة في نفس سطر العنوان. عرض الفاتورة: كل الأزرار في زر ☰ على الشريط العلوي."], "fr": ["Barres du haut compactes; actions de facture dans ☰."], "en": ["Compact top bars; invoice actions in ☰ menu."]}}
