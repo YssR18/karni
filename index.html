@@ -1470,6 +1470,9 @@ html:not(.no-anim) #inv-list>:nth-child(n+4),html:not(.no-anim) #prod-list>:nth-
 .rp-a-big{font-size:1.35rem!important;font-weight:900}
 html.dark .rp-s-big{color:#cbd5e1}
 #rp-fltbox:empty{display:none}
+
+/* v86 */
+#rp-range .dt-wrap{gap:.2rem}#rp-range .dt-text{font-size:.74rem!important;padding-inline:.35rem!important;min-width:0}#rp-range .dt-btn{padding:0 .3rem;font-size:.8rem}
 </style>
 </head>
 <body class="text-slate-800 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
@@ -1888,16 +1891,16 @@ html.dark .rp-s-big{color:#cbd5e1}
                 <div class="flex items-center gap-3">
                     <button onclick="showScreen('home')" class="btn-back">← العودة</button>
                     <div class="flex items-center gap-2" style="width:100%;justify-content:space-between"><h2 class="text-xl font-extrabold text-slate-800 dark:text-slate-100">📈 <span>التقارير</span></h2>
-                    <button type="button" id="rp-menu-btn" class="rp-menu-btn" onclick="rpMenu()" aria-label="الأقسام">☰</button></div>
+                    <span style="display:flex;gap:.4rem;align-items:center"><button type="button" class="fn-btn primary" style="padding:.45rem .7rem;font-size:.78rem;white-space:nowrap" onclick="rpCustPrint()">🖨️ <span>تقرير العملاء</span></button><button type="button" id="rp-menu-btn" class="rp-menu-btn" onclick="rpMenu()" aria-label="الأقسام">☰</button></span></div>
                 </div>
                 <div id="rp-secs" class="rp-secs rp-pop"></div>
             </div>
             <div id="rp-subs" class="fn-tabs rp-subs"></div>
             <div id="rp-range" class="fn-card space-y-2.5" style="position:relative">
-                                <div class="grid grid-cols-2 gap-2.5">
+                                <div class="grid gap-2" style="grid-template-columns:1fr 1fr auto;align-items:end">
                     <div><label class="fn-lbl">من</label><input id="rp-from" type="date" class="fn-in" onchange="renderReports()"></div>
                     <div><label class="fn-lbl">إلى</label><input id="rp-to" type="date" class="fn-in" onchange="renderReports()"></div>
-                    <button type="button" id="rp-print-btn" class="fn-btn hidden" style="position:absolute;top:.55rem;inset-inline-end:.7rem;padding:.25rem .6rem;font-size:.72rem" onclick="rpResPrint()" title="طباعة التقرير">🖨️ <span>طباعة</span></button>
+                    <button type="button" id="rp-print-btn" class="fn-btn hidden" style="padding:.55rem .6rem;font-size:.75rem;background:#2563eb;color:#fff;border-color:#2563eb;font-weight:800;white-space:nowrap" onclick="rpResPrint()" title="طباعة التقرير">🖨️ <span>طباعة</span></button>
                 </div>
                 <div id="rp-fltbox" class="flex flex-wrap gap-2"></div>
             </div>
@@ -10735,7 +10738,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
         // ---- نظام التحديثات: بطاقة بشرح مختصر + «تحديث الآن» / «لاحقاً» + تحقق يدوي من الإعدادات ----
         // عند إصدار تحديث: ارفع APP_VER هنا و VERSION في sw.js وحدّث version.json (الرقم والملاحظات)
         try { if (window.karniDesktop) document.documentElement.classList.add('is-desk'); } catch (e) {}
-        const APP_VER = 'v85';
+        const APP_VER = 'v86';
         var updInfo = null, updAvail = false, updBusy = false, updSwReady = false, updLastCheck = 0;
         function updLang() { try { return localStorage.getItem('app_lang') || 'ar'; } catch (e) { return 'ar'; } }
         function updSnoozed(v) { try { return Date.now() < +(localStorage.getItem('upd_snooze_' + v) || 0); } catch (e) { return false; } }
@@ -11867,6 +11870,18 @@ animApply();
 function fsApply() { let v = ''; try { v = localStorage.getItem('karni_fs') || ''; } catch (e) { } if (v) document.documentElement.setAttribute('data-fs', v); else document.documentElement.removeAttribute('data-fs'); document.querySelectorAll('#fs-row button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); }
 function fsSet(v) { try { localStorage.setItem('karni_fs', v); } catch (e) { } fsApply(); }
 fsApply();
+
+function rpCustPrint() {
+    const sh = shopHead(), A = formatAmount, rows = (state.customers || []).map(p => {
+        let last = ''; (p.transactions || []).forEach(t => { if (t.type === 'pay' && !t.ret) { const d = displayToISO(t.date); if (d && d > last) last = d; } });
+        return { n: p.name || '', last, bal: fnRound(getPersonBalance(p)) };
+    }).sort((a, b) => b.bal - a.bal);
+    if (!rows.length) { appAlert('لا يوجد عملاء.'); return; }
+    const tot = fnRound(rows.reduce((a, r) => a + (r.bal > 0 ? r.bal : 0), 0)), today = toISODate(new Date());
+    printDoc(`<div class="inv-h"><div><div class="inv-shop">${esc(sh.name || 'KARNI')}</div><div class="inv-sub">${esc(sh.info)}</div></div><div class="inv-kind">${esc(i18nT('تقرير العملاء'))}<div class="inv-sub">${esc(isoToDisplay(today))}</div></div></div>
+        <table><tr><th class="r">#</th><th class="r">${esc(i18nT('اسم العميل'))}</th><th class="r">${esc(i18nT('تاريخ آخر تسديد'))}</th><th class="r">${esc(i18nT('المبلغ المتبقي'))}</th></tr>${rows.map((r, i) => `<tr><td class="r">${i + 1}</td><td class="r" data-notr>${esc(r.n)}</td><td class="r">${r.last ? esc(isoToDisplay(r.last)) : '—'}</td><td class="r"><b>${esc(A(r.bal))}</b></td></tr>`).join('')}</table>
+        <div class="inv-tot"><div class="inv-sub">${esc(i18nT('إجمالي المتبقي عند العملاء'))} (${rows.length})</div><b>${esc(A(tot))}</b></div>`, 'Customers ' + today);
+}
 </script>
 </body>
 </html>
