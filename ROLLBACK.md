@@ -14,6 +14,7 @@ git push origin main
 ## الجدول
 | الإصدار | الرمز | التاريخ | الوصف |
 |---|---|---|---|
+| v89 | `465884a` | 2026-12-01 | photo limit 10, 28KB each |
 | v88 | `00a9609` | 2026-12-01 | remove photo hint sentence |
 | v87 | `a545215` | 2026-12-01 | temporary compressed line photos in arrival invoice, max 6, auto-delete on entry |
 | v86 | `017a7c5` | 2026-12-01 | reports print button beside dates, customers report |
