@@ -14,6 +14,7 @@ git push origin main
 ## الجدول
 | الإصدار | الرمز | التاريخ | الوصف |
 |---|---|---|---|
+| v99 | `3a9d325` | 2026-12-02 | حركة السلع — وصل تسليم + محتوى الوصل (مطابقة، مراجعة، مصادقة وتحويل لفاتورة مشتريات) |
 | v98 | `3e2921d` | 2026-12-01 | send window print button + alternative share, voucher save via imgSaveOut, native WhatsApp URI grant |
 | v97 | `5990b81` | 2026-12-01 | customer debt permission + limit warnings |
 | v96 | `c1c256b` | 2026-12-01 | in-page camera (getUserMedia) for arrival photos to avoid app kill |
