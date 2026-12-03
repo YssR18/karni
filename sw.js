@@ -1,11 +1,11 @@
-/* Service worker: دفتر الحسابات
+/* Service worker دفتر الحسابات
  * - الصفحة وملفات الموقع: تُقدَّم فوراً من التخزين (يفتح التطبيق بلا إنترنت وبلا انتظار)،
  *   وفي الخلفية تُجلب النسخة الأحدث بلا تخزين وسيط، وعند اختلافها تُبلَّغ الصفحة لتُحدَّث
  * - مكتبات Firebase والخطوط: تُقدَّم من التخزين وتُحدَّث في الخلفية
  * - طلبات Firestore و Auth لا تُعترض أبداً (Firebase يدير تخزينها بنفسه)
  * عند تغيير هذا الملف أو الحاجة لتفريغ التخزين، ارفع رقم VERSION.
  */
-const VERSION = 'v99';
+const VERSION = 'v100';
 const CACHE = 'daftar-' + VERSION;
 
 const PRECACHE_PAGES = ['./', './index.html', './tailwind.css', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
