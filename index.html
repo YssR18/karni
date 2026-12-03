@@ -1539,6 +1539,18 @@ body:has(.dc-page.on) #calc-fab{display:none!important}
 #dc-bt{display:flex;gap:.4rem;flex:1;min-width:0}
 .dc-tt{flex:1;display:flex;flex-direction:column;align-items:center;gap:.1rem;padding:.35rem .4rem;border-radius:.8rem;background:#e0f2fe;border:2px solid #38bdf8;color:#075985;min-width:0}.dc-tt span{font-size:.62rem;font-weight:700}.dc-tt b{font-size:1.1rem;font-weight:900}.dark .dc-tt{background:#0c4a6e;color:#e0f2fe;border-color:#0369a1}
 .dc-d{background:#fee2e2;border-color:#f87171;color:#991b1b}.dc-d b{color:#991b1b}.dark .dc-d{background:#450a0a;color:#fecaca;border-color:#dc2626}.dark .dc-d b{color:#fecaca}
+/* v101 */
+.fx-pair>div:only-child{grid-column:1/-1}
+.dc-r1 .dc-nmi{padding:.25rem .3rem!important;font-size:.7rem!important;min-width:0}
+.dc-n{width:3.5rem!important}.dc-n small{font-size:.62rem!important}.dc-n .fn-in{font-size:.85rem!important;padding:.4rem .1rem!important}
+.dc-r1 .dc-ic{flex:none;width:3.2rem;display:flex;align-items:center;justify-content:center;gap:.1rem;padding-bottom:.35rem;white-space:nowrap}
+.dc-ln .dc-r2{justify-content:flex-start}
+.fx-two{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}.fx-sm{padding:.45rem .5rem!important}.fx-bv{font-size:1.2rem;font-weight:900}.fx-bi{padding:.3rem!important;font-size:1rem!important;text-align:center;margin-top:.15rem}
+.fx-btns2 .fn-btn{padding:.35rem .5rem;font-size:.8rem}
+@media(max-width:640px){
+.fx-sw{width:4rem!important;height:1.8rem!important}.fx-sw .fx-t{display:none}.fx-sw span{font-size:.7rem!important}.fx-sw span{white-space:nowrap}
+.fx-dro{gap:.4rem!important}.fx-da{font-size:.85rem}
+}
 </style>
 </head>
 <body class="text-slate-800 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
@@ -2218,10 +2230,11 @@ body:has(.dc-page.on) #calc-fab{display:none!important}
                 <input type="search" id="input-search" oninput="renderPeopleList()" placeholder="🔍 ابحث بالاسم أو رقم الهاتف..." class="fn-in flex-1">
                 <select id="select-sort" onchange="renderPeopleList()" class="fn-in" style="width:auto">
                     <option value="name">حسب الاسم</option>
-                    <option value="balance">الأكبر رصيداً</option>
-                    <option value="late" data-cust>⏰ متأخر</option>
-                    <option value="nodebt">✅ بلا دين</option>
-                    <option value="deny" data-cust>⛔ الممنوع من الدين</option>
+                    <option value="balance">الأكبر دَيناً</option>
+                    <option value="least">الأقل دَيناً</option>
+                    <option value="late" data-cust>متأخر</option>
+                    <option value="nodebt">بلا دين</option>
+                    <option value="deny" data-cust>الممنوع من الدين</option>
                 </select>
             </div>
 
@@ -5271,7 +5284,13 @@ body:has(.dc-page.on) #calc-fab{display:none!important}
         window.addEventListener('scroll', hpMiniUpdate, { passive: true });
         window.addEventListener('resize', hpMiniUpdate);
         function hdrSync() { const h = document.querySelector('header.app-header'); if (h) document.documentElement.style.setProperty('--hdr-h', (getComputedStyle(h).display === 'none' ? 0 : h.offsetHeight) + 'px'); }
+        window.__scrMem = window.__scrMem || {};
+        const SCR_CHILD = ['detail', 'invview', 'invform', 'worker', 'wsummary', 'wpayout'];
         function showScreen(screenId) {
+            const __prev = window.__curScreen, __y = window.pageYOffset || document.documentElement.scrollTop || 0;
+            if (__prev && __prev !== screenId) window.__scrMem[__prev] = __y;
+            const __restore = (__prev && SCR_CHILD.includes(__prev) && !SCR_CHILD.includes(screenId) && screenId !== 'home' && window.__scrMem[screenId] > 0) ? window.__scrMem[screenId] : 0;
+            if (__prev === 'home') delete window.__scrMem[screenId];
             if (!['worker', 'wsummary', 'wpayout'].includes(screenId)) lockWorkerSalaries();
             ['home', 'list', 'detail', 'workers', 'worker', 'wsummary', 'wpayout', 'notes', 'expenses', 'invoices', 'invform', 'invview', 'products', 'sales', 'reports', 'count', 'vouchers', 'grn', 'reset'].forEach(id => {
                 const el = document.getElementById(`screen-${id}`);
@@ -5283,6 +5302,7 @@ body:has(.dc-page.on) #calc-fab{display:none!important}
             document.body.classList.toggle('not-home', screenId !== 'home'); hdrSync();
             if (window.__lastScreen !== screenId) { window.__lastScreen = screenId; try { window.scrollTo(0, 0); document.documentElement.scrollTop = 0; document.body.scrollTop = 0; setTimeout(() => window.scrollTo(0, 0), 30); } catch (e) {} }
             if (window.__curScreen !== screenId) { window.__curScreen = screenId; try { document.documentElement.style.scrollBehavior = 'auto'; window.scrollTo(0, 0); document.body.scrollTop = 0; requestAnimationFrame(() => window.scrollTo(0, 0)); } catch (e) {} }
+            if (__restore) [60, 180, 400].forEach(t => setTimeout(() => { try { window.scrollTo(0, __restore); } catch (e) { } }, t));
             const ab = document.getElementById('about-link');
             if (ab) ab.classList.toggle('hidden', screenId !== 'home');
             try { sideMark(screenId); } catch (e) {}
@@ -5423,6 +5443,7 @@ body:has(.dc-page.on) #calc-fab{display:none!important}
                 (sb === 'late' ? isOverdue(p, getPersonBalance(p)) : sb === 'nodebt' ? !(getPersonBalance(p) > 0) : sb === 'deny' ? p.debtMode === 'deny' : true));
             list.sort(sb === 'balance'
                 ? (x, y) => getPersonBalance(y) - getPersonBalance(x)
+                : sb === 'least' ? (x, y) => getPersonBalance(x) - getPersonBalance(y)
                 : (x, y) => (x.name || '').localeCompare(y.name || '', 'ar'));
 
             if (list.length === 0) {
@@ -7821,7 +7842,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
             const plus = (k, t) => `<button type="button" class="fx-act fx-plus" onclick="fxQToggle('${k}')">＋ ${T(t)}</button>`;
             const qrow = k => `<div class="fx-q fx-act${fxOpenQ.has(k) ? '' : ' hidden'}" id="fxq-${k}" style="--c:${k === 'exp' ? FX_COL.exp : k === 'branch' ? FX_COL.branch : FX_COL.sales}"><input id="fxq-${k}-a" type="number" inputmode="decimal" step="any" min="0" placeholder="${esc(i18nT('المبلغ'))}" class="fn-in" onkeydown="if(event.key==='Enter'){event.preventDefault();fxQuickSave('${k}')}"><input id="fxq-${k}-n" type="text" maxlength="200" autocomplete="off" placeholder="${esc(i18nT(k === 'exp' ? 'فيما صُرف؟' : 'ملاحظة (اختياري)'))}" class="fn-in fx-qn" onkeydown="if(event.key==='Enter'){event.preventDefault();fxQuickSave('${k}')}"><button type="button" class="fx-ok" onclick="fxQuickSave('${k}')">✅</button></div>`;
             const debts = fxDebtRows(fxDate, fxDate);
-            const drow = x => `<div class="fx-dro"><button type="button" class="fx-sw fx-act${x.truck ? ' t' : ''}" onclick="fxTruck('${esc(String(x.id))}', ${x.truck ? 'false' : 'true'})" title="${esc(i18nT(x.truck ? 'ديون الشاحنة: تظهر في التقرير فقط' : 'مدخول المحل: تُحسب في الإجمالي'))}"><span>🏪 ${esc(i18nT('المحل'))}</span><span>🚚 ${esc(i18nT('الشاحنة'))}</span><i></i></button><div class="fx-dn" data-notr onclick="rpOpenCust('${esc(x.p.id)}')"><b>${esc(x.p.name)}</b>${x.note && x.note !== x.p.name ? `<small>${esc(x.note)}</small>` : ''}<small>${x.by ? esc(i18nT('سجّله:')) + ' ' + esc(x.by) : ''}${x.at ? ' · ' + esc(fxTime(x.at)) : ''} · ${esc(i18nT('المتبقي عليه'))}: ${esc(formatAmount(getPersonBalance(x.p)))}</small></div><div class="fx-da" dir="ltr" style="${x.truck ? 'color:' + FX_COL.truck : ''}">${esc(formatAmount(x.amount))}</div></div>`;
+            const drow = x => `<div class="fx-dro"><button type="button" class="fx-sw fx-act${x.truck ? ' t' : ''}" onclick="fxTruck('${esc(String(x.id))}', ${x.truck ? 'false' : 'true'})" title="${esc(i18nT(x.truck ? 'ديون الشاحنة: تظهر في التقرير فقط' : 'مدخول المحل: تُحسب في الإجمالي'))}"><span>🏪<b class="fx-t"> ${esc(i18nT('المحل'))}</b></span><span>🚚<b class="fx-t"> ${esc(i18nT('الشاحنة'))}</b></span><i></i></button><div class="fx-dn" data-notr onclick="rpOpenCust('${esc(x.p.id)}')"><b>${esc(x.p.name)}</b>${x.note && x.note !== x.p.name ? `<small>${esc(x.note)}</small>` : ''}<small>${x.by ? esc(i18nT('سجّله:')) + ' ' + esc(x.by) : ''}${x.at ? ' · ' + esc(fxTime(x.at)) : ''} · ${esc(i18nT('المتبقي عليه'))}: ${esc(formatAmount(getPersonBalance(x.p)))}</small></div><div class="fx-da" dir="ltr" style="${x.truck ? 'color:' + FX_COL.truck : ''}">${esc(formatAmount(x.amount))}</div></div>`;
             const debtList = debts.length ? `<div class="fx-dl"><div class="fx-dlh"><span>💰 ${T('ديون محصَّلة اليوم')}</span><b>${debts.length}</b></div>${debts.map(drow).join('')}<div class="fx-dh">🏪 ${T('المحل: تُحسب في إجمالي المدخول وتظهر في التقرير')} · 🚚 ${T('الشاحنة: تظهر في التقرير فقط')}</div></div>` : '';
             let h = `<div class="fn-card fx-card space-y-3">
                 <div class="flex items-center justify-between gap-2 flex-wrap"><div class="flex items-center gap-2"><span class="font-extrabold">📒 ${T('إغلاق اليوم')}</span><span class="fx-badge" style="--c:${st[1]}">${T(st[0])}</span></div>
@@ -7834,22 +7855,20 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
                 ${line(FX_COL.exp, '💸', 'المصاريف', i18nT('للمراجعة فقط — غير مخصومة من المدخول'), d.exp, false, plus('exp', 'مصروف'), 'exp')}
                 ${d.retCash ? line(FX_COL.exp, '↩️', 'مرتجعات نقدية', i18nT('للمراجعة فقط — غير مخصومة من المدخول'), d.retCash, false) : ''}</div>
                 ${(() => { const all = fxInvCash(fxDate, fxDate, true), n = (state.invoices || []).filter(x => x.type === 'sales' && x.date === fxDate).length; if (!n || c) return ''; const on = fxSalesOn(fxDate); return `<div class="fx-dl"><div class="fx-dro"><button type="button" class="fx-ck fx-act${on ? ' on' : ''}" onclick="fxSalesToggle()" title="${esc(i18nT(on ? 'إلغاء اعتماد مبيعات الفواتير' : 'اعتماد مبيعات الفواتير في الإغلاق'))}">✓</button><div class="fx-dn"><b>🧾 ${T('مبيعات الفواتير النقدية')}</b><small>${n} ${T('فاتورة')} · ${esc(formatAmount(all))} ${on ? '· ' + T('معتمدة في الإغلاق') : '· ' + T('غير معتمدة')}</small></div></div><div class="fx-dh">✓ ${T('علّم لاعتماد مبلغ الفواتير في إغلاق اليوم، أو سجّل المبلغ يدوياً بزر ＋ تسجيل')}</div></div>`; })()}
-                ${debtList}<div class="fx-exp-box"><div class="fx-l">${T('إجمالي المدخول المتوقع')}</div><div class="text-3xl font-extrabold" dir="ltr" style="color:${d.expected >= 0 ? '#059669' : '#dc2626'}">${esc(formatAmount(d.expected))}</div></div>`;
+                ${debtList}<div class="fx-two"><div class="fx-exp-box fx-sm"><div class="fx-l">${T('إجمالي المدخول المتوقع')}</div><div class="fx-bv" dir="ltr" style="color:${d.expected >= 0 ? '#059669' : '#dc2626'}">${esc(formatAmount(d.expected))}</div></div>${c ? `<div class="fx-exp-box fx-sm"><div class="fx-l">${T('المبلغ المعدود')}</div><div class="fx-bv" dir="ltr">${esc(formatAmount(c.counted))}</div></div>` : `<div class="fx-exp-box fx-sm"><div class="fx-l">${T('المبلغ المعدود (اختياري)')}</div><input id="fx-counted" type="number" inputmode="decimal" step="any" min="0" placeholder="${esc(i18nT('المتوقع'))}" class="fn-in fx-bi" oninput="fxLive()"></div>`}</div>`;
             if (!c) {
-                h += `<div class="fx-pair"><div><label class="fn-lbl">${T('المبلغ المعدود (اختياري)')}</label><input id="fx-counted" type="number" inputmode="decimal" step="any" min="0" placeholder="${esc(i18nT('المتوقع'))}" class="fn-in" oninput="fxLive()"></div>
-                    <div><label class="fn-lbl">${T('ملاحظة (اختياري)')}</label><input id="fx-note" type="text" maxlength="200" autocomplete="off" placeholder="${esc(i18nT('سبب الفرق إن وُجد...'))}" class="fn-in"></div></div>
+                h += `<div class="fx-pair"><div><label class="fn-lbl">${T('ملاحظة (اختياري)')}</label><input id="fx-note" type="text" maxlength="200" autocomplete="off" placeholder="${esc(i18nT('سبب الفرق إن وُجد...'))}" class="fn-in"></div></div>
                     <div id="fx-diff" class="fx-diffbox"></div>
                     <div class="fx-btns"><button type="button" class="fn-btn primary fx-act" onclick="fxClose()">🔒 ${T('إغلاق اليوم')}</button><button type="button" class="fn-btn" onclick="fxPrintReport(fxDate,fxDate)">🖨️ ${T('تقرير اليوم')}</button></div>`;
             } else {
-                h += `<div class="fx-done"><div class="fx-l">${T('المبلغ المعدود')}</div><div class="fx-v" dir="ltr" style="color:var(--text,inherit)">${esc(formatAmount(c.counted))}</div><div class="fx-diffbox">${fxDiffHtml(c.diff != null ? c.diff : (c.counted - c.expected))}</div>
+                h += `<div class="fx-done"><div class="fx-diffbox">${fxDiffHtml(c.diff != null ? c.diff : (c.counted - c.expected))}</div>
                     ${c.note ? `<div class="fx-note" data-notr>${esc(c.note)}</div>` : ''}
                     <div class="fx-note" data-notr>${T('أغلقه:')} <b>${esc(c.by || '—')}</b> · ${esc(fxTime(c.at))}</div></div>`;
                 if (v.stale) h += `<div class="fx-warn">⚠️ ${T('تغيّرت الأرقام بعد الإغلاق')}: ${esc(formatAmount(c.expected))} ← ${esc(formatAmount(d.expected))}${handed ? '' : `<button type="button" class="fn-btn fx-act" onclick="fxRecalc()">🔄 ${T('تحديث الإغلاق')}</button>`}</div>`;
                 if (handed) h += `<div class="fx-hand ok">🤝 ${T('سُلّم إلى')} <b data-notr>${esc(c.handTo || '')}</b> · ${esc(fxTime(c.handAt))} · ${T('سلّمه:')} <b data-notr>${esc(c.handBy || '—')}</b></div>`;
                 else h += `<div class="fx-hand fx-act"><label class="fn-lbl">${T('تسليم المبلغ إلى')}</label><div class="flex gap-2"><input id="fx-to" list="fx-names" type="text" maxlength="60" autocomplete="off" placeholder="${esc(i18nT('اسم العامل المستلم'))}" class="fn-in flex-1"><datalist id="fx-names">${fxNames().map(n => `<option value="${esc(n)}">`).join('')}</datalist><button type="button" class="fn-btn primary" onclick="fxHand()">🤝 ${T('تسليم')}</button></div></div>`;
-                if (!handed || isOwner()) h += `<button type="button" class="fn-btn fx-act w-full" onclick="fxReopen()">↩️ ${T('إعادة فتح اليوم')}</button>`;
-            }
-            h += (c ? `<button type="button" class="fn-btn w-full" onclick="fxPrintReport(fxDate,fxDate)">🖨️ ${T('تقرير اليوم')}</button>` : '') + `</div>`;
+                }
+            h += (c ? `<div class="fx-btns fx-btns2">${(!handed || isOwner()) ? `<button type="button" class="fn-btn fx-act" onclick="fxReopen()">↩️ ${T('إعادة فتح اليوم')}</button>` : ''}<button type="button" class="fn-btn" onclick="fxPrintReport(fxDate,fxDate)">🖨️ ${T('تقرير اليوم')}</button></div>` : '') + `</div>`;
             const keep = {}, ae = document.activeElement && document.activeElement.id; box.querySelectorAll('input[id^="fx"]').forEach(i => { if (i.id !== 'fx-date') keep[i.id] = i.value; });
             box.innerHTML = h;
             Object.keys(keep).forEach(id => { const e = document.getElementById(id); if (e && keep[id] !== '') e.value = keep[id]; });
@@ -10893,7 +10912,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
         // ---- نظام التحديثات: بطاقة بشرح مختصر + «تحديث الآن» / «لاحقاً» + تحقق يدوي من الإعدادات ----
         // عند إصدار تحديث: ارفع APP_VER هنا و VERSION في sw.js وحدّث version.json (الرقم والملاحظات)
         try { if (window.karniDesktop) document.documentElement.classList.add('is-desk'); } catch (e) {}
-        const APP_VER = 'v100';
+        const APP_VER = 'v101';
         var updInfo = null, updAvail = false, updBusy = false, updSwReady = false, updLastCheck = 0;
         function updLang() { try { return localStorage.getItem('app_lang') || 'ar'; } catch (e) { return 'ar'; } }
         function updSnoozed(v) { try { return Date.now() < +(localStorage.getItem('upd_snooze_' + v) || 0); } catch (e) { return false; } }
@@ -11619,8 +11638,8 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
             p.innerHTML = `<div class="dc-top"><button type="button" class="btn-back" onclick="dcClose(true)">←</button><b class="dc-ttl" data-notr>📋 ${esc(i18nT('محتوى الوصل'))} · ${esc(old ? old.number : dmNext('dcont', 'WC-'))} · ${esc(s.number || '')}</b></div>
                 <div class="dc-body"><label class="fn-lbl">${esc(i18nT('اسم المورّد (اكتبه أو اخترنه من القائمة)'))}</label><input id="dc-sup" class="fn-in" data-dl="dc-sups" value="${esc(dcEd.sup)}" oninput="dcEd.sup=this.value">${dmSupList('dc-sups')}
                 <datalist id="gre-prods">${(typeof prodItems === 'function' ? prodItems() : []).map(q => `<option value="${esc(q.name)}">`).join('')}</datalist>
-                <div id="dc-lines">${dcEd.lines.map((l, i) => `<div class="dc-ln"><div class="dc-r1"><input class="fn-in dc-nmi" data-dl="gre-prods" value="${esc(l.name)}" oninput="dcEd.lines[${i}].name=this.value" placeholder="${esc(i18nT('اسم المنتج'))}"><label class="dc-n"><small>${esc(i18nT('سعر الشراء'))}</small><input class="fn-in" type="number" inputmode="decimal" min="0" step="any" value="${esc(l.price)}" oninput="dcEd.lines[${i}].price=this.value;dcUpd(${i})"></label><label class="dc-n"><small>${esc(i18nT('المذكورة'))}</small><input class="fn-in" type="number" inputmode="decimal" min="0" step="any" value="${esc(l.qty)}" oninput="dcEd.lines[${i}].qty=this.value;dcUpd(${i})"></label><label class="dc-n"><small>${esc(i18nT('المحسوبة'))}</small><input class="fn-in" type="number" inputmode="decimal" min="0" step="any" value="${esc(l.got)}" oninput="dcEd.lines[${i}].got=this.value;dcUpd(${i})"></label></div>
-                    <div class="dc-r2"><span id="dci-${i}" class="dc-ic">${dcIcon(l)}</span><button type="button" class="gr-cam" onclick="grnPhPick(${i})" aria-label="📷">${l.ph ? `<img src="${l.th || l.ph}" alt="">` : '📷'}</button><button type="button" class="fn-x" onclick="dcDel(${i})">✕</button></div></div>`).join('')}</div>
+                <div id="dc-lines">${dcEd.lines.map((l, i) => `<div class="dc-ln"><div class="dc-r1"><input class="fn-in dc-nmi" data-dl="gre-prods" value="${esc(l.name)}" oninput="dcEd.lines[${i}].name=this.value" placeholder="${esc(i18nT('اسم المنتج'))}"><label class="dc-n"><small>${esc(i18nT('سعر الشراء'))}</small><input class="fn-in" type="number" inputmode="decimal" min="0" step="any" value="${esc(l.price)}" oninput="dcEd.lines[${i}].price=this.value;dcUpd(${i})"></label><label class="dc-n"><small>${esc(i18nT('المذكورة'))}</small><input class="fn-in" type="number" inputmode="decimal" min="0" step="any" value="${esc(l.qty)}" oninput="dcEd.lines[${i}].qty=this.value;dcUpd(${i})"></label><label class="dc-n"><small>${esc(i18nT('المحسوبة'))}</small><input class="fn-in" type="number" inputmode="decimal" min="0" step="any" value="${esc(l.got)}" oninput="dcEd.lines[${i}].got=this.value;dcUpd(${i})"></label><span id="dci-${i}" class="dc-ic">${dcIcon(l)}</span></div>
+                    <div class="dc-r2"><button type="button" class="gr-cam" onclick="grnPhPick(${i})" aria-label="📷">${l.ph ? `<img src="${l.th || l.ph}" alt="">` : '📷'}</button><button type="button" class="fn-x" onclick="dcDel(${i})">✕</button></div></div>`).join('')}</div>
                 <input type="file" id="gre-file" accept="image/*" capture="environment" style="display:none" onchange="grnPhGot(this)">
                 <small class="gr-phn">📷 ${dcEd.lines.filter(l => l.ph).length}/${GRN_PH_MAX} · ${esc(i18nT('الصور مؤقتة وتُحذف عند المصادقة'))}</small>
                 <button type="button" class="fn-btn" onclick="dcAdd()">➕ ${esc(i18nT('إضافة منتج'))}</button></div>
@@ -11681,7 +11700,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
                 const opts = D.map(x => `<option value="${x.id}">${esc(x.number)} · ${esc(isoToDisplay(x.date))} · ${esc(x.sup || '')}${C.some(z => z.slipId === x.id) ? ' ✔' : ''}</option>`).join('');
                 html = `<select id="dc-pick" class="gr-pick" style="${T.length > 2 ? 'width:calc((100% - .6rem)/3);margin-inline-start:calc((100% - .6rem)/3 + .3rem)' : 'width:calc((100% - .3rem)/2);margin-inline-start:calc((100% - .3rem)/2 + .3rem)'}" onchange="dcPick(this.value)"><option value="">${esc(i18nT('— اختر الوصل —'))}</option>${opts}</select>` +
                     (C.length ? C.map(x => `<div class="fn-inv gr-card"><div class="gr-top" onclick="dcView('${x.id}')" style="cursor:pointer"><div class="min-w-0"><div class="font-bold" data-notr>${esc(x.number)} · ${esc(x.sup || i18nT('مورّد غير محدد'))}</div><div class="text-xs text-slate-500" data-notr>${esc(x.slipNo || '')} · ${esc(isoToDisplay(x.date))} · 👤 ${esc(x.by || '')}</div></div><div class="text-left"><b class="gr-amt">${esc(formatAmount(x.tot || 0))}</b><div class="text-xs">${x.st === 'validated' ? '🏁 ' + esc(x.invNo || '') : '✅ ' + esc(i18nT('مؤكدة'))}</div></div></div>
-                        <div class="gr-acts"><button type="button" class="fn-btn" onclick="dcView('${x.id}')">👁️ ${esc(i18nT('مراجعة'))}</button>${x.st !== 'validated' && dmCan() ? `<button type="button" class="fn-btn" onclick="dcEdit('${x.id}')">✏️ ${esc(i18nT('تعديل'))}</button><button type="button" class="fn-btn primary" onclick="dcValidate('${x.id}')">🏁 ${esc(i18nT('مصادقة'))}</button>` : ''}${dmCanDel() ? `<button type="button" class="fn-btn" style="color:#dc2626" onclick="dcDelete('${x.id}')">🗑️</button>` : ''}</div></div>`).join('') : empty('لا يوجد محتوى وصل بعد. اختر وصلاً من القائمة لإدخال محتواه.'));
+                        <div class="gr-acts">${x.st !== 'validated' && dmCan() ? `<button type="button" class="fn-btn" onclick="dcEdit('${x.id}')">✏️ ${esc(i18nT('تعديل'))}</button><button type="button" class="fn-btn primary" onclick="dcValidate('${x.id}')">🏁 ${esc(i18nT('مصادقة'))}</button>` : ''}${dmCanDel() ? `<button type="button" class="fn-btn" style="color:#dc2626" onclick="dcDelete('${x.id}')">🗑️</button>` : ''}</div></div>`).join('') : empty('لا يوجد محتوى وصل بعد. اختر وصلاً من القائمة لإدخال محتواه.'));
             } else html = `<div class="text-xs text-slate-500 text-center py-1">${esc(i18nT('سجلّ الاستلام القديم — للقراءة فقط'))}</div>` + O.map(x => { const S = GRN_ST[x.st] || GRN_ST.arrived; return `<div class="fn-inv gr-card" style="cursor:default"><div class="gr-top"><div class="min-w-0"><div class="font-bold" data-notr>${esc(x.number)} · ${esc(x.sup || i18nT('مورّد غير محدد'))}</div><div class="text-xs text-slate-500">${S[0]} ${esc(S[1])} · ${esc(isoToDisplay(x.date))}</div></div></div><div class="gr-body">${(x.lines || []).map(l => `<div class="dc-ro"><b data-notr>${esc(l.name)}</b><span>${esc(fnNum(l.qty))}${l.got !== '' && l.got != null ? ' → ' + esc(fnNum(l.got)) : ''}</span></div>`).join('')}${x.invNo ? `<div class="text-xs">🏁 ${esc(x.invNo)}</div>` : ''}</div></div>`; }).join('');
             box.innerHTML = html;
         }
