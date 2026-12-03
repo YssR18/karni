@@ -14,6 +14,7 @@ git push origin main
 ## الجدول
 | الإصدار | الرمز | التاريخ | الوصف |
 |---|---|---|---|
+| v100 | `dc2b8c3` | 2026-12-03 | تحسينات حركة السلع + تصنيف المنتجات + فرز الزبائن |
 | v99 | `3a9d325` | 2026-12-02 | حركة السلع — وصل تسليم + محتوى الوصل (مطابقة، مراجعة، مصادقة وتحويل لفاتورة مشتريات) |
 | v98 | `3e2921d` | 2026-12-01 | send window print button + alternative share, voucher save via imgSaveOut, native WhatsApp URI grant |
 | v97 | `5990b81` | 2026-12-01 | customer debt permission + limit warnings |
