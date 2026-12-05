@@ -378,7 +378,7 @@ jobs:
               private static RemoteViews build(Context ctx, int layout) {
                   RemoteViews v = new RemoteViews(ctx.getPackageName(), layout);
                   String shop = "KARNI", sales = "-", count = "0", cust = "-", supp = "-";
-                  String lS = "Sales", lC = "Invoices", lCu = "Customers", lSu = "Suppliers", lOk = "", lLow = "", lPend = "", b1 = "Sale", b2 = "Customers", b3 = "Vouchers", b4 = "Scan";
+                  String lS = "Sales", lC = "Invoices", lCu = "Customers", lSu = "Suppliers", lOk = "", lLow = "", lPend = "", b1 = "Sale", b2 = "Customers", b3 = "Vouchers", b4 = "Scan", b5 = "ID";
                   String upd = "";
                   int low = 0, pend = 0;
                   try {
@@ -393,7 +393,7 @@ jobs:
                           supp = o.optString("supp", supp);
                           lS = l.optString("sales", lS); lC = l.optString("count", lC); lCu = l.optString("cust", lCu); lSu = l.optString("supp", lSu);
                           lOk = l.optString("ok", lOk); lLow = l.optString("low", lLow); lPend = l.optString("pend", lPend);
-                          b1 = l.optString("b1", b1); b2 = l.optString("b2", b2); b3 = l.optString("b3", b3); b4 = l.optString("b4", b4);
+                          b1 = l.optString("b1", b1); b2 = l.optString("b2", b2); b3 = l.optString("b3", b3); b4 = l.optString("b4", b4); b5 = l.optString("b5", b5);
                           low = o.optInt("low", 0); pend = o.optInt("pend", 0);
                           long at = o.optLong("at", 0);
                           if (at > 0) upd = new java.text.SimpleDateFormat("HH:mm").format(new java.util.Date(at));
@@ -418,11 +418,13 @@ jobs:
                   v.setTextViewText(R.id.kw_b2, "\uD83D\uDC65  " + b2);
                   v.setTextViewText(R.id.kw_b3, "\uD83E\uDDFE  " + b3);
                   v.setTextViewText(R.id.kw_b4, "\uD83D\uDCF7  " + b4);
+                  v.setTextViewText(R.id.kw_b5, "\uD83D\uDD16  " + b5);
                   v.setOnClickPendingIntent(R.id.kw_root, act(ctx, null, 10));
                   v.setOnClickPendingIntent(R.id.kw_b1, act(ctx, "sale", 11));
                   v.setOnClickPendingIntent(R.id.kw_b2, act(ctx, "cust", 12));
                   v.setOnClickPendingIntent(R.id.kw_b3, act(ctx, "vch", 13));
                   v.setOnClickPendingIntent(R.id.kw_b4, act(ctx, "scan", 14));
+                  v.setOnClickPendingIntent(R.id.kw_b5, act(ctx, "id", 17));
                   v.setOnClickPendingIntent(R.id.kw_sales_c, act(ctx, "sale", 15));
                   v.setOnClickPendingIntent(R.id.kw_cust_c, act(ctx, "cust", 16));
                   return v;
@@ -476,6 +478,7 @@ jobs:
                   <TextView android:id="@+id/kw_b2" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginEnd="5dp" android:gravity="center" android:textColor="#F1F5F9" android:textSize="11sp" android:textStyle="bold" android:singleLine="true" android:background="@drawable/kwd_btn" />
                   <TextView android:id="@+id/kw_b3" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginEnd="5dp" android:gravity="center" android:textColor="#F1F5F9" android:textSize="11sp" android:textStyle="bold" android:singleLine="true" android:background="@drawable/kwd_btn" />
                   <TextView android:id="@+id/kw_b4" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginEnd="5dp" android:gravity="center" android:textColor="#F1F5F9" android:textSize="11sp" android:textStyle="bold" android:singleLine="true" android:background="@drawable/kwd_btn" />
+                  <TextView android:id="@+id/kw_b5" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:gravity="center" android:textColor="#F1F5F9" android:textSize="11sp" android:textStyle="bold" android:singleLine="true" android:background="@drawable/kwd_btn" />
               </LinearLayout>
           </LinearLayout>
           EOF
@@ -518,6 +521,7 @@ jobs:
                   <TextView android:id="@+id/kw_b2" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginEnd="5dp" android:gravity="center" android:textColor="#0F172A" android:textSize="11sp" android:textStyle="bold" android:singleLine="true" android:background="@drawable/kwl_btn" />
                   <TextView android:id="@+id/kw_b3" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginEnd="5dp" android:gravity="center" android:textColor="#0F172A" android:textSize="11sp" android:textStyle="bold" android:singleLine="true" android:background="@drawable/kwl_btn" />
                   <TextView android:id="@+id/kw_b4" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginEnd="5dp" android:gravity="center" android:textColor="#0F172A" android:textSize="11sp" android:textStyle="bold" android:singleLine="true" android:background="@drawable/kwl_btn" />
+                  <TextView android:id="@+id/kw_b5" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:gravity="center" android:textColor="#0F172A" android:textSize="11sp" android:textStyle="bold" android:singleLine="true" android:background="@drawable/kwl_btn" />
               </LinearLayout>
           </LinearLayout>
           EOF

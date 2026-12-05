@@ -1396,7 +1396,7 @@ html[dir="rtl"] .drw{animation-name:drwInR}@keyframes drwInR{from{transform:tran
  header.app-header .hdr-menu{display:flex;grid-column:3;grid-row:1;justify-self:end;align-items:center;justify-content:center;width:2.4rem;height:2.4rem;border-radius:.8rem;background:#1e293b;border:1px solid #334155;color:#fff;font-size:1.3rem;position:relative}
  header.app-header .hdr-menu.upd-dot::after{content:"";position:absolute;top:.25rem;inset-inline-end:.25rem;width:.55rem;height:.55rem;border-radius:50%;background:#ef4444}
  header.app-header #sync-badge{grid-row:2;grid-column:1/-1;justify-self:center;margin-top:.3rem}
- header.app-header #btn-upd,header.app-header #user-badge,header.app-header #btn-logout,header.app-header #ntf-bell,header.app-header #btn-settings,header.app-header #btn-install-pwa{display:none!important}
+ header.app-header #btn-upd,header.app-header #user-badge,header.app-header #btn-logout,header.app-header #btn-settings,header.app-header #btn-install-pwa{display:none!important}
  .sl-left{display:none}
  .sl-r1 .cam-only{display:none!important}
  .sl-scanrow{display:flex;gap:.4rem;align-items:stretch}.sl-scanrow #sl-scan{flex:1;min-width:0}
@@ -1559,6 +1559,9 @@ body:has(.dc-page.on) #calc-fab{display:none!important}
 .si-prs{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem;margin:.6rem 0}.si-pr{display:flex;flex-direction:column;align-items:center;padding:.5rem .2rem;border-radius:.8rem;border:2px solid #94a3b8;background:transparent;color:inherit}.si-pr small{font-size:.7rem;opacity:.75}.si-pr b{font-size:1rem}.si-pr.on{border-color:#059669;background:#d1fae5;color:#065f46}
 .si-st{padding:.5rem .7rem;border-radius:.8rem;background:#e0f2fe;color:#075985;font-weight:700;margin-bottom:.5rem}.si-st.z{background:#fee2e2;color:#991b1b}
 .si-in{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem;margin:.4rem 0 .7rem}.si-in .fn-in{text-align:center;padding:.5rem .2rem}
+/* v105 */
+@media(max-width:640px){header.app-header #ntf-bell.hidden{display:none!important}header.app-header #ntf-bell:not(.hidden){grid-column:3;grid-row:1;justify-self:end;margin-inline-end:2.95rem}}
+#screen-detail .screen-bar{position:relative}#dt-menu-btn{margin-inline-start:auto}
 </style>
 </head>
 <body class="text-slate-800 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
@@ -1623,7 +1626,6 @@ body:has(.dc-page.on) #calc-fab{display:none!important}
       <aside class="drw">
         <div class="drw-user" id="drw-user" data-notr></div>
         <button type="button" class="drw-b" onclick="drawerClose();openSettingsModal()"><i>⚙️</i><span>الإعدادات</span></button>
-        <button type="button" class="drw-b" onclick="drawerClose();ntfOpen()"><i>🔔</i><span>الإشعارات</span><b class="dn hidden" id="drw-n"></b></button>
         <button type="button" class="drw-b" onclick="updWin()"><i>🔄</i><span>التحديثات<small data-notr id="drw-ver"></small></span></button>
         <button type="button" class="drw-b" onclick="drawerClose();lbOpen()"><i>💾</i><span>النسخ الاحتياطي المحلي</span></button>
         <button type="button" class="drw-b hidden" id="drw-inst" onclick="drawerClose();installPWA()"><i>📥</i><span>تثبيت التطبيق</span></button>
@@ -1976,8 +1978,7 @@ body:has(.dc-page.on) #calc-fab{display:none!important}
             <div class="screen-bar">
                 <div class="flex items-center gap-3">
                     <button onclick="showScreen('home')" class="btn-back">← العودة</button>
-                    <div class="flex items-center gap-2" style="width:100%;justify-content:space-between"><h2 class="text-xl font-extrabold text-slate-800 dark:text-slate-100">📈 <span>التقارير</span></h2>
-                    <span style="display:flex;gap:.4rem;align-items:center"><button type="button" class="fn-btn primary" style="padding:.45rem .7rem;font-size:.78rem;white-space:nowrap" onclick="rpCustPrint()">🖨️ <span>تقرير العملاء</span></button><button type="button" id="rp-menu-btn" class="rp-menu-btn" onclick="rpMenu()" aria-label="الأقسام">☰</button></span></div>
+                    <div class="flex items-center gap-2" style="width:100%;justify-content:space-between"><span style="display:flex;gap:.4rem;align-items:center"><button type="button" class="fn-btn primary" style="padding:.45rem .7rem;font-size:.78rem;white-space:nowrap" onclick="rpCustPrint()">🖨️ <span>تقرير العملاء</span></button><button type="button" id="rp-menu-btn" class="rp-menu-btn" onclick="rpMenu()" aria-label="الأقسام">☰</button></span><h2 class="text-xl font-extrabold text-slate-800 dark:text-slate-100">📈 <span>التقارير</span></h2></div>
                 </div>
                 <div id="rp-secs" class="rp-secs rp-pop"></div>
             </div>
@@ -5249,18 +5250,26 @@ body:has(.dc-page.on) #calc-fab{display:none!important}
                         sales: f(fnRound(sales.reduce((t, x) => t + (x.total || 0), 0))), count: String(sales.length),
                         cust: (state.hideCust ? '****' : formatAmount(tc != null ? tc : state.customers.reduce((a, p) => a + getPersonBalance(p), 0))), _c: f(tc != null ? tc : state.customers.reduce((a, p) => a + getPersonBalance(p), 0)), supp: (state.hideSupp ? '****' : formatAmount(ts != null ? ts : state.suppliers.reduce((a, p) => a + getPersonBalance(p), 0))), _s: f(ts != null ? ts : state.suppliers.reduce((a, p) => a + getPersonBalance(p), 0)),
                         low, pend, at: Date.now(),
-                        l: { sales: i18nT('مبيعات اليوم'), count: i18nT('فواتير'), cust: i18nT('ديون العملاء'), supp: i18nT('للموردين'), low: i18nT('نفاد'), pend: i18nT('تسعير'), ok: i18nT('لا توجد تنبيهات'), b1: i18nT('بيع'), b2: i18nT('العملاء'), b3: i18nT('سندات'), b4: i18nT('مسح') }
+                        l: { sales: i18nT('مبيعات اليوم'), count: i18nT('فواتير'), cust: i18nT('ديون العملاء'), supp: i18nT('للموردين'), low: i18nT('نفاد'), pend: i18nT('تسعير'), ok: i18nT('لا توجد تنبيهات'), b1: i18nT('بيع'), b2: i18nT('العملاء'), b3: i18nT('سندات'), b4: i18nT('مسح'), b5: 'ID' }
                     }));
                 } catch (e) { console.error(e); }
             }, 800);
         }
         // أوامر تأتي من أزرار الودجت: sale|cust|vch|scan (تسلّمها نسخة أندرويد عبر takeAct)
         function karniPoll() { try { const a = window.KarniAndroid && window.KarniAndroid.takeAct && String(window.KarniAndroid.takeAct()); if (a) karniAct(a); } catch (e) {} }
+        function myIdCard() {
+            try {
+                const u = attUsers().find(x => me && x.id === me.uid);
+                if (!u || !u.badge) { appAlert(i18nT('لا توجد بطاقة دخول لحسابك بعد. اطلب من المالك إنشاءها من التقارير ← بطاقات الدخول.')); return; }
+                lbShell(`<div class="flex justify-between items-center"><h3>🔖 ID</h3><button class="lb-btn o" style="padding:.3rem .7rem" onclick="lbClose()">✕</button></div><div style="background:#fff;border-radius:12px;padding:10px;margin-top:8px"><div style="text-align:center;font-weight:800;color:#0f172a;font-size:1.05rem" data-notr>${esc(u.name)}</div><div style="padding:6px 4px">${barcodeSvg(u.badge, 60, true).replace('style="width:100%;height:auto"', 'style="width:100%;height:34vw;max-height:150px;display:block"')}</div></div>`);
+            } catch (e) { console.error(e); }
+        }
         function karniAct(a) {
             try {
                 if (a === 'sale') openSales();
                 else if (a === 'cust') openSection('customers');
                 else if (a === 'vch') openVouchers();
+                else if (a === 'id') myIdCard();
                 else if (a === 'scan') { openSales(); setTimeout(() => { try { saleCamera(); } catch (e) {} }, 300); }
             } catch (e) { console.error(e); }
         }
@@ -8765,7 +8774,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
                 const L = (state.invoices || []).filter(x => (x.type === 'sales' || x.type === 'purchases' || x.type === 'orders') && (t === 'i_all' ? (rpF.it === 'all' || x.type === rpF.it) : (cs ? x.type !== 'purchases' : x.type === 'purchases')) && inR(x.date || '')
                     && (!q || rpNm(invNm(x)).includes(q)) && (!num || rpNm(x.number).includes(num)) && (rpF.st === 'all' || rpInvPaid(x) === rpF.st)).sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0));
                 const tot = sum(L, x => x.total), rem = sum(L.filter(x => rpInvPaid(x) === 'unpaid'), x => (x.total || 0) - (x.paid || 0));
-                return { sum: [S('عدد الفواتير', L.length), S('الإجمالي', A(tot)), S('منها غير خالص', A(rem), rem ? 'text-red-600' : '')], rows: rpInvRows(L) };
+                return { sum: [], rows: rpInvRows(L) };
             }
             if (t === 'c_vch' || t === 's_vch' || t === 'v_all') {
                 const L = vchAll().filter(x => (t === 'v_all' || vchSec(x) === sec) && (rpF.vt === 'all' || x.type === rpF.vt) && inR(x.date || '') && (!q || rpNm((x.name || '') + ' ' + (x.number || '')).includes(q))).sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0));
@@ -8776,11 +8785,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
             if (t === 'p_val') {
                 const L = prodItems().filter(p => !q || rpNm(p.name).includes(q)).map(p => { const n = Math.max(0, pTotal(p)); return { p, n, cost: fnRound(n * (+p.buyPrice || 0)), ret: fnRound(n * (+p.priceDetail || 0)) }; }).sort((a, b) => b.cost - a.cost);
                 const c = sum(L, o => o.cost), r = sum(L, o => o.ret);
-                return { sum: [S('عدد المنتجات', L.length), S('قيمة المخزون (بسعر الشراء)', A(c)), S('قيمة المخزون (بسعر البيع)', A(r)), S('الربح المتوقع', A(fnRound(r - c)), 'text-emerald-600')],
-                    rows: L.map(o => ({ t: o.p.name, s: i18nT('الكمية') + ': ' + fnNum(o.n) + ' · ' + i18nT('سعر البيع') + ': ' + A(o.ret), a: A(o.cost), cls: '' })) };
-            }
-            if (t === 'p_mov') {
-                if (!q) return { sum: [], rows: [], hint: 'اكتب اسم المنتج لعرض حركته: لمن بيع، بأي كمية وسعر، وفي أي فاتورة.' };
+                return { sum: [], rows: [], hint: 'اكتب اسم المنتج لعرض حركته: لمن بيع، بأي كمية وسعر، وفي أي فاتورة.' };
                 const cq = rpNm(rpF.cq).trim(), R = [];
                 (state.invoices || []).forEach(x => {
                     if (!(x.type === 'sales' || x.type === 'purchases') || (rpF.it !== 'all' && x.type !== rpF.it) || !inR(x.date || '')) return;
@@ -8804,7 +8809,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
                 const inc = t === 'e_inc', L = (state.expenses || []).filter(x => x.src !== 'close' && x.src !== 'salesok' && !!x.inc === inc && inR(x.date || '') && (!q || rpNm(x.note).includes(q)) && (!inc || rpF.st === 'all' || icKey(x) === rpF.st)).sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.at || 0) - (a.at || 0));
                 const tot = sum(L, x => x.amount), s = [S(inc ? 'إجمالي المداخيل' : 'إجمالي المصاريف', A(tot), inc ? 'text-emerald-600' : 'text-red-600'), S('العدد', L.length)];
                 if (inc) { s.push(S('مدخول الفرع', A(sum(L.filter(x => icKey(x) === 'branch'), x => x.amount)))); s.push(S('مدخول خارج المبيعات', A(sum(L.filter(x => icKey(x) === 'other'), x => x.amount)))); } else s.push(S('متوسط المصروف', A(L.length ? fnRound(tot / L.length) : 0)));
-                return { sum: s, rows: L.map(x => ({ t: x.note || '—', s: isoToDisplay(x.date) + (inc ? ' · ' + icLbl(x) : '') + (x.by ? ' · ' + x.by : ''), a: A(x.amount || 0), cls: inc ? 'text-emerald-600' : 'text-red-600' })) };
+                return { sum: [], rows: L.map(x => ({ t: x.note || '—', s: isoToDisplay(x.date) + (inc ? ' · ' + icLbl(x) : '') + (x.by ? ' · ' + x.by : ''), a: A(x.amount || 0), cls: inc ? 'text-emerald-600' : 'text-red-600' })) };
             }
             if (t === 'w_all') {
                 const L = (state.workers || []).filter(w => !q || rpNm(w.name).includes(q)).map(w => { const tx = (w.transactions || []).filter(x => inR(x.date || '')); return { w, net: workerLedger(w).net, pay: sum(tx.filter(x => x.type === 'payout'), x => +x.amount), adv: sum(tx.filter(x => x.type === 'debt'), x => +x.amount) }; }).sort((a, b) => b.net - a.net);
@@ -10989,7 +10994,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
         // ---- نظام التحديثات: بطاقة بشرح مختصر + «تحديث الآن» / «لاحقاً» + تحقق يدوي من الإعدادات ----
         // عند إصدار تحديث: ارفع APP_VER هنا و VERSION في sw.js وحدّث version.json (الرقم والملاحظات)
         try { if (window.karniDesktop) document.documentElement.classList.add('is-desk'); } catch (e) {}
-        const APP_VER = 'v104';
+        const APP_VER = 'v105';
         var updInfo = null, updAvail = false, updBusy = false, updSwReady = false, updLastCheck = 0;
         function updLang() { try { return localStorage.getItem('app_lang') || 'ar'; } catch (e) { return 'ar'; } }
         function updSnoozed(v) { try { return Date.now() < +(localStorage.getItem('upd_snooze_' + v) || 0); } catch (e) { return false; } }
@@ -12201,9 +12206,6 @@ function drawerOpen() {
     document.getElementById('drw-ver').textContent = (updAvail ? '🆕 ' : '') + APP_VER;
     document.getElementById('drw-out').classList.toggle('hidden', !me);
     const ins = document.getElementById('btn-install-pwa'); document.getElementById('drw-inst').classList.toggle('hidden', !ins || ins.classList.contains('hidden'));
-    const nb = document.getElementById('ntf-n'), dn = document.getElementById('drw-n'), bell = document.getElementById('ntf-bell');
-    document.querySelector('[onclick="drawerClose();ntfOpen()"]').classList.toggle('hidden', !bell || bell.classList.contains('hidden'));
-    if (nb && nb.textContent) { dn.textContent = nb.textContent; dn.classList.remove('hidden'); } else dn.classList.add('hidden');
     document.getElementById('drw').classList.remove('hidden');
 }
 function drawerClose() { document.getElementById('drw').classList.add('hidden'); }
