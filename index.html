@@ -8182,13 +8182,14 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
         function labelPagesHtml(name, svg, price, W, H, n, rot) {
             const hasP = price != null;
             // تصميم الملصق: الاسم (7pt، يصغر إن طال) ثم الباركود يملأ المتاح ثم السعر 10pt عريض
-            const mx = W < 30 ? 1 : 2, my = H < 18 ? 0.6 : 0.9, nm = String(name || '');
-            const fit = Math.max(6, (W - 2 * mx) / 1.5);
-            const nfs = nm.length > fit ? Math.max(4.5, Math.round(7 * fit / nm.length * 10) / 10) : 7;
-            const nH = nfs * 0.3528 * 1.15 + 0.3, pH = hasP ? 10 * 0.3528 * 1.1 + 0.4 : 0;
-            const bh = Math.max(5, Math.floor((H - 2 * my - nH - pH - 0.3) * 10) / 10), sv = svg.replace('height:auto', 'height:' + bh + 'mm;display:block');
+            const mx = W < 30 ? 1 : 2, mt = H < 18 ? 1.2 : 2, mb = H < 18 ? 0.6 : 0.8, nm = String(name || '');
+            const nb = H < 18 ? 7.5 : 8.5, fit = Math.max(6, (W - 2 * mx) / (nb * 0.215));
+            const nfs = nm.length > fit ? Math.max(5.5, Math.round(nb * fit / nm.length * 10) / 10) : nb;
+            const pfs = Math.max(11, Math.min(18, Math.round(H * 0.7)));
+            const nH = nfs * 0.3528 * 1.3 + 0.3, pH = hasP ? pfs * 0.3528 * 1.1 + 0.4 : 0;
+            const room = H - mt - mb - nH - pH - 0.3, bh = Math.max(5, Math.floor(Math.min(room, H * (hasP ? 0.38 : 0.6)) * 10) / 10), sv = svg.replace('height:auto', 'height:' + bh + 'mm;display:block');
             const one = `<div class="lb"><div class="ln" data-notr>${esc(nm)}</div>${sv}${hasP ? `<div class="lp" data-notr>${esc(formatAmount(price))}</div>` : ''}</div>`;
-            const css = `.lb{width:${W}mm;height:${H}mm;overflow:hidden;padding:${my}mm ${mx}mm;text-align:center;direction:ltr;box-sizing:border-box}.ln{font-size:${nfs}pt;font-weight:700;line-height:1.15;height:${nH - 0.3}mm;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;margin-bottom:.3mm}.lp{font-size:10pt;font-weight:800;line-height:1.1;margin-top:.4mm;white-space:nowrap}`;
+            const css = `.lb{width:${W}mm;height:${H}mm;overflow:hidden;padding:${mt}mm ${mx}mm ${mb}mm;text-align:center;direction:ltr;box-sizing:border-box}.ln{font-size:${nfs}pt;font-weight:700;line-height:1.3;height:${nH - 0.3}mm;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;margin-bottom:.3mm}.lp{font-size:${pfs}pt;font-weight:900;line-height:1.1;margin-top:.4mm;white-space:nowrap}`;
             const pg = rot
                 ? `<div class="pg" style="width:${H}mm;height:${W}mm;position:relative;overflow:hidden;page-break-after:always;break-after:page"><div style="position:absolute;left:${H}mm;top:0;transform:rotate(90deg);transform-origin:0 0">${one}</div></div>`
                 : `<div class="pg" style="page-break-after:always;break-after:page">${one}</div>`;
@@ -10916,7 +10917,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
         // ---- نظام التحديثات: بطاقة بشرح مختصر + «تحديث الآن» / «لاحقاً» + تحقق يدوي من الإعدادات ----
         // عند إصدار تحديث: ارفع APP_VER هنا و VERSION في sw.js وحدّث version.json (الرقم والملاحظات)
         try { if (window.karniDesktop) document.documentElement.classList.add('is-desk'); } catch (e) {}
-        const APP_VER = 'v102';
+        const APP_VER = 'v103';
         var updInfo = null, updAvail = false, updBusy = false, updSwReady = false, updLastCheck = 0;
         function updLang() { try { return localStorage.getItem('app_lang') || 'ar'; } catch (e) { return 'ar'; } }
         function updSnoozed(v) { try { return Date.now() < +(localStorage.getItem('upd_snooze_' + v) || 0); } catch (e) { return false; } }
