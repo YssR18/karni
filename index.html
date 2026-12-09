@@ -1576,6 +1576,7 @@ body:has(.dc-page.on) #calc-fab{display:none!important}
 #dt-menu-btn .dt-line-tb{stroke-dasharray:12 63}
 #dt-menu-btn.on .dt-hbg{transform:rotate(-45deg)}
 #dt-menu-btn.on .dt-line-tb{stroke-dasharray:20 300;stroke-dashoffset:-32.42}
+.hp-open{display:inline-flex;align-items:center;gap:.5rem;margin-top:.4rem;padding:.25rem .7rem;border-radius:.7rem;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);font-size:.8rem;color:#e2e8f0}.hp-open b{font-size:.95rem;font-weight:800;color:#fff}
 </style>
 </head>
 <body class="text-slate-800 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
@@ -2291,6 +2292,7 @@ body:has(.dc-page.on) #calc-fab{display:none!important}
                     <div class="hp-bal">
                         <div class="text-xs text-slate-300" id="balance-label">الرصيد الحالي</div>
                         <div id="person-balance" class="text-3xl font-extrabold mt-0.5 text-amber-400">0</div>
+                        <div id="person-open" class="hp-open hidden"></div>
                     </div>
                     <div class="hp-btns">
                         <button onclick="openTransactionModal('add')" class="bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold px-4 py-2 rounded-xl transition shadow">➕ <span class="hp-t">إضافة دين</span></button>
@@ -5600,12 +5602,8 @@ body:has(.dc-page.on) #calc-fab{display:none!important}
                 `;
                 container.appendChild(el);
             });
-            if (person.initialBalance && !hasArch) {
-                const initEl = document.createElement('div');
-                initEl.className = 'tx-open';
-                initEl.innerHTML = `<span class="tx-open-l">رصيد افتتاحي</span><span class="tx-open-v">${formatAmount(parseFloat(person.initialBalance))}</span>`;
-                container.appendChild(initEl);
-            }
+            const po = document.getElementById('person-open');
+            if (po) { const ib = parseFloat(person.initialBalance) || 0, on = !!ib && !hasArch; po.classList.toggle('hidden', !on); po.innerHTML = on ? `<span>${esc(i18nT('رصيد افتتاحي'))}</span><b>${esc(formatAmount(ib))}</b>` : ''; }
         }
 
         // ---- أرشفة المعاملات: تبقى محسوبة في الرصيد لكنها تُنقل إلى خانة «الأرشيف» داخل صفحة العميل/المورّد ----
