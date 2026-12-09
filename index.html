@@ -1562,6 +1562,12 @@ body:has(.dc-page.on) #calc-fab{display:none!important}
 /* v105 */
 @media(max-width:640px){header.app-header #ntf-bell.hidden{display:none!important}header.app-header #ntf-bell:not(.hidden){grid-column:3;grid-row:1;justify-self:end;margin-inline-end:2.95rem}}
 #screen-detail .screen-bar{position:relative}#dt-menu-btn{margin-inline-start:auto}
+/* v106 */
+.sl-nm{overflow:visible!important;text-overflow:clip!important;white-space:normal!important;word-break:break-word;line-height:1.35}
+.sl-ln .sl-big{font-size:1.05rem;font-weight:800;padding:.4rem .25rem}
+.sl-un{border:1.5px solid #94a3b8;border-radius:.6rem;background:#f8fafc;color:#0f172a;font-size:.75rem;font-weight:700;padding:.4rem .2rem;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dark .sl-un{background:#0f172a;border-color:#475569;color:#f1f5f9}
+.sl-hd,.sl-ln{grid-template-columns:minmax(0,1.6fr) 4.2rem 3.8rem 4.8rem 3.4rem 4.6rem 1.7rem!important}
+@media(max-width:560px){.sl-ln{grid-template-columns:.95fr 1fr 1.25fr 1fr!important;row-gap:.3rem}.sl-nm{grid-column:1/4}.sl-ln .fn-x{grid-column:4;grid-row:1}.sl-tt{grid-column:1/-1;text-align:end;font-size:.95rem}}
 </style>
 </head>
 <body class="text-slate-800 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
@@ -9477,7 +9483,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
             // ملخص اليوم
             const today = toISODate(new Date()), ts = (state.invoices || []).filter(x => x.type === 'sales' && x.date === today);
             const tot = fnRound(ts.reduce((s, x) => s + (x.total || 0), 0)), owed = fnRound(ts.filter(x => x.pay === 'credit').reduce((s, x) => s + ((x.total || 0) - (x.paid || 0)), 0));
-            document.getElementById('sl-today').innerHTML = `<span class="sl-chip">${esc(i18nT('فواتير اليوم'))}<b>${ts.length}</b></span><span class="sl-chip g">${esc(i18nT('رقم الفاتورة'))}<b dir="ltr" data-notr>${esc(nextInvNumber('sales'))}</b></span>`;
+            document.getElementById('sl-today').innerHTML = `<span class="sl-chip">${esc(i18nT('فواتير اليوم'))}<b>${ts.length}</b></span><span class="sl-chip g">${esc(i18nT('رقم الفاتورة'))}<b dir="ltr" data-notr>${esc(sale.edit && invById(sale.edit) ? invById(sale.edit).number : nextInvNumber('sales'))}</b></span>` + (sale.edit ? `<span class="sl-chip" style="background:#fef3c7;color:#92400e;cursor:pointer" onclick="saleEditCancel()">✏️ ${esc(i18nT('وضع التعديل'))} · ✕ ${esc(i18nT('إلغاء'))}</span>` : '');
             document.getElementById('sl-ptypes').innerHTML = PT.map(t => `<button type="button" class="${sale.ptype === t.k ? 'on' : ''}" onclick="saleSetType('${t.k}')">${esc(i18nT(t.l))}</button>`).join('');
             const cats = catList();
             if (sale.cat && sale.cat !== '_none' && !cats.some(c => c.id === sale.cat)) sale.cat = '';
@@ -9520,6 +9526,15 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
         function saleLineSet(i, f, v) { const l = sale.lines[i]; if (!l) return; l[f] = v; saleTotals(); const ln = document.querySelectorAll('#sl-lines .sl-ln')[i]; if (ln) { const o = ln.querySelector('.sl-wn'); if (o) o.remove(); ln.insertAdjacentHTML('beforeend', saleWarnHtml(l)); } }
         function saleLineStep(i, d) { const l = sale.lines[i]; if (!l) return; l.qty = Math.max(0, fnRound((+l.qty || 0) + d)); renderSaleCart(); }
         function saleLineType(i, k) { const l = sale.lines[i], p = l && prodItems().find(x => x.id === l.pid); if (!l) return; l.ptype = k; if (p) { const u = +l.uq > 1 ? pUnits(p).find(x => +x.q === +l.uq && x.n === l.un) : null, pr = u ? unitPrice(p, u, k) : p[k]; if (pr != null) l.price = pr; } renderSaleCart(); }
+        async function saleUnitPick(i) {
+            const l = sale.lines[i], p = l && prodItems().find(x => x.id === l.pid), us = p ? pUnits(p) : [];
+            if (!us.length) return;
+            const cur = +l.uq > 1 ? us.find(u => +u.q === +l.uq && u.n === l.un) : null;
+            const v = await appDialog({ icon: '📦', title: l.name, message: i18nT('اختر الوحدة'), column: true, cancelValue: 'x',
+                buttons: [{ label: i18nT('قطعة') + ' (1)', value: 'p', kind: cur ? undefined : 'primary' }, ...us.map(u => ({ label: u.n + ' (' + fnNum(u.q) + ')', value: 'u' + u.k, kind: cur && cur.k === u.k ? 'primary' : undefined })), { label: i18nT('إغلاق'), value: 'x' }] });
+            if (!v || v === 'x') return;
+            saleLineUnit(i, v === 'p' ? '' : v.slice(1));
+        }
         function saleLineUnit(i, v) { const l = sale.lines[i], p = l && prodItems().find(x => x.id === l.pid); if (!p) return; const u = v === '' ? null : pUnits(p).find(x => x.k === +v); l.uq = u ? +u.q : 1; l.un = u ? u.n : ''; const pr = u ? unitPrice(p, u, l.ptype) : p[l.ptype]; if (pr != null) l.price = pr; renderSaleCart(); }
         function saleInfo(i) {
             if (!navPhone()) return;
@@ -9541,12 +9556,12 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
         function renderSaleCart() {
             const box = document.getElementById('sl-lines');
             if (!sale.lines.length) box.innerHTML = `<div class="nt-empty">${esc(i18nT('السلة فارغة. اضغط على منتج أو امسح باركوده.'))}</div>`;
-            else box.innerHTML = `<div class="sl-hd"><span>${esc(i18nT('المنتج'))}</span><span style="text-align:center">${esc(i18nT('الكمية'))}</span><span style="text-align:center">${esc(i18nT('السعر'))}</span><span style="text-align:center">${esc(i18nT('خصم'))}</span><span style="text-align:center">${esc(i18nT('المجموع'))}</span><span></span></div>` +
-                sale.lines.map((l, i) => { const lp = prodItems().find(x => x.id === l.pid), us = lp ? pUnits(lp) : [];
-                const usel = us.length ? `<select class="fn-in" style="padding:.15rem .3rem;font-size:.72rem;margin-top:.2rem;width:100%" onchange="saleLineUnit(${i},this.value)"><option value="">${esc(i18nT('قطعة'))}</option>${us.map(u => `<option value="${u.k}"${(+l.uq || 1) === +u.q && l.un === u.n ? ' selected' : ''}>${esc(u.n)} (${esc(fnNum(u.q))})</option>`).join('')}</select>` : '';
-                return `<div class="sl-ln"><span class="sl-nm"><span data-notr onclick="saleInfo(${i})">${esc(l.name)}</span>${usel}</span>
-                <input class="fn-in" type="number" inputmode="decimal" min="0" step="any" value="${esc(l.qty)}" oninput="saleLineSet(${i},'qty',this.value)" title="${esc(i18nT('الكمية'))}">
-                <input class="fn-in" type="number" inputmode="decimal" min="0" step="any" value="${esc(l.price)}" oninput="saleLineSet(${i},'price',this.value)" placeholder="${esc(i18nT('السعر'))}">
+            else box.innerHTML = `<div class="sl-hd"><span>${esc(i18nT('المنتج'))}</span><span style="text-align:center">${esc(i18nT('الوحدة'))}</span><span style="text-align:center">${esc(i18nT('الكمية'))}</span><span style="text-align:center">${esc(i18nT('السعر'))}</span><span style="text-align:center">${esc(i18nT('خصم'))}</span><span style="text-align:center">${esc(i18nT('المجموع'))}</span><span></span></div>` +
+                sale.lines.map((l, i) => {
+                return `<div class="sl-ln"><span class="sl-nm"><span data-notr onclick="saleInfo(${i})">${esc(l.name)}</span></span>
+                <button type="button" class="sl-un" onclick="saleUnitPick(${i})" title="${esc(i18nT('الوحدة'))}" data-notr>${esc(+l.uq > 1 && l.un ? l.un : i18nT('قطعة'))}</button>
+                <input class="fn-in sl-big" type="number" inputmode="decimal" min="0" step="any" value="${esc(l.qty)}" oninput="saleLineSet(${i},'qty',this.value)" title="${esc(i18nT('الكمية'))}">
+                <input class="fn-in sl-big" type="number" inputmode="decimal" min="0" step="any" value="${esc(l.price)}" oninput="saleLineSet(${i},'price',this.value)" placeholder="${esc(i18nT('السعر'))}">
                 <input class="fn-in" type="number" inputmode="decimal" min="0" step="any" value="${esc(l.disc)}" oninput="saleLineSet(${i},'disc',this.value)" placeholder="${esc(i18nT('خصم'))}">
                 <span class="sl-tt" data-lt="${i}">${esc(formatAmount(saleLineTotal(l)))}</span><button type="button" class="fn-x" onclick="saleLineDel(${i})">✕</button>${saleWarnHtml(l)}</div>`; }).join('');
             saleTotals();
@@ -9727,8 +9742,17 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
         function invDoReturn(inv) { openReturn(inv.id); }
         function invDoEdit(inv) {
             if (inv.returns && inv.returns.length) { appAlert('لا يمكن تعديل فاتورة لها مرتجعات مسجّلة.'); return; }
-            openInvForm('sales', inv.id);
+            saleEditLoad(inv);
         }
+        async function saleEditLoad(inv) {
+            if (sale && sale.lines.length && !await appConfirm(i18nT('السلة الحالية ستُستبدل بمنتجات الفاتورة') + ' ' + inv.number + '. ' + i18nT('هل تريد المتابعة؟'))) return;
+            const lines = (inv.items || []).map(i => { const p = prodByName(i.name); return { pid: p ? p.id : '', name: i.name, qty: i.qty, price: i.price, disc: i.disc > 0 ? i.disc : '', ptype: inv.ptype || 'priceDetail', uq: +i.uq > 1 ? +i.uq : 1, un: +i.uq > 1 ? (i.un || '') : '' }; });
+            sale = { ptype: inv.ptype || 'priceDetail', cat: '', lines, custId: inv.partyId || '', discount: inv.discount || 0, paid: inv.pay === 'credit' ? String(inv.paid || 0) : '', edit: inv.id };
+            document.getElementById('sl-disc').value = sale.discount || ''; document.getElementById('sl-paid').value = sale.paid;
+            openSales();
+            appToast('✏️ ' + i18nT('تعديل الفاتورة') + ' ' + inv.number);
+        }
+        function saleEditCancel() { saleReset(); document.getElementById('sl-disc').value = ''; document.getElementById('sl-paid').value = ''; renderSales(); }
         async function salesInvActions(inv) {
             const a = await appDialog({ icon: '🧾', title: inv.number, message: (invNm(inv) || '') + ' — ' + formatAmount(inv.total || 0) + ' — ' + isoToDisplay(inv.date), column: true, cancelValue: 'x',
                 buttons: [{ label: '🖨️ ' + i18nT('إعادة طباعة الوصل'), value: 'print', kind: 'primary' }, { label: '↩️ ' + i18nT('إرجاع (مرتجع)'), value: 'ret' }, { label: '✏️ ' + i18nT('تعديل الفاتورة'), value: 'edit' }, { label: i18nT('إغلاق'), value: 'x' }] });
@@ -9758,6 +9782,8 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
         });
         function saleCamera() { openScanner(c => { closeScanner(); if (saleByCode(c, false)) appToast('✔ ' + c); }); }
         async function saleCheckout(act) {
+            const oldInv = sale.edit ? invById(sale.edit) : null;
+            if (sale.edit && !oldInv) { appAlert('الفاتورة المراد تعديلها لم تعد موجودة.'); saleEditCancel(); return; }
             if (!sale.lines.length) { appAlert('أضف منتجاً واحداً على الأقل إلى السلة.'); return; }
             const items = sale.lines.map(l => { const it = { name: l.name, qty: fnRound(+l.qty || 0), price: +l.price || 0 }; if ((+l.disc || 0) > 0) it.disc = +l.disc; if (+l.uq > 1) { it.uq = +l.uq; it.un = l.un || ''; } return it; });
             if (items.some(i => !(i.qty > 0))) { appAlert('أدخل منتجاً واحداً على الأقل بكمية أكبر من صفر، وتأكد أن لكل منتج اسماً.'); return; }
@@ -9765,30 +9791,36 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
             if (c.owed > 0 && !cust) { appAlert('المبلغ المدفوع أقل من إجمالي الفاتورة. اختر زبوناً أو أضف زبوناً جديداً ليُسجَّل الباقي ديناً عليه.'); return; }
             const below = sale.lines.filter(l => { const p = prodItems().find(x => x.id === l.pid); return p && p.buyPrice > 0 && (+l.price || 0) - (+l.disc || 0) < p.buyPrice; });
             if (below.length && !await appConfirm(i18nT('بعض المنتجات ستُباع بأقل من سعر الشراء:') + ' ' + below.map(l => l.name).join('، ') + ' — ' + i18nT('هل تريد المتابعة؟'))) return;
-            if (cust && c.owed > 0 && !await debtGuard(cust, c.owed)) return;
+            if (oldInv && !isOwner() && oldInv.txId && oldInv.partyId && (!(c.owed > 0 && cust) || oldInv.partyId !== (cust ? cust.id : ''))) { appAlert('تغيير طريقة الدفع أو الطرف في فاتورة غير خالصة يحتاج صلاحية المدير.'); return; }
+            if (cust && c.owed > 0 && !await debtGuard(cust, c.owed, oldInv ? fnRound(invPartyDebt(cust.id, oldInv.partyId === cust.id ? oldInv.txId : null) || 0) : undefined)) return;
             const need = {}; sale.lines.forEach(l => { need[l.pid] = (need[l.pid] || 0) + (+l.qty || 0) * (+l.uq || 1); });
+            if (oldInv) (oldInv.items || []).forEach(i => { const pr = prodByName(i.name); if (pr) need[pr.id] = (need[pr.id] || 0) - iPcs(i); });
             const short = Object.keys(need).map(id => prodItems().find(x => x.id === id)).filter(p => p && need[p.id] > pTotal(p));
             const shortU = short.filter(p => sale.lines.some(l => l.pid === p.id && +l.uq > 1));
             if (shortU.length) { appAlert(i18nT('المخزون لا يكفي للبيع بالعلبة أو الكرتونة:') + ' ' + shortU.map(p => p.name + ' (' + i18nT('المتوفر') + ': ' + fnNum(pTotal(p)) + ')').join('، ')); return; }
             if (short.length && !await appConfirm(i18nT('المخزون غير كافٍ للمنتجات:') + ' ' + short.map(p => p.name).join('، ') + ' — ' + i18nT('هل تريد المتابعة؟'))) return;
-            const stamp = actorStamp(), date = toISODate(new Date()), number = nextInvNumber('sales'), txId = Date.now();
-            const prevDebt = c.owed > 0 ? fnRound(getPersonBalance(cust) || 0) : null;
-            const inv = {
+            const stamp = actorStamp(), date = oldInv ? oldInv.date : toISODate(new Date()), number = oldInv ? oldInv.number : nextInvNumber('sales'), txId = (oldInv && oldInv.txId) || Date.now();
+            const prevDebt = c.owed > 0 ? (oldInv ? fnRound(invPartyDebt(cust.id, oldInv.partyId === cust.id ? oldInv.txId : null) || 0) : fnRound(getPersonBalance(cust) || 0)) : null;
+            let inv = {
                 id: finNewId('invoices'), type: 'sales', number, date, partyId: cust ? cust.id : '', name: cust ? cust.name : '', walkin: !cust,
                 phone: cust ? (cust.phone || '') : '', address: cust ? (cust.address || '') : '', noParty: false, items, subtotal: c.sub, discount: c.discount, total: c.total,
                 pay: c.owed > 0 ? 'credit' : 'cash', paid: (c.owed > 0 && c.paid > 0) ? c.paid : null, prevDebt, txId: c.owed > 0 ? txId : null, notes: '', status: null,
                 createdAt: Date.now(), by: stamp.by || (me && me.name) || '', uid: (me && me.uid) || '', src: 'pos'
             };
+            if (oldInv) { inv = { ...oldInv, ...inv, id: oldInv.id, createdAt: oldInv.createdAt, by: oldInv.by, uid: oldInv.uid, ptype: sale.ptype }; delete inv.src; if (oldInv.src) inv.src = oldInv.src; if (stamp.by) { inv.editedBy = stamp.by; inv.editedAt = stamp.at; } }
             try {
-                if (c.owed > 0) {
+                const wantDebt = c.owed > 0 && cust, sameP = oldInv && oldInv.txId && oldInv.partyId === (cust ? cust.id : '');
+                if (oldInv && oldInv.txId && oldInv.partyId && (!wantDebt || !sameP))
+                    await personTxMutate('customers', oldInv.partyId, l => (l || []).filter(t => t.id !== oldInv.txId));
+                if (wantDebt) {
                     const tx = { id: txId, type: 'add', amount: c.owed, docType: 'فاتورة', invoice: number, note: i18nT('فاتورة مبيعات') + ' ' + number, date: isoToDisplay(date), ...stamp };
-                    await personTxMutate('customers', cust.id, l => [...(l || []), tx]);
+                    await personTxMutate('customers', cust.id, l => { const arr = [...(l || [])], k = sameP ? arr.findIndex(t => t.id === oldInv.txId) : -1; if (k >= 0) arr[k] = { ...arr[k], amount: c.owed, invoice: number, note: tx.note }; else arr.push(tx); return arr; });
                     logActivity('add_tx', 'customers', cust, `${i18nT('فاتورة مبيعات')} ${number} — ${moneyMsg(c.owed)}`);
                 }
-                finSave('invoices', inv); invStockSync('sales', [], items);
+                finSave('invoices', inv); invStockSync('sales', oldInv ? oldInv.items : [], items);
             } catch (err) { console.error(err); appAlert('تعذّر حفظ الفاتورة. تحقق من اتصالك بالإنترنت وحاول مجدداً.'); return; }
             saleReset(); document.getElementById('sl-disc').value = ''; document.getElementById('sl-paid').value = ''; closeModal('modal-pay'); renderSales();
-            appToast('✔ ' + i18nT('تم البيع') + ' — ' + number);
+            appToast('✔ ' + i18nT(oldInv ? 'تم حفظ التعديل' : 'تم البيع') + ' — ' + number);
             if (act === 'print') { printRoll(receiptHtml(inv), inv.number, { w: 80, kind: 'receipt' }); }
             else if (act === 'wa') { invViewId = inv.id; invoiceWhatsApp(); }
         }
@@ -10994,7 +11026,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
         // ---- نظام التحديثات: بطاقة بشرح مختصر + «تحديث الآن» / «لاحقاً» + تحقق يدوي من الإعدادات ----
         // عند إصدار تحديث: ارفع APP_VER هنا و VERSION في sw.js وحدّث version.json (الرقم والملاحظات)
         try { if (window.karniDesktop) document.documentElement.classList.add('is-desk'); } catch (e) {}
-        const APP_VER = 'v105';
+        const APP_VER = 'v106';
         var updInfo = null, updAvail = false, updBusy = false, updSwReady = false, updLastCheck = 0;
         function updLang() { try { return localStorage.getItem('app_lang') || 'ar'; } catch (e) { return 'ar'; } }
         function updSnoozed(v) { try { return Date.now() < +(localStorage.getItem('upd_snooze_' + v) || 0); } catch (e) { return false; } }
@@ -11633,6 +11665,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
         const dmTime = t => new Date(t).toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' });
         const dmHistHtml = x => (x.hist || []).map(h => `<span>${(dmAct[h.a] || ['•'])[0]} ${esc(i18nT((dmAct[h.a] || ['', h.a])[1]))} · ${esc(h.by || '')} · ${esc(dmTime(h.at))}${h.n ? ' · ' + esc(h.n) : ''}</span>`).join('');
         const dmSupMatch = name => (state.suppliers || []).find(s => (s.name || '').trim() === (name || '').trim());
+        const dmCustList = id => `<datalist id="${id}">${(state.customers || []).slice().sort((a, b) => ARC.compare(a.name || '', b.name || '')).map(s => `<option value="${esc(s.name)}">`).join('')}</datalist>`;
         const dmSupList = id => `<datalist id="${id}">${(state.suppliers || []).slice().sort((a, b) => ARC.compare(a.name || '', b.name || '')).map(s => `<option value="${esc(s.name)}">`).join('')}</datalist>`;
         // ---- وصل تسليم ----
         function dsExpense(x) {
@@ -11646,6 +11679,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
             m.innerHTML = `<div class="fn-card gr-box" style="max-width:34rem;max-height:92vh;overflow:auto"><div class="font-extrabold text-lg">📜 ${esc(i18nT(x ? 'تعديل وصل تسليم' : 'إضافة سلعة وصلت'))} <small data-notr>${esc(x ? x.number : dmNext('dslip', 'WS-'))}</small></div>
                 <label class="fn-lbl">${esc(i18nT('اسم المرسل أو المورّد (المكتوب في الوصل)'))}</label><input id="ds-sup" class="fn-in" data-dl="ds-sups" value="${esc(x ? x.sup : '')}">${dmSupList('ds-sups')}
                 <label class="fn-lbl">${esc(i18nT('اسم الشركة الناقلة'))}</label><input id="ds-car" class="fn-in" value="${esc(x ? x.carrier : '')}">
+                <label class="fn-lbl">👤 ${esc(i18nT('لحق الزبون'))} <small>(${esc(i18nT('اختياري'))})</small></label><input id="ds-cust" class="fn-in" data-dl="ds-custs" value="${esc(x ? x.cust || '' : '')}">${dmCustList('ds-custs')}
                 <label class="fn-lbl">${esc(i18nT('محتوى الوصل / ملاحظات'))}</label><textarea id="ds-notes" class="fn-in" rows="7" style="min-height:9rem" placeholder="${esc(i18nT('اكتب بحرية: السلع، الكميات، أي تفاصيل...'))}">${esc(x ? x.notes : '')}</textarea>
                 <div class="ds-row3"><div><label class="fn-lbl">💵 ${esc(i18nT('سعر الوصل'))}</label><input id="ds-price" class="fn-in" type="number" inputmode="decimal" min="0" step="any" value="${x && x.price ? x.price : ''}" oninput="dsTot()"></div>
                 <div><label class="fn-lbl">🚚 ${esc(i18nT('تكلفة النقل'))}</label><input id="ds-fare" class="fn-in" type="number" inputmode="decimal" min="0" step="any" value="${x && x.fare ? x.fare : ''}" oninput="dsTot()"></div>
@@ -11657,25 +11691,25 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
         const dsNew = () => { if (!dmCan()) { permDeny(); return; } dsForm(''); };
         function dsTot() { const e = document.getElementById('ds-total'); if (e) e.innerText = fnNum(fnRound((+document.getElementById('ds-price').value || 0) + (+document.getElementById('ds-fare').value || 0))); }
         function dsSave(id) {
-            const g = k => document.getElementById(k).value.trim(), sup = g('ds-sup'), carrier = g('ds-car'), notes = g('ds-notes'), price = fnRound(+document.getElementById('ds-price').value || 0), fare = fnRound(+document.getElementById('ds-fare').value || 0);
+            const g = k => document.getElementById(k).value.trim(), sup = g('ds-sup'), carrier = g('ds-car'), cust = g('ds-cust'), notes = g('ds-notes'), price = fnRound(+document.getElementById('ds-price').value || 0), fare = fnRound(+document.getElementById('ds-fare').value || 0);
             if (!sup && !notes) { appAlert('اكتب اسم المرسل/المورّد أو محتوى الوصل.'); return; }
             const old = id ? invById(id) : null, date = old ? old.date : toISODate(new Date()); if (expLocked(date)) return;
-            const su = dmSupMatch(sup), x = { ...(old || {}), id: old ? old.id : finNewId('invoices'), type: 'dslip', number: old ? old.number : dmNext('dslip', 'WS-'), date, sup, partyId: su ? su.id : '', carrier, notes, price, fare, total: fnRound(price + fare), ...(old ? {} : { by: dmWho(), at: Date.now(), ...actorStamp() }) };
+            const su = dmSupMatch(sup), x = { ...(old || {}), id: old ? old.id : finNewId('invoices'), type: 'dslip', number: old ? old.number : dmNext('dslip', 'WS-'), date, sup, partyId: su ? su.id : '', carrier, cust, custId: ((state.customers || []).find(z => cust && z.name === cust) || {}).id || '', notes, price, fare, total: fnRound(price + fare), ...(old ? {} : { by: dmWho(), at: Date.now(), ...actorStamp() }) };
             x.expId = dsExpense(x); x.hist = dmHist(x, old ? 'edit' : 'create');
             finSave('invoices', x); grnClose(); renderGrn(); appToast('✔ ' + i18nT('تم حفظ الوصل') + ' ' + x.number + (x.total > 0 ? ' · ' + formatAmount(x.total) : ''));
         }
-        function dsText(x) { return `📜 ${i18nT('وصل تسليم')} ${x.number}\n📅 ${isoToDisplay(x.date)}\n${i18nT('المرسل/المورّد')}: ${x.sup || '—'}\n${i18nT('الشركة الناقلة')}: ${x.carrier || '—'}\n${x.notes ? '\n' + x.notes + '\n\n' : ''}${i18nT('سعر الوصل')}: ${formatAmount(x.price || 0)}\n${i18nT('تكلفة النقل')}: ${formatAmount(x.fare || 0)}\n${i18nT('المجموع')}: ${formatAmount(x.total || 0)}\n${i18nT('المسجّل')}: ${x.by || ''}`; }
+        function dsText(x) { return `📜 ${i18nT('وصل تسليم')} ${x.number}\n📅 ${isoToDisplay(x.date)}\n${i18nT('المرسل/المورّد')}: ${x.sup || '—'}\n${i18nT('الشركة الناقلة')}: ${x.carrier || '—'}\n${x.cust ? i18nT('لحق الزبون') + ': ' + x.cust + '\n' : ''}${x.notes ? '\n' + x.notes + '\n\n' : ''}${i18nT('سعر الوصل')}: ${formatAmount(x.price || 0)}\n${i18nT('تكلفة النقل')}: ${formatAmount(x.fare || 0)}\n${i18nT('المجموع')}: ${formatAmount(x.total || 0)}\n${i18nT('المسجّل')}: ${x.by || ''}`; }
         function dsSend(id) { const x = invById(id); if (x) pendWaOpen(dsText(x)); }
         function dsPrint(id) {
             const x = invById(id); if (!x) return; const sh = shopHead(), r = (a, b) => `<tr><td class="r"><b>${esc(a)}</b></td><td class="r" data-notr>${esc(b)}</td></tr>`;
             printDoc(`<div class="inv-h"><div><div class="inv-shop">${esc(sh.name || 'KARNI')}</div><div class="inv-sub">${esc(sh.info)}</div></div><div class="inv-kind">${esc(i18nT('وصل تسليم'))} ${esc(x.number)}<div class="inv-sub">${esc(isoToDisplay(x.date))}</div></div></div>
-                <table>${r(i18nT('المرسل/المورّد'), x.sup || '—')}${r(i18nT('الشركة الناقلة'), x.carrier || '—')}${r(i18nT('سعر الوصل'), formatAmount(x.price || 0))}${r(i18nT('تكلفة النقل'), formatAmount(x.fare || 0))}${r(i18nT('المجموع'), formatAmount(x.total || 0))}${r(i18nT('المسجّل'), x.by || '')}</table>
+                <table>${r(i18nT('المرسل/المورّد'), x.sup || '—')}${r(i18nT('الشركة الناقلة'), x.carrier || '—')}${x.cust ? r(i18nT('لحق الزبون'), x.cust) : ''}${r(i18nT('سعر الوصل'), formatAmount(x.price || 0))}${r(i18nT('تكلفة النقل'), formatAmount(x.fare || 0))}${r(i18nT('المجموع'), formatAmount(x.total || 0))}${r(i18nT('المسجّل'), x.by || '')}</table>
                 ${x.notes ? `<div style="margin-top:10px;white-space:pre-wrap" data-notr>${esc(x.notes)}</div>` : ''}`, x.number);
         }
         function dsOpen(id) {
             const x = invById(id); if (!x) return; const c = dcList().find(z => z.slipId === id), m = grnModalEl();
             m.innerHTML = `<div class="fn-card gr-box" style="max-width:34rem;max-height:92vh;overflow:auto"><div class="flex justify-between items-center"><div class="font-extrabold text-lg">📜 ${esc(i18nT('وصل تسليم'))} <span data-notr>${esc(x.number)}</span></div><button type="button" class="fn-x" onclick="grnClose()">✕</button></div>
-                <div class="ds-kv"><span>${esc(i18nT('التاريخ'))}</span><b>${esc(isoToDisplay(x.date))}</b><span>${esc(i18nT('المرسل/المورّد'))}</span><b data-notr>${esc(x.sup || '—')}</b><span>${esc(i18nT('الشركة الناقلة'))}</span><b data-notr>${esc(x.carrier || '—')}</b><span>${esc(i18nT('سعر الوصل'))}</span><b>${esc(formatAmount(x.price || 0))}</b><span>${esc(i18nT('تكلفة النقل'))}</span><b>${esc(formatAmount(x.fare || 0))}</b><span>${esc(i18nT('المجموع'))}</span><b>${esc(formatAmount(x.total || 0))}</b></div>
+                <div class="ds-kv"><span>${esc(i18nT('التاريخ'))}</span><b>${esc(isoToDisplay(x.date))}</b><span>${esc(i18nT('المرسل/المورّد'))}</span><b data-notr>${esc(x.sup || '—')}</b><span>${esc(i18nT('الشركة الناقلة'))}</span><b data-notr>${esc(x.carrier || '—')}</b>${x.cust ? `<span>${esc(i18nT('لحق الزبون'))}</span><b data-notr>${esc(x.cust)}</b>` : ''}<span>${esc(i18nT('سعر الوصل'))}</span><b>${esc(formatAmount(x.price || 0))}</b><span>${esc(i18nT('تكلفة النقل'))}</span><b>${esc(formatAmount(x.fare || 0))}</b><span>${esc(i18nT('المجموع'))}</span><b>${esc(formatAmount(x.total || 0))}</b></div>
                 ${x.notes ? `<div class="ds-notes" data-notr>${esc(x.notes)}</div>` : ''}
                 ${c ? `<div class="text-xs">📋 ${esc(i18nT('محتوى الوصل'))}: <b data-notr>${esc(c.number)}</b>${c.st === 'validated' ? ' · 🏁 ' + esc(c.invNo || '') : ''}</div>` : ''}
                 <div class="gr-hist">${dmHistHtml(x)}</div>
