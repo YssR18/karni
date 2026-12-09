@@ -1529,7 +1529,7 @@ body:has(.dc-page.on) #calc-fab{display:none!important}
 /* v100 */
 .gr-tab{border:2px solid #94a3b8!important;background:#fff}.dark .gr-tab{background:#0f172a;border-color:#475569!important}.gr-tab.on{border-color:#0369a1!important;background:#0ea5e9}
 .gr-pick{display:block;margin-top:.4rem;padding:.55rem .3rem;border-radius:.9rem;font-weight:800;font-size:.75rem;border:2px solid #94a3b8;background:#fff;color:inherit;text-overflow:ellipsis;cursor:pointer}.dark .gr-pick{background:#0f172a;border-color:#475569}
-.ds-row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.4rem}.ds-row3 .fn-in{padding:.4rem .3rem;font-size:.85rem;text-align:center;min-width:0}.ds-row3 .fn-lbl{font-size:.7rem;white-space:nowrap}
+.ds-row3{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:.4rem}.ds-row3 .fn-in{padding:.4rem .3rem;font-size:.85rem;text-align:center;min-width:0}.ds-row3 .fn-lbl{font-size:.7rem;white-space:nowrap}
 .ds-sum{padding:.4rem .3rem;border-radius:.7rem;background:#e0f2fe;color:#075985;font-weight:900;text-align:center;font-size:.95rem;border:1px solid #7dd3fc}.dark .ds-sum{background:#0c4a6e;color:#e0f2fe;border-color:#0369a1}
 .gr-amt{font-size:1.2rem;font-weight:900}
 .dc-r1{align-items:flex-end;gap:.3rem}.dc-r1 .dc-nmi{flex:1 1 0;min-width:0;padding:.35rem .4rem;font-size:.8rem}
@@ -11665,7 +11665,6 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
         const dmTime = t => new Date(t).toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' });
         const dmHistHtml = x => (x.hist || []).map(h => `<span>${(dmAct[h.a] || ['•'])[0]} ${esc(i18nT((dmAct[h.a] || ['', h.a])[1]))} · ${esc(h.by || '')} · ${esc(dmTime(h.at))}${h.n ? ' · ' + esc(h.n) : ''}</span>`).join('');
         const dmSupMatch = name => (state.suppliers || []).find(s => (s.name || '').trim() === (name || '').trim());
-        const dmCustList = id => `<datalist id="${id}">${(state.customers || []).slice().sort((a, b) => ARC.compare(a.name || '', b.name || '')).map(s => `<option value="${esc(s.name)}">`).join('')}</datalist>`;
         const dmSupList = id => `<datalist id="${id}">${(state.suppliers || []).slice().sort((a, b) => ARC.compare(a.name || '', b.name || '')).map(s => `<option value="${esc(s.name)}">`).join('')}</datalist>`;
         // ---- وصل تسليم ----
         function dsExpense(x) {
@@ -11679,37 +11678,37 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
             m.innerHTML = `<div class="fn-card gr-box" style="max-width:34rem;max-height:92vh;overflow:auto"><div class="font-extrabold text-lg">📜 ${esc(i18nT(x ? 'تعديل وصل تسليم' : 'إضافة سلعة وصلت'))} <small data-notr>${esc(x ? x.number : dmNext('dslip', 'WS-'))}</small></div>
                 <label class="fn-lbl">${esc(i18nT('اسم المرسل أو المورّد (المكتوب في الوصل)'))}</label><input id="ds-sup" class="fn-in" data-dl="ds-sups" value="${esc(x ? x.sup : '')}">${dmSupList('ds-sups')}
                 <label class="fn-lbl">${esc(i18nT('اسم الشركة الناقلة'))}</label><input id="ds-car" class="fn-in" value="${esc(x ? x.carrier : '')}">
-                <label class="fn-lbl">👤 ${esc(i18nT('لحق الزبون'))} <small>(${esc(i18nT('اختياري'))})</small></label><input id="ds-cust" class="fn-in" data-dl="ds-custs" value="${esc(x ? x.cust || '' : '')}">${dmCustList('ds-custs')}
                 <label class="fn-lbl">${esc(i18nT('محتوى الوصل / ملاحظات'))}</label><textarea id="ds-notes" class="fn-in" rows="7" style="min-height:9rem" placeholder="${esc(i18nT('اكتب بحرية: السلع، الكميات، أي تفاصيل...'))}">${esc(x ? x.notes : '')}</textarea>
                 <div class="ds-row3"><div><label class="fn-lbl">💵 ${esc(i18nT('سعر الوصل'))}</label><input id="ds-price" class="fn-in" type="number" inputmode="decimal" min="0" step="any" value="${x && x.price ? x.price : ''}" oninput="dsTot()"></div>
                 <div><label class="fn-lbl">🚚 ${esc(i18nT('تكلفة النقل'))}</label><input id="ds-fare" class="fn-in" type="number" inputmode="decimal" min="0" step="any" value="${x && x.fare ? x.fare : ''}" oninput="dsTot()"></div>
+                <div><label class="fn-lbl">👤 ${esc(i18nT('حق الزبون'))}</label><input id="ds-due" class="fn-in" type="number" inputmode="decimal" min="0" step="any" value="${x && x.due ? x.due : ''}" oninput="dsTot()"></div>
                 <div><label class="fn-lbl">∑ ${esc(i18nT('المجموع'))}</label><div class="ds-sum" id="ds-total">0</div></div></div>
                 <small class="text-slate-500">${esc(i18nT('يُسجَّل في المصاريف: تكلفة نقل السلع'))}</small>
                 <div class="flex gap-2"><button type="button" class="fn-btn primary flex-1" onclick="dsSave('${id || ''}')">✅ ${esc(i18nT('تأكيد الوصل'))}</button><button type="button" class="fn-btn" onclick="grnClose()">${esc(i18nT('إلغاء'))}</button></div></div>`;
             m.classList.remove('hidden'); dsTot();
         }
         const dsNew = () => { if (!dmCan()) { permDeny(); return; } dsForm(''); };
-        function dsTot() { const e = document.getElementById('ds-total'); if (e) e.innerText = fnNum(fnRound((+document.getElementById('ds-price').value || 0) + (+document.getElementById('ds-fare').value || 0))); }
+        function dsTot() { const e = document.getElementById('ds-total'); if (e) e.innerText = fnNum(fnRound((+document.getElementById('ds-price').value || 0) + (+document.getElementById('ds-fare').value || 0) + (+document.getElementById('ds-due').value || 0))); }
         function dsSave(id) {
-            const g = k => document.getElementById(k).value.trim(), sup = g('ds-sup'), carrier = g('ds-car'), cust = g('ds-cust'), notes = g('ds-notes'), price = fnRound(+document.getElementById('ds-price').value || 0), fare = fnRound(+document.getElementById('ds-fare').value || 0);
+            const g = k => document.getElementById(k).value.trim(), sup = g('ds-sup'), carrier = g('ds-car'), notes = g('ds-notes'), price = fnRound(+document.getElementById('ds-price').value || 0), fare = fnRound(+document.getElementById('ds-fare').value || 0), due = fnRound(+document.getElementById('ds-due').value || 0);
             if (!sup && !notes) { appAlert('اكتب اسم المرسل/المورّد أو محتوى الوصل.'); return; }
             const old = id ? invById(id) : null, date = old ? old.date : toISODate(new Date()); if (expLocked(date)) return;
-            const su = dmSupMatch(sup), x = { ...(old || {}), id: old ? old.id : finNewId('invoices'), type: 'dslip', number: old ? old.number : dmNext('dslip', 'WS-'), date, sup, partyId: su ? su.id : '', carrier, cust, custId: ((state.customers || []).find(z => cust && z.name === cust) || {}).id || '', notes, price, fare, total: fnRound(price + fare), ...(old ? {} : { by: dmWho(), at: Date.now(), ...actorStamp() }) };
+            const su = dmSupMatch(sup), x = { ...(old || {}), id: old ? old.id : finNewId('invoices'), type: 'dslip', number: old ? old.number : dmNext('dslip', 'WS-'), date, sup, partyId: su ? su.id : '', carrier, notes, price, fare, due, total: fnRound(price + fare + due), ...(old ? {} : { by: dmWho(), at: Date.now(), ...actorStamp() }) };
             x.expId = dsExpense(x); x.hist = dmHist(x, old ? 'edit' : 'create');
             finSave('invoices', x); grnClose(); renderGrn(); appToast('✔ ' + i18nT('تم حفظ الوصل') + ' ' + x.number + (x.total > 0 ? ' · ' + formatAmount(x.total) : ''));
         }
-        function dsText(x) { return `📜 ${i18nT('وصل تسليم')} ${x.number}\n📅 ${isoToDisplay(x.date)}\n${i18nT('المرسل/المورّد')}: ${x.sup || '—'}\n${i18nT('الشركة الناقلة')}: ${x.carrier || '—'}\n${x.cust ? i18nT('لحق الزبون') + ': ' + x.cust + '\n' : ''}${x.notes ? '\n' + x.notes + '\n\n' : ''}${i18nT('سعر الوصل')}: ${formatAmount(x.price || 0)}\n${i18nT('تكلفة النقل')}: ${formatAmount(x.fare || 0)}\n${i18nT('المجموع')}: ${formatAmount(x.total || 0)}\n${i18nT('المسجّل')}: ${x.by || ''}`; }
+        function dsText(x) { return `📜 ${i18nT('وصل تسليم')} ${x.number}\n📅 ${isoToDisplay(x.date)}\n${i18nT('المرسل/المورّد')}: ${x.sup || '—'}\n${i18nT('الشركة الناقلة')}: ${x.carrier || '—'}\n${x.notes ? '\n' + x.notes + '\n\n' : ''}${i18nT('سعر الوصل')}: ${formatAmount(x.price || 0)}\n${i18nT('تكلفة النقل')}: ${formatAmount(x.fare || 0)}\n${x.due > 0 ? i18nT('حق الزبون') + ': ' + formatAmount(x.due) + '\n' : ''}${i18nT('المجموع')}: ${formatAmount(x.total || 0)}\n${i18nT('المسجّل')}: ${x.by || ''}`; }
         function dsSend(id) { const x = invById(id); if (x) pendWaOpen(dsText(x)); }
         function dsPrint(id) {
             const x = invById(id); if (!x) return; const sh = shopHead(), r = (a, b) => `<tr><td class="r"><b>${esc(a)}</b></td><td class="r" data-notr>${esc(b)}</td></tr>`;
             printDoc(`<div class="inv-h"><div><div class="inv-shop">${esc(sh.name || 'KARNI')}</div><div class="inv-sub">${esc(sh.info)}</div></div><div class="inv-kind">${esc(i18nT('وصل تسليم'))} ${esc(x.number)}<div class="inv-sub">${esc(isoToDisplay(x.date))}</div></div></div>
-                <table>${r(i18nT('المرسل/المورّد'), x.sup || '—')}${r(i18nT('الشركة الناقلة'), x.carrier || '—')}${x.cust ? r(i18nT('لحق الزبون'), x.cust) : ''}${r(i18nT('سعر الوصل'), formatAmount(x.price || 0))}${r(i18nT('تكلفة النقل'), formatAmount(x.fare || 0))}${r(i18nT('المجموع'), formatAmount(x.total || 0))}${r(i18nT('المسجّل'), x.by || '')}</table>
+                <table>${r(i18nT('المرسل/المورّد'), x.sup || '—')}${r(i18nT('الشركة الناقلة'), x.carrier || '—')}${r(i18nT('سعر الوصل'), formatAmount(x.price || 0))}${r(i18nT('تكلفة النقل'), formatAmount(x.fare || 0))}${x.due > 0 ? r(i18nT('حق الزبون'), formatAmount(x.due)) : ''}${r(i18nT('المجموع'), formatAmount(x.total || 0))}${r(i18nT('المسجّل'), x.by || '')}</table>
                 ${x.notes ? `<div style="margin-top:10px;white-space:pre-wrap" data-notr>${esc(x.notes)}</div>` : ''}`, x.number);
         }
         function dsOpen(id) {
             const x = invById(id); if (!x) return; const c = dcList().find(z => z.slipId === id), m = grnModalEl();
             m.innerHTML = `<div class="fn-card gr-box" style="max-width:34rem;max-height:92vh;overflow:auto"><div class="flex justify-between items-center"><div class="font-extrabold text-lg">📜 ${esc(i18nT('وصل تسليم'))} <span data-notr>${esc(x.number)}</span></div><button type="button" class="fn-x" onclick="grnClose()">✕</button></div>
-                <div class="ds-kv"><span>${esc(i18nT('التاريخ'))}</span><b>${esc(isoToDisplay(x.date))}</b><span>${esc(i18nT('المرسل/المورّد'))}</span><b data-notr>${esc(x.sup || '—')}</b><span>${esc(i18nT('الشركة الناقلة'))}</span><b data-notr>${esc(x.carrier || '—')}</b>${x.cust ? `<span>${esc(i18nT('لحق الزبون'))}</span><b data-notr>${esc(x.cust)}</b>` : ''}<span>${esc(i18nT('سعر الوصل'))}</span><b>${esc(formatAmount(x.price || 0))}</b><span>${esc(i18nT('تكلفة النقل'))}</span><b>${esc(formatAmount(x.fare || 0))}</b><span>${esc(i18nT('المجموع'))}</span><b>${esc(formatAmount(x.total || 0))}</b></div>
+                <div class="ds-kv"><span>${esc(i18nT('التاريخ'))}</span><b>${esc(isoToDisplay(x.date))}</b><span>${esc(i18nT('المرسل/المورّد'))}</span><b data-notr>${esc(x.sup || '—')}</b><span>${esc(i18nT('الشركة الناقلة'))}</span><b data-notr>${esc(x.carrier || '—')}</b><span>${esc(i18nT('سعر الوصل'))}</span><b>${esc(formatAmount(x.price || 0))}</b><span>${esc(i18nT('تكلفة النقل'))}</span><b>${esc(formatAmount(x.fare || 0))}</b>${x.due > 0 ? `<span>${esc(i18nT('حق الزبون'))}</span><b>${esc(formatAmount(x.due))}</b>` : ''}<span>${esc(i18nT('المجموع'))}</span><b>${esc(formatAmount(x.total || 0))}</b></div>
                 ${x.notes ? `<div class="ds-notes" data-notr>${esc(x.notes)}</div>` : ''}
                 ${c ? `<div class="text-xs">📋 ${esc(i18nT('محتوى الوصل'))}: <b data-notr>${esc(c.number)}</b>${c.st === 'validated' ? ' · 🏁 ' + esc(c.invNo || '') : ''}</div>` : ''}
                 <div class="gr-hist">${dmHistHtml(x)}</div>
