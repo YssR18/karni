@@ -1568,6 +1568,14 @@ body:has(.dc-page.on) #calc-fab{display:none!important}
 .sl-un{border:1.5px solid #94a3b8;border-radius:.6rem;background:#f8fafc;color:#0f172a;font-size:.75rem;font-weight:700;padding:.4rem .2rem;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dark .sl-un{background:#0f172a;border-color:#475569;color:#f1f5f9}
 .sl-hd,.sl-ln{grid-template-columns:minmax(0,1.6fr) 4.2rem 3.8rem 4.8rem 3.4rem 4.6rem 1.7rem!important}
 @media(max-width:560px){.sl-ln{grid-template-columns:.95fr 1fr 1.25fr 1fr!important;row-gap:.3rem}.sl-nm{grid-column:1/4}.sl-ln .fn-x{grid-column:4;grid-row:1}.sl-tt{grid-column:1/-1;text-align:end;font-size:.95rem}}
+/* v106b — From Uiverse.io by JulanDeAlb - https://uiverse.io/JulanDeAlb/tall-swan-6
+   MIT License, Copyright (c) JulanDeAlb (JulanDeAlb) — adapted: scoped to #dt-menu-btn, checkbox state = .on */
+#dt-menu-btn{cursor:pointer;padding:0}
+#dt-menu-btn .dt-hbg{height:2.1rem;transition:transform 600ms cubic-bezier(0.4,0,0.2,1)}
+#dt-menu-btn .dt-line{fill:none;stroke:#fff;stroke-linecap:round;stroke-linejoin:round;stroke-width:3;transition:stroke-dasharray 600ms cubic-bezier(0.4,0,0.2,1),stroke-dashoffset 600ms cubic-bezier(0.4,0,0.2,1)}
+#dt-menu-btn .dt-line-tb{stroke-dasharray:12 63}
+#dt-menu-btn.on .dt-hbg{transform:rotate(-45deg)}
+#dt-menu-btn.on .dt-line-tb{stroke-dasharray:20 300;stroke-dashoffset:-32.42}
 </style>
 </head>
 <body class="text-slate-800 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
@@ -2262,7 +2270,7 @@ body:has(.dc-page.on) #calc-fab{display:none!important}
         <section id="screen-detail" class="hidden space-y-4">
             <div class="screen-bar">
                 <button onclick="showScreen('list')" class="btn-back">← رجوع للقائمة</button>
-                <button type="button" id="dt-menu-btn" class="rp-menu-btn" onclick="dtMenu()" aria-label="القائمة">☰</button>
+                <button type="button" id="dt-menu-btn" class="rp-menu-btn" onclick="dtMenu()" aria-label="القائمة"><svg class="dt-hbg" viewBox="0 0 32 32"><path class="dt-line dt-line-tb" d="M27 10 13 10C10.8 10 9 8.2 9 6 9 3.5 10.8 2 13 2 15.2 2 17 3.8 17 6L17 26C17 28.2 18.8 30 21 30 23.2 30 25 28.2 25 26 25 23.8 23.2 22 21 22L7 22"></path><path class="dt-line" d="M7 16 27 16"></path></svg></button>
                 <div id="detail-actions">
                     <button onclick="dtMenu(false);openVouchers(state.currentPersonId)" class="fn-btn">🧾 <span id="btn-dvch">السندات</span></button>
                     <button onclick="dtMenu(false);openEditPersonModal()" class="fn-btn">✏️ تعديل الملف</button>
@@ -5556,15 +5564,8 @@ body:has(.dc-page.on) #calc-fab{display:none!important}
             container.innerHTML = '';
 
             const hasArch = (person.transactions || []).some(t => t.arch);
-            if (person.initialBalance && !hasArch) {
-                const initEl = document.createElement('div');
-                initEl.className = 'tx-open';
-                initEl.innerHTML = `<span class="tx-open-l">رصيد افتتاحي</span><span class="tx-open-v">${formatAmount(parseFloat(person.initialBalance))}</span>`;
-                container.appendChild(initEl);
-            }
-
             const runMap = txRunning(person);
-            sortedTransactions(person).filter(t => !t.arch).forEach(tx => {
+            sortedTransactions(person).filter(t => !t.arch).reverse().forEach(tx => {
                 const el = document.createElement('div');
                 const isAdd = tx.type === 'add';
                 el.className = `p-3 rounded-xl border text-sm ${isAdd ? 'bg-red-50 dark:bg-red-950/20 border-red-100 dark:border-red-900/30 text-red-700 dark:text-red-400' : 'bg-green-50 dark:bg-green-950/20 border-green-100 dark:border-green-900/30 text-green-700 dark:text-green-400'}`;
@@ -5599,12 +5600,18 @@ body:has(.dc-page.on) #calc-fab{display:none!important}
                 `;
                 container.appendChild(el);
             });
+            if (person.initialBalance && !hasArch) {
+                const initEl = document.createElement('div');
+                initEl.className = 'tx-open';
+                initEl.innerHTML = `<span class="tx-open-l">رصيد افتتاحي</span><span class="tx-open-v">${formatAmount(parseFloat(person.initialBalance))}</span>`;
+                container.appendChild(initEl);
+            }
         }
 
         // ---- أرشفة المعاملات: تبقى محسوبة في الرصيد لكنها تُنقل إلى خانة «الأرشيف» داخل صفحة العميل/المورّد ----
         function renderArch(person) {
             const box = document.getElementById('tx-arch'); if (!box) return;
-            const A = sortedTransactions(person).filter(t => t.arch);
+            const A = sortedTransactions(person).filter(t => t.arch).reverse();
             if (!A.length) { box.innerHTML = ''; return; }
             const ini = parseFloat(person.initialBalance) || 0;
             box.innerHTML = `<details class="tx-archbox"><summary>🗄️ ${esc(i18nT('الأرشيف'))} <b>(${A.length})</b></summary><div class="space-y-1.5" style="margin-top:.5rem">${ini ? `<div class="tx-open"><span class="tx-open-l">${esc(i18nT('رصيد افتتاحي'))}</span><span class="tx-open-v">${esc(formatAmount(ini))}</span></div>` : ''}${A.map(t => `<div class="tx-arow ${t.type === 'add' ? 'a' : 'p'}" onclick="openSendModal('${t.id}')"><div><b>${esc(t.type === 'add' ? i18nT('إضافة دين +') : i18nT('تسديد -'))}</b><small data-notr>${esc(t.date)}${t.invoice ? ' · ' + esc(t.invoice) : ''}${t.note ? ' · ' + esc(t.note) : ''}</small></div><b>${esc(formatAmount(t.amount))}</b></div>`).join('')}<button type="button" class="fn-btn w-full" onclick="archRestore()">↩️ ${esc(i18nT('إرجاع الأرشيف إلى السجل'))}</button></div></details>`;
@@ -8712,8 +8719,9 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
             const sb = document.getElementById('rp-subs'); sb.style.display = sec.subs.length < 2 ? 'none' : '';
             sb.innerHTML = sec.subs.map(k => `<button type="button" id="rp-tab-${k}" class="fn-tab sm ${k === rpT ? 'on' : ''}" onclick="rpTab('${k}')">${RP_SUB[k][0]} <span>${esc(i18nT(RP_SUB[k][1]))}</span></button>`).join('');
         }
-        function dtMenu(f) { const e = document.getElementById('detail-actions'); e.classList.toggle('open', f === undefined ? !e.classList.contains('open') : f); }
-        document.addEventListener('click', e => { const x = document.getElementById('detail-actions'); if (!x || !x.classList.contains('open')) return; if (e.target.closest('#dt-menu-btn')) return; x.classList.remove('open'); });
+        function dtMenu(f) { const e = document.getElementById('detail-actions'); e.classList.toggle('open', f === undefined ? !e.classList.contains('open') : f); dtSync(); }
+        function dtSync() { const e = document.getElementById('detail-actions'), b = document.getElementById('dt-menu-btn'); if (e && b) b.classList.toggle('on', e.classList.contains('open')); }
+        document.addEventListener('click', e => { const x = document.getElementById('detail-actions'); if (!x || !x.classList.contains('open')) return; if (e.target.closest('#dt-menu-btn')) return; x.classList.remove('open'); dtSync(); });
         function ivMenu(f) { const e = document.getElementById('invview-actions'); e.classList.toggle('open', f === undefined ? !e.classList.contains('open') : f); }
         document.addEventListener('click', e => { const x = document.getElementById('invview-actions'); if (!x || !x.classList.contains('open')) return; if (e.target.closest('#iv-menu-btn')) return; x.classList.remove('open'); });
         function rpMenu(f) { const e = document.getElementById('rp-secs'); e.classList.toggle('open', f === undefined ? !e.classList.contains('open') : f); }
