@@ -778,7 +778,7 @@
             .sl-r1{gap:.3rem}
             .sl-clock{padding:0 .3rem}.sl-clock b{font-size:.85rem}.sl-clock small{font-size:.58rem}
             .sl-cs{flex:1 1 110px!important}
-            .sl-r1 .sl-today .sl-chip:first-child{display:none}
+            
             .sl-top .sl-chip{padding:.15rem .4rem;font-size:.62rem}
             .sl-pt button{padding:.2rem .45rem;font-size:.68rem}
             #sl-scan{padding:.4rem .7rem;font-size:.85rem}
@@ -1586,9 +1586,14 @@ body:has(.dc-page.on) #calc-fab{display:none!important}
 #screen-sales:not(.hidden)>.sl-scanrow{grid-column:1;grid-row:2;align-self:start}
 #screen-sales:not(.hidden)>#sl-totcard{display:flex;grid-column:2;grid-row:1/3}
 #sl-bar .sl-card.g{display:none}
+#sl-top .sl-today .sl-chip.g{display:none}
 }
 .sl-totcard{flex-direction:column;justify-content:space-between;gap:.2rem;padding:.55rem 1.1rem;border-radius:1.1rem;background:var(--sl-tot,#059669);color:var(--sl-tot-fg,#fff);box-shadow:0 8px 22px rgba(15,23,42,.18)}
-.sl-totcard small{font-size:1rem;font-weight:700;opacity:.9}.sl-totcard>b{font-size:2.7rem;font-weight:900;line-height:1.05;font-variant-numeric:tabular-nums}.sl-totcard .sl-chip{font-size:.78rem!important;padding:.15rem .55rem!important;white-space:nowrap}.sl-totcard .sl-chip b{font-size:.95rem!important;color:inherit!important}
+.sl-totcard{container-type:inline-size}
+.sl-totcard small{font-size:.85rem;font-weight:700;opacity:.9;color:inherit}.sl-totcard small#sl-tc-l{font-size:1.15rem;font-weight:800;opacity:1}
+.sl-totcard>b{font-size:min(4.6rem,calc(96cqw / (var(--n,4) * .6)));font-weight:900;line-height:1;font-variant-numeric:tabular-nums;text-align:center;white-space:nowrap}
+.sl-tc-top,.sl-tc-bot{display:flex;align-items:center;justify-content:space-between;gap:.6rem}
+
 .sl-tc-meta{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap}
 .sl-totcard .sl-clock{margin:0;padding:0;align-items:flex-start}.sl-totcard .sl-clock b,.sl-totcard .sl-clock small{color:inherit;font-size:1.05rem;font-weight:800;line-height:1.15}.sl-totcard .sl-clock small{font-size:.85rem;opacity:.9}
 .sl-totcard .sl-today .sl-chip{background:rgba(255,255,255,.2);color:inherit;border-color:rgba(255,255,255,.4)}
@@ -2206,7 +2211,7 @@ body:has(.dc-page.on) #calc-fab{display:none!important}
                     <div id="sl-today" class="sl-today"></div>
                 </div>
             </div>
-            <div id="sl-totcard" class="sl-totcard no-print"><div id="sl-tc-meta" class="sl-tc-meta"></div><small id="sl-tc-l"></small><b id="sl-tc-v" data-notr>0</b></div>
+            <div id="sl-totcard" class="sl-totcard no-print"><div class="sl-tc-top"><small id="sl-tc-l"></small><div id="sl-tc-meta" class="sl-tc-meta"></div></div><b id="sl-tc-v" data-notr>0</b><div class="sl-tc-bot"><small id="sl-tc-no" dir="ltr" data-notr></small><small id="sl-tc-n"></small></div></div>
             <div class="sl-scanrow"><input id="sl-scan" type="search" autocomplete="off" onkeydown="saleScanKey(event)" oninput="saleScanInput(this)" placeholder="امسح الباركود أو ابحث بالاسم" class="fn-in"><button type="button" class="sl-pcam" onclick="saleCamera()" title="مسح بالكاميرا" aria-label="الكاميرا">📷</button></div>
             <button type="button" class="sl-pbtn" onclick="slSheet(true)">📦 <span>المنتجات</span></button>
             <div class="sl-split">
@@ -9507,7 +9512,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
             // ملخص اليوم
             const today = toISODate(new Date()), ts = (state.invoices || []).filter(x => x.type === 'sales' && x.date === today);
             const tot = fnRound(ts.reduce((s, x) => s + (x.total || 0), 0)), owed = fnRound(ts.filter(x => x.pay === 'credit').reduce((s, x) => s + ((x.total || 0) - (x.paid || 0)), 0));
-            document.getElementById('sl-today').innerHTML = `<span class="sl-chip">${esc(i18nT('فواتير اليوم'))}<b>${ts.length}</b></span><span class="sl-chip g">${esc(i18nT('رقم الفاتورة'))}<b dir="ltr" data-notr>${esc(sale.edit && invById(sale.edit) ? invById(sale.edit).number : nextInvNumber('sales'))}</b></span>` + (sale.edit ? `<span class="sl-chip" style="background:#fef3c7;color:#92400e;cursor:pointer" onclick="saleEditCancel()">✏️ ${esc(i18nT('وضع التعديل'))} · ✕ ${esc(i18nT('إلغاء'))}</span>` : '');
+            document.getElementById('sl-today').innerHTML = `<span class="sl-chip g">${esc(i18nT('رقم الفاتورة'))}<b dir="ltr" data-notr>${esc(sale.edit && invById(sale.edit) ? invById(sale.edit).number : nextInvNumber('sales'))}</b></span>` + (sale.edit ? `<span class="sl-chip" style="background:#fef3c7;color:#92400e;cursor:pointer" onclick="saleEditCancel()">✏️ ${esc(i18nT('وضع التعديل'))} · ✕ ${esc(i18nT('إلغاء'))}</span>` : '');
             document.getElementById('sl-ptypes').innerHTML = PT.map(t => `<button type="button" class="${sale.ptype === t.k ? 'on' : ''}" onclick="saleSetType('${t.k}')">${esc(i18nT(t.l))}</button>`).join('');
             const cats = catList();
             if (sale.cat && sale.cat !== '_none' && !cats.some(c => c.id === sale.cat)) sale.cat = '';
@@ -9593,8 +9598,8 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
         function slPlace() {
             const wide = window.matchMedia('(min-width:1100px)').matches, m = document.getElementById('sl-tc-meta'), r1 = document.querySelector('#sl-top .sl-r1'), ck = document.getElementById('sl-clock'), td = document.getElementById('sl-today');
             if (!m || !r1 || !ck || !td) return;
-            if (wide && ck.parentNode !== m) { m.appendChild(td); m.appendChild(ck); }
-            else if (!wide && ck.parentNode === m) { r1.appendChild(ck); r1.appendChild(td); }
+            if (wide && ck.parentNode !== m) m.appendChild(ck);
+            else if (!wide && ck.parentNode === m) r1.insertBefore(ck, td);
         }
         window.addEventListener('resize', () => { try { slPlace(); } catch (e) {} });
         function slTotColor(v) { if (v) thSetLS('app_sl_tot', v); else { try { localStorage.removeItem('app_sl_tot'); } catch (e) {} } slTotApply(); }
@@ -9612,7 +9617,12 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
             const debt = cu ? fnRound(getPersonBalance(cu) || 0) : 0;
             bar.classList.add('show');
             const tl = document.getElementById('sl-tc-l'), tv = document.getElementById('sl-tc-v');
-            if (tl && tv) { tl.innerText = i18nT('إجمالي الفاتورة') + ' · ' + sale.lines.length + ' ' + i18nT('منتج'); tv.innerText = formatAmount(c.total); }
+            if (tl && tv) {
+                tl.innerText = i18nT('المجموع'); tv.innerText = fnNum(c.total); tv.style.setProperty('--n', Math.max(3, tv.innerText.length));
+                const inv = sale.edit && invById(sale.edit) ? invById(sale.edit).number : nextInvNumber('sales');
+                document.getElementById('sl-tc-no').innerText = i18nT('ر.ف') + ' ' + String(inv).replace(/^INV-?/i, '');
+                document.getElementById('sl-tc-n').innerText = sale.lines.length + ' ' + i18nT('منتج');
+            }
             slPlace();
             bar.innerHTML = `<div class="sl-card g"><small>${esc(i18nT('إجمالي الفاتورة'))} · ${sale.lines.length} ${esc(i18nT('منتج'))}</small><b>${esc(formatAmount(c.total))}</b></div>` +
                 (cu && debt > 0 ? `<div class="sl-card o"><small>${esc(i18nT('الحساب القديم'))}</small><b>${esc(formatAmount(debt))}</b></div>` : '') +
