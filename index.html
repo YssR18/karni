@@ -1577,6 +1577,21 @@ body:has(.dc-page.on) #calc-fab{display:none!important}
 #dt-menu-btn.on .dt-hbg{transform:rotate(-45deg)}
 #dt-menu-btn.on .dt-line-tb{stroke-dasharray:20 300;stroke-dashoffset:-32.42}
 .hp-open{display:inline-flex;align-items:center;gap:.5rem;margin-top:.4rem;padding:.25rem .7rem;border-radius:.7rem;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);font-size:.8rem;color:#e2e8f0}.hp-open b{font-size:.95rem;font-weight:800;color:#fff}
+/* v106c */
+.sl-totcard{display:none}
+@media(min-width:1100px){
+#screen-sales:not(.hidden){display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);column-gap:.75rem;row-gap:.6rem;align-items:stretch}
+#screen-sales:not(.hidden)>*{grid-column:1/-1;margin:0!important}
+#screen-sales:not(.hidden)>#sl-top{grid-column:1;grid-row:1;align-self:start}
+#screen-sales:not(.hidden)>.sl-scanrow{grid-column:1;grid-row:2;align-self:start}
+#screen-sales:not(.hidden)>#sl-totcard{display:flex;grid-column:2;grid-row:1/3}
+#sl-bar .sl-card.g{display:none}
+}
+.sl-totcard{flex-direction:column;justify-content:space-between;gap:.2rem;padding:.55rem 1.1rem;border-radius:1.1rem;background:var(--sl-tot,#059669);color:var(--sl-tot-fg,#fff);box-shadow:0 8px 22px rgba(15,23,42,.18)}
+.sl-totcard small{font-size:1rem;font-weight:700;opacity:.9}.sl-totcard>b{font-size:2.7rem;font-weight:900;line-height:1.05;font-variant-numeric:tabular-nums}.sl-totcard .sl-chip{font-size:.78rem!important;padding:.15rem .55rem!important;white-space:nowrap}.sl-totcard .sl-chip b{font-size:.95rem!important;color:inherit!important}
+.sl-tc-meta{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap}
+.sl-totcard .sl-clock{margin:0;padding:0;align-items:flex-start}.sl-totcard .sl-clock b,.sl-totcard .sl-clock small{color:inherit;font-size:1.05rem;font-weight:800;line-height:1.15}.sl-totcard .sl-clock small{font-size:.85rem;opacity:.9}
+.sl-totcard .sl-today .sl-chip{background:rgba(255,255,255,.2);color:inherit;border-color:rgba(255,255,255,.4)}
 </style>
 </head>
 <body class="text-slate-800 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
@@ -2191,6 +2206,7 @@ body:has(.dc-page.on) #calc-fab{display:none!important}
                     <div id="sl-today" class="sl-today"></div>
                 </div>
             </div>
+            <div id="sl-totcard" class="sl-totcard no-print"><div id="sl-tc-meta" class="sl-tc-meta"></div><small id="sl-tc-l"></small><b id="sl-tc-v" data-notr>0</b></div>
             <div class="sl-scanrow"><input id="sl-scan" type="search" autocomplete="off" onkeydown="saleScanKey(event)" oninput="saleScanInput(this)" placeholder="امسح الباركود أو ابحث بالاسم" class="fn-in"><button type="button" class="sl-pcam" onclick="saleCamera()" title="مسح بالكاميرا" aria-label="الكاميرا">📷</button></div>
             <button type="button" class="sl-pbtn" onclick="slSheet(true)">📦 <span>المنتجات</span></button>
             <div class="sl-split">
@@ -2566,6 +2582,7 @@ body:has(.dc-page.on) #calc-fab{display:none!important}
                         <div class="th-pre" id="st-presets"></div>
                         <button type="button" class="fn-btn" onclick="stReset()">↺ <span>استعادة الألوان الافتراضية</span></button>
                     </div>
+                    <div class="flex items-center justify-between gap-2"><span class="text-sm font-bold text-slate-700 dark:text-slate-300">🟩 <span>لون مستطيل المجموع في صفحة البيع</span></span><span class="flex items-center gap-2"><input type="color" id="st-slc" class="st-col" oninput="slTotColor(this.value)"><button type="button" class="fn-btn" style="padding:.3rem .6rem" onclick="slTotColor('')">↺</button></span></div>
                     <label class="fn-chk"><input type="checkbox" id="opt-snd" onchange="themeOpt('snd',this.checked)"> <span>أصوات النقر</span></label>
                     <label class="fn-chk"><input type="checkbox" id="opt-icons" onchange="thSetLS('app_icons', this.checked ? '1' : '0'); themeApply()"> <span>أيقونات خطية احترافية بدل الإيموجي</span></label>
                     <label class="fn-chk"><input type="checkbox" id="opt-lite" onchange="themeOpt('lite',this.checked)"> <span>تقليل الحركة والتمويه (أسرع على الهواتف الضعيفة)</span></label>
@@ -3332,6 +3349,7 @@ body:has(.dc-page.on) #calc-fab{display:none!important}
         const thGet = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } };
         const thSetLS = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
         function themeApply() {
+            try { slTotApply(); } catch (e) {}
             let t = thGet('app_theme', 'classic'); if (t === 'glass') { t = 'classic'; thSetLS('app_theme', 'classic'); } const h = document.documentElement;
             if (t === 'classic') h.removeAttribute('data-theme'); else h.setAttribute('data-theme', t);
             const dark = t === 'classic' ? thGet('app_dark_mode', 'false') === 'true' : (t !== 'calm');
@@ -9572,6 +9590,20 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
                 <span class="sl-tt" data-lt="${i}">${esc(formatAmount(saleLineTotal(l)))}</span><button type="button" class="fn-x" onclick="saleLineDel(${i})">✕</button>${saleWarnHtml(l)}</div>`; }).join('');
             saleTotals();
         }
+        function slPlace() {
+            const wide = window.matchMedia('(min-width:1100px)').matches, m = document.getElementById('sl-tc-meta'), r1 = document.querySelector('#sl-top .sl-r1'), ck = document.getElementById('sl-clock'), td = document.getElementById('sl-today');
+            if (!m || !r1 || !ck || !td) return;
+            if (wide && ck.parentNode !== m) { m.appendChild(td); m.appendChild(ck); }
+            else if (!wide && ck.parentNode === m) { r1.appendChild(ck); r1.appendChild(td); }
+        }
+        window.addEventListener('resize', () => { try { slPlace(); } catch (e) {} });
+        function slTotColor(v) { if (v) thSetLS('app_sl_tot', v); else { try { localStorage.removeItem('app_sl_tot'); } catch (e) {} } slTotApply(); }
+        function slTotApply() {
+            const v = thGet('app_sl_tot', ''), c = v || '#059669', r = document.documentElement.style;
+            const n = parseInt(c.slice(1), 16), lum = (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+            r.setProperty('--sl-tot', c); r.setProperty('--sl-tot-fg', lum > 0.62 ? '#0f172a' : '#ffffff');
+            const i = document.getElementById('st-slc'); if (i) i.value = c;
+        }
         function saleTotals() {
             const c = saleCalc();
             sale.lines.forEach((l, i) => { const e = document.querySelector(`[data-lt="${i}"]`); if (e) e.innerText = formatAmount(saleLineTotal(l)); });
@@ -9579,6 +9611,9 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
             const bar = document.getElementById('sl-bar'), cu = (state.customers || []).find(x => x.id === sale.custId);
             const debt = cu ? fnRound(getPersonBalance(cu) || 0) : 0;
             bar.classList.add('show');
+            const tl = document.getElementById('sl-tc-l'), tv = document.getElementById('sl-tc-v');
+            if (tl && tv) { tl.innerText = i18nT('إجمالي الفاتورة') + ' · ' + sale.lines.length + ' ' + i18nT('منتج'); tv.innerText = formatAmount(c.total); }
+            slPlace();
             bar.innerHTML = `<div class="sl-card g"><small>${esc(i18nT('إجمالي الفاتورة'))} · ${sale.lines.length} ${esc(i18nT('منتج'))}</small><b>${esc(formatAmount(c.total))}</b></div>` +
                 (cu && debt > 0 ? `<div class="sl-card o"><small>${esc(i18nT('الحساب القديم'))}</small><b>${esc(formatAmount(debt))}</b></div>` : '') +
                 (cu && debt > 0 ? `<div class="sl-card r"><small>${esc(i18nT('الإجمالي بعد الفاتورة'))}</small><b>${esc(formatAmount(fnRound(debt + c.total)))}</b></div>` : '') +
