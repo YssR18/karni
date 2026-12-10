@@ -14,6 +14,10 @@ git push origin main
 ## الجدول
 | الإصدار | الرمز | التاريخ | الوصف |
 |---|---|---|---|
+| v107 | `05bd492` | 2026-12-10 | sales total card, product info on desktop, new product button, slip content layout |
+| v106 | `35eb170` | 2026-12-09 | opening balance in account card |
+| v106 | `3977fe1` | 2026-12-09 | newest transaction first, animated hamburger (Uiverse, credited) |
+| v106 | `f1642b2` | 2026-12-09 | slip customer share field counted in total |
 | v106 | `3c74ca0` | 2026-12-09 | edit invoice in sales page, full names, bigger qty/price, unit box, slip customer field |
 | v105 | `9cf01b2` | 2026-12-05 | detail menu fix, bell in header, reports bar swap, widget ID button, summaries removed |
 | v104 | `9cfe4f9` | 2026-12-05 | أرشفة المعاملات عند تصفير الرصيد، قائمة ☰ في صفحة الحساب، نافذة المنتج في نقطة البيع، العدسة الأساسية، تبديل أزرار الدفع |
