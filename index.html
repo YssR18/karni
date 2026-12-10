@@ -2216,7 +2216,7 @@ body:has(.dc-page.on) #calc-fab{display:none!important}
             <button type="button" class="sl-pbtn" onclick="slSheet(true)">📦 <span>المنتجات</span></button>
             <div class="sl-split">
                 <div id="sl-cart" class="sl-right fn-card space-y-3">
-                    <div class="iv-step"><i>🛒</i><span>سلة البيع</span><small id="sl-count" class="mr-auto"></small></div>
+                    <div class="iv-step"><i>🛒</i><span>سلة البيع</span><small id="sl-count" class="mr-auto"></small><button type="button" class="fn-btn primary" style="padding:.3rem .7rem;font-size:.8rem" onclick="saleNewProduct()">➕ <span>منتج جديد</span></button></div>
                     <div id="sl-lines"></div>
                     <div class="flex gap-2">
                         <button type="button" onclick="saleHold()" class="fn-btn flex-1">⏸️ <span>تعليق</span></button>
@@ -9289,7 +9289,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
             return [...document.querySelectorAll('#prod-units .pf-u')].map(r => { const g = c => r.querySelector(c).value.trim(), n = c => { const x = g(c); return x === '' ? null : (parseFloat(x) || 0); };
                 return { n: g('.u-n'), q: n('.u-q') || 0, pd: n('.u-pd'), ps: n('.u-ps'), pg: n('.u-pg'), bc: g('.u-bc') }; }).filter(u => u.n || u.q);
         }
-        function closeProductForm() { prodEditId = null; const m = document.getElementById('modal-prod'); if (m) m.classList.add('hidden'); }
+        function closeProductForm() { prodEditId = null; slNewProd = false; const m = document.getElementById('modal-prod'); if (m) m.classList.add('hidden'); }
         function renderProdInfo(p) {
             const box = document.getElementById('prod-info');
             if (!p) { box.innerHTML = ''; return; }
@@ -9327,7 +9327,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
                 if (ch.length) logActivity('price_change', 'products', { id: doc.id, name }, ch.join(' | '));
             }
             if (PK.some(k => (old ? (old[k] == null ? null : +old[k]) : null) !== (doc[k] == null ? null : +doc[k]))) doc.pricedAt = Date.now();
-            finSave('products', doc); closeProductForm(); appToast(i18nT('تم حفظ المنتج'));
+            const addToCart = slNewProd && !old; finSave('products', doc); closeProductForm(); appToast(i18nT('تم حفظ المنتج')); if (addToCart) saleAdd(doc.id);
         }
 
         // ---- استيراد المنتجات من Excel / CSV ----
@@ -9566,13 +9566,13 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
         }
         function saleLineUnit(i, v) { const l = sale.lines[i], p = l && prodItems().find(x => x.id === l.pid); if (!p) return; const u = v === '' ? null : pUnits(p).find(x => x.k === +v); l.uq = u ? +u.q : 1; l.un = u ? u.n : ''; const pr = u ? unitPrice(p, u, l.ptype) : p[l.ptype]; if (pr != null) l.price = pr; renderSaleCart(); }
         function saleInfo(i) {
-            if (!navPhone()) return;
             const l = sale.lines[i]; if (!l) return; const p = prodItems().find(x => x.id === l.pid);
             const u = +l.uq > 1 && p ? pUnits(p).find(x => +x.q === +l.uq && x.n === l.un) : null;
             const prs = p ? PT.map(t => { const v = u ? unitPrice(p, u, t.k) : p[t.k]; return v == null ? '' : `<button type="button" class="si-pr${l.ptype === t.k ? ' on' : ''}" onclick="saleInfoPT(${i},'${t.k}')"><small>${esc(i18nT(t.l))}</small><b>${esc(formatAmount(v))}</b></button>`; }).join('') : '';
             const st = p ? pTotal(p) : null;
             lbShell(`<div class="flex justify-between items-center"><h3 data-notr>${esc(l.name)}</h3><button class="lb-btn o" style="padding:.3rem .7rem" onclick="saleInfoDone()">✕</button></div>
-                ${prs ? `<div class="si-prs">${prs}</div>` : ''}
+                ${p && p.buyPrice != null ? `<div class="si-st" style="background:#fef3c7;color:#92400e">🏷️ ${esc(i18nT('سعر الشراء'))}: <b>${esc(formatAmount(p.buyPrice))}</b></div>` : ''}
+                ${prs ? `<div class="text-xs font-bold text-slate-500 mt-1">${esc(i18nT('نوع السعر لهذا المنتج'))}</div><div class="si-prs">${prs}</div>` : ''}
                 ${p ? `<div class="si-st${st <= 0 ? ' z' : ''}">📦 ${esc(i18nT('الكمية الموجودة في المخزن'))}: <b>${esc(fnNum(st))}</b></div>` : ''}
                 <div class="si-in"><div><label class="fn-lbl">${esc(i18nT('السعر'))}</label><input id="si-p" class="fn-in" type="number" inputmode="decimal" min="0" step="any" value="${esc(l.price)}" oninput="saleLineSet(${i},'price',this.value)"></div>
                 <div><label class="fn-lbl">${esc(i18nT('الكمية'))}</label><input id="si-q" class="fn-in" type="number" inputmode="decimal" min="0" step="any" value="${esc(l.qty)}" oninput="saleLineSet(${i},'qty',this.value)"></div>
@@ -9580,6 +9580,8 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
                 <button class="lb-btn g" onclick="saleInfoDone()">✅ ${esc(i18nT('تم'))}</button>`);
         }
         function saleInfoPT(i, k) { const l = sale.lines[i]; if (!l) return; saleLineType(i, k); saleInfo(i); }
+        let slNewProd = false;
+        function saleNewProduct() { slNewProd = true; openProductForm(''); }
         function saleInfoDone() { lbClose(); renderSaleCart(); }
         function saleLineDel(i) { sale.lines.splice(i, 1); renderSaleCart(); }
         function renderSaleCart() {
