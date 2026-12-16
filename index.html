@@ -9857,7 +9857,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
             if (shortU.length) { appAlert(i18nT('المخزون لا يكفي للبيع بالعلبة أو الكرتونة:') + ' ' + shortU.map(p => p.name + ' (' + i18nT('المتوفر') + ': ' + fnNum(pTotal(p)) + ')').join('، ')); return; }
             if (short.length && !await appConfirm(i18nT('المخزون غير كافٍ للمنتجات:') + ' ' + short.map(p => p.name).join('، ') + ' — ' + i18nT('هل تريد المتابعة؟'))) return;
             const stamp = actorStamp(), date = oldInv ? oldInv.date : toISODate(new Date()), number = oldInv ? oldInv.number : nextInvNumber('sales'), txId = (oldInv && oldInv.txId) || Date.now();
-            const prevDebt = c.owed > 0 ? (oldInv ? fnRound(invPartyDebt(cust.id, oldInv.partyId === cust.id ? oldInv.txId : null) || 0) : fnRound(getPersonBalance(cust) || 0)) : null;
+            const prevDebt = c.owed > 0 ? (oldInv ? fnRound(invPartyDebt(cust.id, oldInv.partyId === cust.id ? oldInv.txId : null, true) || 0) : fnRound(getPersonBalance(cust) || 0)) : null;
             let inv = {
                 id: finNewId('invoices'), type: 'sales', number, date, partyId: cust ? cust.id : '', name: cust ? cust.name : '', walkin: !cust,
                 phone: cust ? (cust.phone || '') : '', address: cust ? (cust.address || '') : '', noParty: false, items, subtotal: c.sub, discount: c.discount, total: c.total,
@@ -10087,9 +10087,13 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
             if (p) { document.getElementById('inv-name').value = p.name || ''; document.getElementById('inv-phone').value = p.phone || ''; document.getElementById('inv-address').value = p.address || ''; }
             invRefreshNumber(); invUpdateTotals();
         }
-        function invPartyDebt(partyId, ignoreTxId) {
+        function invPartyDebt(partyId, ignoreTxId, chrono) {
             const T = INV_T[invDraft.type]; const p = (state[T.section] || []).find(x => x.id === partyId);
             if (!p) return null;
+            if (chrono && ignoreTxId) { // رصيد الحساب قبل حركة الفاتورة زمنياً (دون الحركات اللاحقة لها)
+                let b = parseFloat(p.initialBalance) || 0;
+                for (const t of sortedTransactions(p)) { if (String(t.id) === String(ignoreTxId)) return b; if (t.type === 'add') b += t.amount; else if (t.type === 'pay') b -= t.amount; }
+            }
             return getPersonBalance({ ...p, transactions: (p.transactions || []).filter(t => !ignoreTxId || t.id !== ignoreTxId) });
         }
         function invUpdateTotals() {
@@ -10112,7 +10116,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
             const pid = document.getElementById('inv-party').value, isPur = invDraft.type === 'purchases';
             const dn = document.getElementById('inv-debt-now'), da = document.getElementById('inv-debt-after');
             const ign = invDraft.old && invDraft.old.partyId === pid ? invDraft.old.txId : null;
-            const debt = pid ? invPartyDebt(pid, ign) : null;
+            const debt = pid ? invPartyDebt(pid, ign, true) : null;
             if (debt == null) { dn.classList.add('hidden'); da.classList.add('hidden'); return; }
             dn.classList.remove('hidden');
             dn.innerHTML = `<div class="fn-dl">${esc(isPur ? i18nT('ما عليك لهذا المورّد حالياً:') : i18nT('دين هذا العميل الحالي:'))}</div><div class="fn-dv">${esc(formatAmount(debt))}</div>`;
@@ -10182,7 +10186,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
                 if (stamp.by) { newPerson.createdBy = stamp.by; newPerson.createdAt = stamp.at; }
             }
             const person = (state[T.section] || []).find(x => x.id === partyId);
-            const prevDebt = wantDebt ? (newPerson ? 0 : fnRound(invPartyDebt(partyId, old && old.partyId === partyId ? old.txId : null) || 0)) : null;
+            const prevDebt = wantDebt ? (newPerson ? 0 : fnRound(invPartyDebt(partyId, old && old.partyId === partyId ? old.txId : null, true) || 0)) : null;
             const inv = {
                 ...(old || {}), id: old ? old.id : finNewId('invoices'), type, number, date, partyId: partyId || '', name, phone, address,
                 noParty, items, subtotal, discount, total, pay, ptype: type === 'purchases' ? null : invPtype(), paid: (wantDebt && paidKeep > 0) ? paidKeep : null, prevDebt, txId: wantDebt ? txId : null, notes: document.getElementById('inv-notes').value.trim(),
@@ -11083,7 +11087,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
         // ---- نظام التحديثات: بطاقة بشرح مختصر + «تحديث الآن» / «لاحقاً» + تحقق يدوي من الإعدادات ----
         // عند إصدار تحديث: ارفع APP_VER هنا و VERSION في sw.js وحدّث version.json (الرقم والملاحظات)
         try { if (window.karniDesktop) document.documentElement.classList.add('is-desk'); } catch (e) {}
-        const APP_VER = 'v107';
+        const APP_VER = 'v108';
         var updInfo = null, updAvail = false, updBusy = false, updSwReady = false, updLastCheck = 0;
         function updLang() { try { return localStorage.getItem('app_lang') || 'ar'; } catch (e) { return 'ar'; } }
         function updSnoozed(v) { try { return Date.now() < +(localStorage.getItem('upd_snooze_' + v) || 0); } catch (e) { return false; } }
