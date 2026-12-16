@@ -14,6 +14,7 @@ git push origin main
 ## الجدول
 | الإصدار | الرمز | التاريخ | الوصف |
 |---|---|---|---|
+| v109 | `8620ce5` | 2026-12-16 | special price (product + customer toggle + sales), slip code field with tip |
 | v108 | `fceea96` | 2026-12-16 | invoice previous balance computed chronologically (not including later transactions) |
 | v107 | `05bd492` | 2026-12-10 | sales total card, product info on desktop, new product button, slip content layout |
 | v106 | `35eb170` | 2026-12-09 | opening balance in account card |
