@@ -1602,6 +1602,7 @@ body:has(.dc-page.on) #calc-fab{display:none!important}
 .dc-ro{display:grid!important;grid-template-columns:repeat(3,1fr);gap:.4rem}.dc-ro>span{display:flex;flex-direction:column;align-items:center;gap:.1rem;padding:.4rem .3rem;border-radius:.7rem;background:#f1f5f9;border:1px solid #cbd5e1;min-width:0;text-align:center}.dark .dc-ro>span{background:#0b1220;border-color:#334155}.dc-ro small{font-size:.65rem;opacity:.75;white-space:nowrap}.dc-ro b{font-size:.95rem;font-weight:800}
 #sl-cart{position:relative}#sl-cart .iv-step>.fn-btn{position:absolute;top:.6rem;inset-inline-end:.7rem;margin:0}
 /* v109 */
+@media(max-width:640px){.dc-r1{flex-wrap:wrap!important}.dc-r1 .dc-nmi{flex:1 1 100%!important;width:100%;padding:.55rem .7rem!important;font-size:.95rem!important}}
 .px-in{background:#fef9c3!important;border-color:#facc15!important;color:#713f12!important}.dark .px-in{background:#422006!important;border-color:#a16207!important;color:#fde68a!important}
 #hp-hero{position:relative}.hp-star{position:absolute;top:.5rem;inset-inline-end:.7rem;font-size:1.6rem;line-height:1;filter:drop-shadow(0 2px 4px #0006)}
 .sl-spcard{display:inline-flex;align-items:center;gap:.25rem;padding:.2rem .6rem;border-radius:999px;font-weight:800;white-space:nowrap;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;font-size:.78rem}.dark .sl-spcard{background:#451a03;color:#fde68a;border-color:#92400e}
@@ -11123,7 +11124,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
         // ---- نظام التحديثات: بطاقة بشرح مختصر + «تحديث الآن» / «لاحقاً» + تحقق يدوي من الإعدادات ----
         // عند إصدار تحديث: ارفع APP_VER هنا و VERSION في sw.js وحدّث version.json (الرقم والملاحظات)
         try { if (window.karniDesktop) document.documentElement.classList.add('is-desk'); } catch (e) {}
-        const APP_VER = 'v110';
+        const APP_VER = 'v111';
         var updInfo = null, updAvail = false, updBusy = false, updSwReady = false, updLastCheck = 0;
         function updLang() { try { return localStorage.getItem('app_lang') || 'ar'; } catch (e) { return 'ar'; } }
         function updSnoozed(v) { try { return Date.now() < +(localStorage.getItem('upd_snooze_' + v) || 0); } catch (e) { return false; } }
@@ -12499,7 +12500,8 @@ function rpCustPrint() {
         const p = get();
         p.innerHTML = items.map((o, i) => `<div class="cb-it" data-i="${i}" data-notr>${esc(o.value)}${o.label ? `<small style="opacity:.65;margin-inline-start:.5rem">${esc(o.label)}</small>` : ''}</div>`).join('');
         const r = inp.getBoundingClientRect(), below = window.innerHeight - r.bottom;
-        p.style.left = r.left + 'px'; p.style.width = Math.max(r.width, 200) + 'px';
+        const pw = Math.min(Math.max(r.width, 240), window.innerWidth - 16); let pl = document.dir === 'rtl' || getComputedStyle(inp).direction === 'rtl' ? r.right - pw : r.left; pl = Math.max(8, Math.min(pl, window.innerWidth - pw - 8));
+        p.style.left = pl + 'px'; p.style.width = pw + 'px';
         if (below < 220 && r.top > below) { p.style.top = 'auto'; p.style.bottom = (window.innerHeight - r.top + 4) + 'px'; p.style.maxHeight = Math.min(260, r.top - 12) + 'px'; }
         else { p.style.bottom = 'auto'; p.style.top = (r.bottom + 4) + 'px'; p.style.maxHeight = Math.min(260, below - 12) + 'px'; }
         p.classList.remove('hidden'); p.scrollTop = 0; hi = -1;
