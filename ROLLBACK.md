@@ -14,6 +14,7 @@ git push origin main
 ## الجدول
 | الإصدار | الرمز | التاريخ | الوصف |
 |---|---|---|---|
+| v111 | `86737db` | 2026-12-16 | mobile suggestion popup clamp + full-width product name |
 | v110 | `9d3c855` | 2026-12-16 | special price UI tweaks |
 | v109 | `8620ce5` | 2026-12-16 | special price (product + customer toggle + sales), slip code field with tip |
 | v108 | `fceea96` | 2026-12-16 | invoice previous balance computed chronologically (not including later transactions) |
