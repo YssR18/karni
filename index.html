@@ -1602,6 +1602,7 @@ body:has(.dc-page.on) #calc-fab{display:none!important}
 .dc-ro{display:grid!important;grid-template-columns:repeat(3,1fr);gap:.4rem}.dc-ro>span{display:flex;flex-direction:column;align-items:center;gap:.1rem;padding:.4rem .3rem;border-radius:.7rem;background:#f1f5f9;border:1px solid #cbd5e1;min-width:0;text-align:center}.dark .dc-ro>span{background:#0b1220;border-color:#334155}.dc-ro small{font-size:.65rem;opacity:.75;white-space:nowrap}.dc-ro b{font-size:.95rem;font-weight:800}
 #sl-cart{position:relative}#sl-cart .iv-step>.fn-btn{position:absolute;top:.6rem;inset-inline-end:.7rem;margin:0}
 /* v109 */
+html.sl-fit,html.sl-fit body{overflow:hidden!important;height:100%}
 @media(max-width:640px){.dc-r1{flex-wrap:wrap!important}.dc-r1 .dc-nmi{flex:1 1 100%!important;width:100%;padding:.55rem .7rem!important;font-size:.95rem!important}}
 .px-in{background:#fef9c3!important;border-color:#facc15!important;color:#713f12!important}.dark .px-in{background:#422006!important;border-color:#a16207!important;color:#fde68a!important}
 #hp-hero{position:relative}.hp-star{position:absolute;top:.5rem;inset-inline-end:.7rem;font-size:1.6rem;line-height:1;filter:drop-shadow(0 2px 4px #0006)}
@@ -9643,7 +9644,19 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
             if (wide && ck.parentNode !== m) m.appendChild(ck);
             else if (!wide && ck.parentNode === m) r1.insertBefore(ck, td);
         }
-        window.addEventListener('resize', () => { try { slPlace(); } catch (e) {} });
+        // تثبيت شاشة البيع على الحاسوب: الصفحة لا تتحرك، والتمرير داخل قائمة المنتجات والسلة فقط
+        function slFit() {
+            const sc = document.getElementById('screen-sales'), sp = sc && sc.querySelector('.sl-split'), on = !!(sc && !sc.classList.contains('hidden') && window.innerWidth >= 900 && !document.body.classList.contains('sl-psheet'));
+            document.documentElement.classList.toggle('sl-fit', on);
+            if (!sp) return;
+            if (!on) { sp.style.height = ''; return; }
+            window.scrollTo(0, 0);
+            const bar = document.getElementById('sl-bar'), bh = bar && getComputedStyle(bar).display !== 'none' ? bar.offsetHeight : 0;
+            const top = sp.getBoundingClientRect().top + window.scrollY;
+            sp.style.height = Math.max(240, window.innerHeight - top - bh - 14) + 'px';
+        }
+        window.addEventListener('resize', () => { try { slPlace(); slFit(); } catch (e) {} });
+        (function () { const t = () => { try { slFit(); } catch (e) {} }; setInterval(t, 700); document.addEventListener('DOMContentLoaded', () => { try { new MutationObserver(t).observe(document.getElementById('screen-sales'), { attributes: true, attributeFilter: ['class'] }); } catch (e) {} }); })();
         function slTotColor(v) { if (v) thSetLS('app_sl_tot', v); else { try { localStorage.removeItem('app_sl_tot'); } catch (e) {} } slTotApply(); }
         function slTotApply() {
             const v = thGet('app_sl_tot', ''), c = v || '#059669', r = document.documentElement.style;
@@ -11124,7 +11137,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
         // ---- نظام التحديثات: بطاقة بشرح مختصر + «تحديث الآن» / «لاحقاً» + تحقق يدوي من الإعدادات ----
         // عند إصدار تحديث: ارفع APP_VER هنا و VERSION في sw.js وحدّث version.json (الرقم والملاحظات)
         try { if (window.karniDesktop) document.documentElement.classList.add('is-desk'); } catch (e) {}
-        const APP_VER = 'v111';
+        const APP_VER = 'v112';
         var updInfo = null, updAvail = false, updBusy = false, updSwReady = false, updLastCheck = 0;
         function updLang() { try { return localStorage.getItem('app_lang') || 'ar'; } catch (e) { return 'ar'; } }
         function updSnoozed(v) { try { return Date.now() < +(localStorage.getItem('upd_snooze_' + v) || 0); } catch (e) { return false; } }
