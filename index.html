@@ -5298,6 +5298,7 @@ html.sl-fit,html.sl-fit body{overflow:hidden!important;height:100%}
             clearTimeout(wgT);
             wgT = setTimeout(() => {
                 try {
+                    try { widgetIdPush(); } catch (e) {}
                     const td = toISODate(new Date()), inv = state.invoices || [], sales = inv.filter(x => x.type === 'sales' && x.date === td);
                     const low = (typeof rpLowList === 'function') ? rpLowList().length : 0, pend = (typeof pendList === 'function') ? pendList().length : 0;
                     const hide = !!state.hideBalance, f = v => hide ? '****' : formatAmount(v);
@@ -5310,6 +5311,25 @@ html.sl-fit,html.sl-fit body{overflow:hidden!important;height:100%}
                     }));
                 } catch (e) { console.error(e); }
             }, 800);
+        }
+        // باركود الـID للودجت: يُرسَل كصورة PNG ويعرضه الودجت 5 ثوانٍ عند الضغط على زر ID دون فتح التطبيق
+        let wgIdKey = null;
+        function widgetIdPush() {
+            if (!(window.KarniAndroid && window.KarniAndroid.setWidgetId)) return;
+            const u = (typeof attUsers === 'function' && me) ? attUsers().find(x => x.id === me.uid) : null, code = u && u.badge ? String(u.badge) : '', key = code + '|' + (u ? u.name : '');
+            if (key === wgIdKey) return; wgIdKey = key;
+            if (!code) { window.KarniAndroid.setWidgetId('', ''); return; }
+            const svg = barcodeSvg(code, 60, true); if (!svg) { window.KarniAndroid.setWidgetId('', ''); return; }
+            const img = new Image();
+            img.onload = () => {
+                try {
+                    const cv = document.createElement('canvas'); cv.width = 678; cv.height = 300; const g = cv.getContext('2d');
+                    g.fillStyle = '#fff'; g.fillRect(0, 0, 678, 300); g.drawImage(img, 0, 0, 678, 300);
+                    window.KarniAndroid.setWidgetId(u.name || '', cv.toDataURL('image/png').split(',')[1]);
+                } catch (e) { wgIdKey = null; }
+            };
+            img.onerror = () => { wgIdKey = null; };
+            img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.replace('style="width:100%;height:auto"', 'width="678" height="300"'));
         }
         // أوامر تأتي من أزرار الودجت: sale|cust|vch|scan (تسلّمها نسخة أندرويد عبر takeAct)
         function karniPoll() { try { const a = window.KarniAndroid && window.KarniAndroid.takeAct && String(window.KarniAndroid.takeAct()); if (a) karniAct(a); } catch (e) {} }
@@ -11137,7 +11157,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
         // ---- نظام التحديثات: بطاقة بشرح مختصر + «تحديث الآن» / «لاحقاً» + تحقق يدوي من الإعدادات ----
         // عند إصدار تحديث: ارفع APP_VER هنا و VERSION في sw.js وحدّث version.json (الرقم والملاحظات)
         try { if (window.karniDesktop) document.documentElement.classList.add('is-desk'); } catch (e) {}
-        const APP_VER = 'v112';
+        const APP_VER = 'v113';
         var updInfo = null, updAvail = false, updBusy = false, updSwReady = false, updLastCheck = 0;
         function updLang() { try { return localStorage.getItem('app_lang') || 'ar'; } catch (e) { return 'ar'; } }
         function updSnoozed(v) { try { return Date.now() < +(localStorage.getItem('upd_snooze_' + v) || 0); } catch (e) { return false; } }

@@ -140,6 +140,13 @@ jobs:
                   }
 
                   @JavascriptInterface
+                  public void setWidgetId(String name, String b64) {
+                      try {
+                          getSharedPreferences("karni_widget", Context.MODE_PRIVATE).edit().putString("idname", name == null ? "" : name).putString("idimg", b64 == null ? "" : b64).apply();
+                      } catch (Exception e) {}
+                  }
+
+                  @JavascriptInterface
                   public String takeAct() {
                       SharedPreferences sp = getSharedPreferences("karni_widget", Context.MODE_PRIVATE);
                       String a = sp.getString("act", "");
@@ -349,8 +356,100 @@ jobs:
           import android.view.View;
           import android.widget.RemoteViews;
           import org.json.JSONObject;
+          import android.graphics.Bitmap;
+          import android.graphics.BitmapFactory;
+          import android.graphics.Canvas;
+          import android.graphics.Color;
+          import android.graphics.Paint;
+          import android.graphics.LinearGradient;
+          import android.graphics.Shader;
+          import android.util.Base64;
 
           public class KarniWidget extends AppWidgetProvider {
+
+              static final String ACT_ID = "com.yasser.karni.WIDGET_ID";
+              static final String ACT_ID_HIDE = "com.yasser.karni.WIDGET_ID_HIDE";
+              static volatile boolean idStop = false, idRun = false;
+
+              private static int[] allIds(Context ctx, AppWidgetManager mgr, boolean light) {
+                  int[] r = mgr.getAppWidgetIds(new ComponentName(ctx, light ? KarniWidgetLight.class : KarniWidget.class));
+                  return r == null ? new int[0] : r;
+              }
+
+              private static void idPush(Context ctx, AppWidgetManager mgr, RemoteViews dark, RemoteViews light) {
+                  for (int id : allIds(ctx, mgr, false)) mgr.partiallyUpdateAppWidget(id, dark);
+                  for (int id : allIds(ctx, mgr, true)) mgr.partiallyUpdateAppWidget(id, light);
+              }
+
+              private static RemoteViews idViews(Context ctx, boolean light, boolean show, Bitmap bm, String top, String bottom) {
+                  RemoteViews v = new RemoteViews(ctx.getPackageName(), light ? R.layout.karni_widget_light : R.layout.karni_widget);
+                  v.setViewVisibility(R.id.kw_idbox, show ? View.VISIBLE : View.GONE);
+                  if (show) {
+                      if (bm != null) v.setImageViewBitmap(R.id.kw_idimg, bm);
+                      v.setTextViewText(R.id.kw_idtxt, top);
+                      v.setTextViewText(R.id.kw_idsec, bottom);
+                      v.setOnClickPendingIntent(R.id.kw_idbox, bc(ctx, ACT_ID_HIDE, light ? 19 : 18, light));
+                  }
+                  return v;
+              }
+
+              private static PendingIntent bc(Context ctx, String action, int code, boolean light) {
+                  Intent it = new Intent(ctx, light ? KarniWidgetLight.class : KarniWidget.class);
+                  it.setAction(action);
+                  int fl = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0);
+                  return PendingIntent.getBroadcast(ctx, code, it, fl);
+              }
+
+              @Override
+              public void onReceive(final Context ctx, Intent intent) {
+                  String a = intent == null ? null : intent.getAction();
+                  if (ACT_ID_HIDE.equals(a)) { idStop = true; return; }
+                  if (!ACT_ID.equals(a)) { super.onReceive(ctx, intent); return; }
+                  if (idRun) return;
+                  final PendingResult pr = goAsync();
+                  idRun = true; idStop = false;
+                  new Thread(new Runnable() { public void run() {
+                      AppWidgetManager mgr = AppWidgetManager.getInstance(ctx);
+                      try {
+                          android.content.SharedPreferences sp = ctx.getSharedPreferences("karni_widget", Context.MODE_PRIVATE);
+                          String name = sp.getString("idname", ""), b64 = sp.getString("idimg", "");
+                          Bitmap base = null;
+                          if (b64.length() > 0) { byte[] by = Base64.decode(b64, Base64.DEFAULT); base = BitmapFactory.decodeByteArray(by, 0, by.length); }
+                          if (base == null) {
+                              idPush(ctx, mgr, idViews(ctx, false, true, null, "ID", ""), idViews(ctx, true, true, null, "ID", ""));
+                              idPush(ctx, mgr, idViews(ctx, false, true, null, "ID: open KARNI once", ""), idViews(ctx, true, true, null, "ID: open KARNI once", ""));
+                              Thread.sleep(3000);
+                          } else {
+                              int w = base.getWidth(), h = base.getHeight();
+                              long t0 = System.currentTimeMillis(); final long TOTAL = 5000;
+                              while (!idStop) {
+                                  long el = System.currentTimeMillis() - t0; if (el >= TOTAL) break;
+                                  Bitmap f = base.copy(Bitmap.Config.ARGB_8888, true);
+                                  Canvas c = new Canvas(f);
+                                  float ph = (el % 1200) / 1200f, tri = ph < 0.5f ? ph * 2f : (1f - ph) * 2f;
+                                  float y = h * (0.08f + 0.84f * tri), th = Math.max(6f, h * 0.05f);
+                                  Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+                                  p.setShader(new LinearGradient(0, y - th * 3, 0, y + th * 3, new int[]{0x00FF1744, 0x66FF1744, 0xFFFF1744, 0x66FF1744, 0x00FF1744}, null, Shader.TileMode.CLAMP));
+                                  c.drawRect(0, y - th * 3, w, y + th * 3, p);
+                                  Paint lp = new Paint(Paint.ANTI_ALIAS_FLAG); lp.setColor(0xFFFF1744); c.drawRect(0, y - th / 3, w, y + th / 3, lp);
+                                  Paint bp = new Paint(Paint.ANTI_ALIAS_FLAG); bp.setStyle(Paint.Style.STROKE); bp.setStrokeWidth(6f);
+                                  bp.setColor(Color.argb((int) (90 + 120 * tri), 16, 185, 129)); c.drawRect(3, 3, w - 3, h - 3, bp);
+                                  int left = (int) Math.ceil((TOTAL - el) / 1000.0);
+                                  RemoteViews d = idViews(ctx, false, true, f, name, left + "s  \u2022  \u23F3");
+                                  RemoteViews l = idViews(ctx, true, true, f, name, left + "s  \u2022  \u23F3");
+                                  idPush(ctx, mgr, d, l);
+                                  f.recycle();
+                                  Thread.sleep(220);
+                              }
+                          }
+                      } catch (Throwable e) {
+                      } finally {
+                          try { idPush(ctx, mgr, idViews(ctx, false, false, null, "", ""), idViews(ctx, true, false, null, "", "")); } catch (Throwable e) {}
+                          idRun = false;
+                          pr.finish();
+                      }
+                  } }).start();
+              }
 
               protected int layoutRes() { return R.layout.karni_widget; }
 
@@ -424,7 +523,7 @@ jobs:
                   v.setOnClickPendingIntent(R.id.kw_b2, act(ctx, "cust", 12));
                   v.setOnClickPendingIntent(R.id.kw_b3, act(ctx, "vch", 13));
                   v.setOnClickPendingIntent(R.id.kw_b4, act(ctx, "scan", 14));
-                  v.setOnClickPendingIntent(R.id.kw_b5, act(ctx, "id", 17));
+                  v.setOnClickPendingIntent(R.id.kw_b5, bc(ctx, ACT_ID, 17, layout == R.layout.karni_widget_light));
                   v.setOnClickPendingIntent(R.id.kw_sales_c, act(ctx, "sale", 15));
                   v.setOnClickPendingIntent(R.id.kw_cust_c, act(ctx, "cust", 16));
                   return v;
@@ -441,89 +540,129 @@ jobs:
           EOF
           cat << 'EOF' > $RES/layout/karni_widget.xml
           <?xml version="1.0" encoding="utf-8"?>
+          <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:layout_width="match_parent" android:layout_height="match_parent">
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-              android:id="@+id/kw_root"
-              android:layout_width="match_parent"
-              android:layout_height="match_parent"
-              android:orientation="vertical"
-              android:layoutDirection="rtl"
-              android:padding="11dp"
-              android:background="@drawable/kwd_bg">
-              <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layoutDirection="rtl">
-                  <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="●" android:textColor="#10B981" android:textSize="10sp" android:layout_marginEnd="5dp" />
-                  <TextView android:id="@+id/kw_shop" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#F1F5F9" android:textSize="13sp" android:textStyle="bold" android:singleLine="true" android:maxWidth="110dp" android:layout_marginEnd="6dp" />
-                  <TextView android:id="@+id/kw_cnt" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="4dp" android:paddingStart="7dp" android:paddingEnd="7dp" android:paddingTop="2dp" android:paddingBottom="2dp" android:textSize="10sp" android:textStyle="bold" android:textColor="#6EE7B7" android:background="@drawable/kwd_chip_g" android:singleLine="true" />
-                  <FrameLayout android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
-                  <TextView android:id="@+id/kw_low" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="4dp" android:paddingStart="7dp" android:paddingEnd="7dp" android:paddingTop="2dp" android:paddingBottom="2dp" android:textSize="10sp" android:textStyle="bold" android:textColor="#FCD34D" android:background="@drawable/kwd_chip_a" android:singleLine="true" />
-                  <TextView android:id="@+id/kw_pend" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="4dp" android:paddingStart="7dp" android:paddingEnd="7dp" android:paddingTop="2dp" android:paddingBottom="2dp" android:textSize="10sp" android:textStyle="bold" android:textColor="#FDA4AF" android:background="@drawable/kwd_chip_r" android:singleLine="true" />
-                  <TextView android:id="@+id/kw_ok" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="4dp" android:paddingStart="7dp" android:paddingEnd="7dp" android:paddingTop="2dp" android:paddingBottom="2dp" android:textSize="10sp" android:textStyle="bold" android:textColor="#6EE7B7" android:background="@drawable/kwd_chip_g" android:singleLine="true" />
-                  <TextView android:id="@+id/kw_time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#94A3B8" android:textSize="10sp" />
+                android:id="@+id/kw_root"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:layoutDirection="rtl"
+                android:padding="11dp"
+                android:background="@drawable/kwd_bg">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layoutDirection="rtl">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="●" android:textColor="#10B981" android:textSize="10sp" android:layout_marginEnd="5dp" />
+                    <TextView android:id="@+id/kw_shop" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#F1F5F9" android:textSize="13sp" android:textStyle="bold" android:singleLine="true" android:maxWidth="110dp" android:layout_marginEnd="6dp" />
+                    <TextView android:id="@+id/kw_cnt" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="4dp" android:paddingStart="7dp" android:paddingEnd="7dp" android:paddingTop="2dp" android:paddingBottom="2dp" android:textSize="10sp" android:textStyle="bold" android:textColor="#6EE7B7" android:background="@drawable/kwd_chip_g" android:singleLine="true" />
+                    <FrameLayout android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+                    <TextView android:id="@+id/kw_low" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="4dp" android:paddingStart="7dp" android:paddingEnd="7dp" android:paddingTop="2dp" android:paddingBottom="2dp" android:textSize="10sp" android:textStyle="bold" android:textColor="#FCD34D" android:background="@drawable/kwd_chip_a" android:singleLine="true" />
+                    <TextView android:id="@+id/kw_pend" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="4dp" android:paddingStart="7dp" android:paddingEnd="7dp" android:paddingTop="2dp" android:paddingBottom="2dp" android:textSize="10sp" android:textStyle="bold" android:textColor="#FDA4AF" android:background="@drawable/kwd_chip_r" android:singleLine="true" />
+                    <TextView android:id="@+id/kw_ok" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="4dp" android:paddingStart="7dp" android:paddingEnd="7dp" android:paddingTop="2dp" android:paddingBottom="2dp" android:textSize="10sp" android:textStyle="bold" android:textColor="#6EE7B7" android:background="@drawable/kwd_chip_g" android:singleLine="true" />
+                    <TextView android:id="@+id/kw_time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#94A3B8" android:textSize="10sp" />
+                </LinearLayout>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1.15" android:orientation="horizontal" android:layout_marginTop="7dp" android:layoutDirection="rtl">
+                    <LinearLayout android:id="@+id/kw_sales_c" android:layout_width="0dp" android:layout_weight="1.35" android:layout_height="match_parent" android:layout_marginEnd="5dp" android:orientation="vertical" android:gravity="center_vertical" android:paddingStart="9dp" android:paddingEnd="9dp" android:background="@drawable/kwd_card_s">
+                        <TextView android:id="@+id/kw_sales_l" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#6EE7B7" android:textSize="10sp" android:singleLine="true" android:gravity="start" />
+                        <TextView android:id="@+id/kw_sales" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#34D399" android:textSize="20sp" android:textStyle="bold" android:singleLine="true" android:gravity="start" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="20sp" />
+                    </LinearLayout>
+                    <LinearLayout android:id="@+id/kw_cust_c" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginEnd="5dp" android:orientation="vertical" android:gravity="center_vertical" android:paddingStart="9dp" android:paddingEnd="9dp" android:background="@drawable/kwd_card">
+                        <TextView android:id="@+id/kw_cust_l" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#94A3B8" android:textSize="10sp" android:singleLine="true" android:gravity="start" />
+                        <TextView android:id="@+id/kw_cust" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#FB7185" android:textSize="15sp" android:textStyle="bold" android:singleLine="true" android:gravity="start" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="15sp" />
+                    </LinearLayout>
+                    <LinearLayout android:id="@+id/kw_supp_c" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginEnd="5dp" android:orientation="vertical" android:gravity="center_vertical" android:paddingStart="9dp" android:paddingEnd="9dp" android:background="@drawable/kwd_card">
+                        <TextView android:id="@+id/kw_supp_l" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#94A3B8" android:textSize="10sp" android:singleLine="true" android:gravity="start" />
+                        <TextView android:id="@+id/kw_supp" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#FBBF24" android:textSize="15sp" android:textStyle="bold" android:singleLine="true" android:gravity="start" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="15sp" />
+                    </LinearLayout>
+                </LinearLayout>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="0.85" android:orientation="horizontal" android:layout_marginTop="6dp" android:layoutDirection="rtl">
+                    <TextView android:id="@+id/kw_b1" android:layout_width="0dp" android:layout_weight="1.35" android:layout_height="match_parent" android:layout_marginEnd="5dp" android:gravity="center" android:textColor="#FFFFFF" android:textSize="11sp" android:textStyle="bold" android:singleLine="true" android:background="@drawable/kwd_btn_main" />
+                    <TextView android:id="@+id/kw_b2" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginEnd="5dp" android:gravity="center" android:textColor="#F1F5F9" android:textSize="11sp" android:textStyle="bold" android:singleLine="true" android:background="@drawable/kwd_btn" />
+                    <TextView android:id="@+id/kw_b3" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginEnd="5dp" android:gravity="center" android:textColor="#F1F5F9" android:textSize="11sp" android:textStyle="bold" android:singleLine="true" android:background="@drawable/kwd_btn" />
+                    <TextView android:id="@+id/kw_b4" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginEnd="5dp" android:gravity="center" android:textColor="#F1F5F9" android:textSize="11sp" android:textStyle="bold" android:singleLine="true" android:background="@drawable/kwd_btn" />
+                    <TextView android:id="@+id/kw_b5" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:gravity="center" android:textColor="#F1F5F9" android:textSize="11sp" android:textStyle="bold" android:singleLine="true" android:background="@drawable/kwd_btn" />
+                </LinearLayout>
+            </LinearLayout>
+              <LinearLayout
+                  android:id="@+id/kw_idbox"
+                  android:layout_width="match_parent"
+                  android:layout_height="match_parent"
+                  android:orientation="vertical"
+                  android:gravity="center"
+                  android:padding="9dp"
+                  android:visibility="gone"
+                  android:background="@drawable/kwi_bg">
+                  <TextView android:id="@+id/kw_idtxt" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:textColor="#0F172A" android:textSize="14sp" android:textStyle="bold" android:maxLines="1" />
+                  <ImageView android:id="@+id/kw_idimg" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:scaleType="fitCenter" />
+                  <TextView android:id="@+id/kw_idsec" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:textColor="#475569" android:textSize="12sp" android:textStyle="bold" />
               </LinearLayout>
-              <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1.15" android:orientation="horizontal" android:layout_marginTop="7dp" android:layoutDirection="rtl">
-                  <LinearLayout android:id="@+id/kw_sales_c" android:layout_width="0dp" android:layout_weight="1.35" android:layout_height="match_parent" android:layout_marginEnd="5dp" android:orientation="vertical" android:gravity="center_vertical" android:paddingStart="9dp" android:paddingEnd="9dp" android:background="@drawable/kwd_card_s">
-                      <TextView android:id="@+id/kw_sales_l" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#6EE7B7" android:textSize="10sp" android:singleLine="true" android:gravity="start" />
-                      <TextView android:id="@+id/kw_sales" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#34D399" android:textSize="20sp" android:textStyle="bold" android:singleLine="true" android:gravity="start" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="20sp" />
-                  </LinearLayout>
-                  <LinearLayout android:id="@+id/kw_cust_c" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginEnd="5dp" android:orientation="vertical" android:gravity="center_vertical" android:paddingStart="9dp" android:paddingEnd="9dp" android:background="@drawable/kwd_card">
-                      <TextView android:id="@+id/kw_cust_l" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#94A3B8" android:textSize="10sp" android:singleLine="true" android:gravity="start" />
-                      <TextView android:id="@+id/kw_cust" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#FB7185" android:textSize="15sp" android:textStyle="bold" android:singleLine="true" android:gravity="start" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="15sp" />
-                  </LinearLayout>
-                  <LinearLayout android:id="@+id/kw_supp_c" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginEnd="5dp" android:orientation="vertical" android:gravity="center_vertical" android:paddingStart="9dp" android:paddingEnd="9dp" android:background="@drawable/kwd_card">
-                      <TextView android:id="@+id/kw_supp_l" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#94A3B8" android:textSize="10sp" android:singleLine="true" android:gravity="start" />
-                      <TextView android:id="@+id/kw_supp" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#FBBF24" android:textSize="15sp" android:textStyle="bold" android:singleLine="true" android:gravity="start" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="15sp" />
-                  </LinearLayout>
-              </LinearLayout>
-              <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="0.85" android:orientation="horizontal" android:layout_marginTop="6dp" android:layoutDirection="rtl">
-                  <TextView android:id="@+id/kw_b1" android:layout_width="0dp" android:layout_weight="1.35" android:layout_height="match_parent" android:layout_marginEnd="5dp" android:gravity="center" android:textColor="#FFFFFF" android:textSize="11sp" android:textStyle="bold" android:singleLine="true" android:background="@drawable/kwd_btn_main" />
-                  <TextView android:id="@+id/kw_b2" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginEnd="5dp" android:gravity="center" android:textColor="#F1F5F9" android:textSize="11sp" android:textStyle="bold" android:singleLine="true" android:background="@drawable/kwd_btn" />
-                  <TextView android:id="@+id/kw_b3" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginEnd="5dp" android:gravity="center" android:textColor="#F1F5F9" android:textSize="11sp" android:textStyle="bold" android:singleLine="true" android:background="@drawable/kwd_btn" />
-                  <TextView android:id="@+id/kw_b4" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginEnd="5dp" android:gravity="center" android:textColor="#F1F5F9" android:textSize="11sp" android:textStyle="bold" android:singleLine="true" android:background="@drawable/kwd_btn" />
-                  <TextView android:id="@+id/kw_b5" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:gravity="center" android:textColor="#F1F5F9" android:textSize="11sp" android:textStyle="bold" android:singleLine="true" android:background="@drawable/kwd_btn" />
-              </LinearLayout>
-          </LinearLayout>
+          </FrameLayout>
           EOF
           cat << 'EOF' > $RES/layout/karni_widget_light.xml
           <?xml version="1.0" encoding="utf-8"?>
+          <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:layout_width="match_parent" android:layout_height="match_parent">
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-              android:id="@+id/kw_root"
-              android:layout_width="match_parent"
-              android:layout_height="match_parent"
-              android:orientation="vertical"
-              android:layoutDirection="rtl"
-              android:padding="11dp"
-              android:background="@drawable/kwl_bg">
-              <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layoutDirection="rtl">
-                  <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="●" android:textColor="#10B981" android:textSize="10sp" android:layout_marginEnd="5dp" />
-                  <TextView android:id="@+id/kw_shop" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#0F172A" android:textSize="13sp" android:textStyle="bold" android:singleLine="true" android:maxWidth="110dp" android:layout_marginEnd="6dp" />
-                  <TextView android:id="@+id/kw_cnt" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="4dp" android:paddingStart="7dp" android:paddingEnd="7dp" android:paddingTop="2dp" android:paddingBottom="2dp" android:textSize="10sp" android:textStyle="bold" android:textColor="#065F46" android:background="@drawable/kwl_chip_g" android:singleLine="true" />
-                  <FrameLayout android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
-                  <TextView android:id="@+id/kw_low" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="4dp" android:paddingStart="7dp" android:paddingEnd="7dp" android:paddingTop="2dp" android:paddingBottom="2dp" android:textSize="10sp" android:textStyle="bold" android:textColor="#92400E" android:background="@drawable/kwl_chip_a" android:singleLine="true" />
-                  <TextView android:id="@+id/kw_pend" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="4dp" android:paddingStart="7dp" android:paddingEnd="7dp" android:paddingTop="2dp" android:paddingBottom="2dp" android:textSize="10sp" android:textStyle="bold" android:textColor="#9F1239" android:background="@drawable/kwl_chip_r" android:singleLine="true" />
-                  <TextView android:id="@+id/kw_ok" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="4dp" android:paddingStart="7dp" android:paddingEnd="7dp" android:paddingTop="2dp" android:paddingBottom="2dp" android:textSize="10sp" android:textStyle="bold" android:textColor="#065F46" android:background="@drawable/kwl_chip_g" android:singleLine="true" />
-                  <TextView android:id="@+id/kw_time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#475569" android:textSize="10sp" />
+                android:id="@+id/kw_root"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:layoutDirection="rtl"
+                android:padding="11dp"
+                android:background="@drawable/kwl_bg">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layoutDirection="rtl">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="●" android:textColor="#10B981" android:textSize="10sp" android:layout_marginEnd="5dp" />
+                    <TextView android:id="@+id/kw_shop" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#0F172A" android:textSize="13sp" android:textStyle="bold" android:singleLine="true" android:maxWidth="110dp" android:layout_marginEnd="6dp" />
+                    <TextView android:id="@+id/kw_cnt" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="4dp" android:paddingStart="7dp" android:paddingEnd="7dp" android:paddingTop="2dp" android:paddingBottom="2dp" android:textSize="10sp" android:textStyle="bold" android:textColor="#065F46" android:background="@drawable/kwl_chip_g" android:singleLine="true" />
+                    <FrameLayout android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+                    <TextView android:id="@+id/kw_low" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="4dp" android:paddingStart="7dp" android:paddingEnd="7dp" android:paddingTop="2dp" android:paddingBottom="2dp" android:textSize="10sp" android:textStyle="bold" android:textColor="#92400E" android:background="@drawable/kwl_chip_a" android:singleLine="true" />
+                    <TextView android:id="@+id/kw_pend" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="4dp" android:paddingStart="7dp" android:paddingEnd="7dp" android:paddingTop="2dp" android:paddingBottom="2dp" android:textSize="10sp" android:textStyle="bold" android:textColor="#9F1239" android:background="@drawable/kwl_chip_r" android:singleLine="true" />
+                    <TextView android:id="@+id/kw_ok" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="4dp" android:paddingStart="7dp" android:paddingEnd="7dp" android:paddingTop="2dp" android:paddingBottom="2dp" android:textSize="10sp" android:textStyle="bold" android:textColor="#065F46" android:background="@drawable/kwl_chip_g" android:singleLine="true" />
+                    <TextView android:id="@+id/kw_time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#475569" android:textSize="10sp" />
+                </LinearLayout>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1.15" android:orientation="horizontal" android:layout_marginTop="7dp" android:layoutDirection="rtl">
+                    <LinearLayout android:id="@+id/kw_sales_c" android:layout_width="0dp" android:layout_weight="1.35" android:layout_height="match_parent" android:layout_marginEnd="5dp" android:orientation="vertical" android:gravity="center_vertical" android:paddingStart="9dp" android:paddingEnd="9dp" android:background="@drawable/kwl_card_s">
+                        <TextView android:id="@+id/kw_sales_l" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#047857" android:textSize="10sp" android:singleLine="true" android:gravity="start" />
+                        <TextView android:id="@+id/kw_sales" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#047857" android:textSize="20sp" android:textStyle="bold" android:singleLine="true" android:gravity="start" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="20sp" />
+                    </LinearLayout>
+                    <LinearLayout android:id="@+id/kw_cust_c" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginEnd="5dp" android:orientation="vertical" android:gravity="center_vertical" android:paddingStart="9dp" android:paddingEnd="9dp" android:background="@drawable/kwl_card">
+                        <TextView android:id="@+id/kw_cust_l" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#475569" android:textSize="10sp" android:singleLine="true" android:gravity="start" />
+                        <TextView android:id="@+id/kw_cust" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#BE123C" android:textSize="15sp" android:textStyle="bold" android:singleLine="true" android:gravity="start" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="15sp" />
+                    </LinearLayout>
+                    <LinearLayout android:id="@+id/kw_supp_c" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginEnd="5dp" android:orientation="vertical" android:gravity="center_vertical" android:paddingStart="9dp" android:paddingEnd="9dp" android:background="@drawable/kwl_card">
+                        <TextView android:id="@+id/kw_supp_l" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#475569" android:textSize="10sp" android:singleLine="true" android:gravity="start" />
+                        <TextView android:id="@+id/kw_supp" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#B45309" android:textSize="15sp" android:textStyle="bold" android:singleLine="true" android:gravity="start" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="15sp" />
+                    </LinearLayout>
+                </LinearLayout>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="0.85" android:orientation="horizontal" android:layout_marginTop="6dp" android:layoutDirection="rtl">
+                    <TextView android:id="@+id/kw_b1" android:layout_width="0dp" android:layout_weight="1.35" android:layout_height="match_parent" android:layout_marginEnd="5dp" android:gravity="center" android:textColor="#FFFFFF" android:textSize="11sp" android:textStyle="bold" android:singleLine="true" android:background="@drawable/kwl_btn_main" />
+                    <TextView android:id="@+id/kw_b2" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginEnd="5dp" android:gravity="center" android:textColor="#0F172A" android:textSize="11sp" android:textStyle="bold" android:singleLine="true" android:background="@drawable/kwl_btn" />
+                    <TextView android:id="@+id/kw_b3" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginEnd="5dp" android:gravity="center" android:textColor="#0F172A" android:textSize="11sp" android:textStyle="bold" android:singleLine="true" android:background="@drawable/kwl_btn" />
+                    <TextView android:id="@+id/kw_b4" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginEnd="5dp" android:gravity="center" android:textColor="#0F172A" android:textSize="11sp" android:textStyle="bold" android:singleLine="true" android:background="@drawable/kwl_btn" />
+                    <TextView android:id="@+id/kw_b5" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:gravity="center" android:textColor="#0F172A" android:textSize="11sp" android:textStyle="bold" android:singleLine="true" android:background="@drawable/kwl_btn" />
+                </LinearLayout>
+            </LinearLayout>
+              <LinearLayout
+                  android:id="@+id/kw_idbox"
+                  android:layout_width="match_parent"
+                  android:layout_height="match_parent"
+                  android:orientation="vertical"
+                  android:gravity="center"
+                  android:padding="9dp"
+                  android:visibility="gone"
+                  android:background="@drawable/kwi_bg">
+                  <TextView android:id="@+id/kw_idtxt" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:textColor="#0F172A" android:textSize="14sp" android:textStyle="bold" android:maxLines="1" />
+                  <ImageView android:id="@+id/kw_idimg" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:scaleType="fitCenter" />
+                  <TextView android:id="@+id/kw_idsec" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:textColor="#475569" android:textSize="12sp" android:textStyle="bold" />
               </LinearLayout>
-              <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1.15" android:orientation="horizontal" android:layout_marginTop="7dp" android:layoutDirection="rtl">
-                  <LinearLayout android:id="@+id/kw_sales_c" android:layout_width="0dp" android:layout_weight="1.35" android:layout_height="match_parent" android:layout_marginEnd="5dp" android:orientation="vertical" android:gravity="center_vertical" android:paddingStart="9dp" android:paddingEnd="9dp" android:background="@drawable/kwl_card_s">
-                      <TextView android:id="@+id/kw_sales_l" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#047857" android:textSize="10sp" android:singleLine="true" android:gravity="start" />
-                      <TextView android:id="@+id/kw_sales" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#047857" android:textSize="20sp" android:textStyle="bold" android:singleLine="true" android:gravity="start" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="20sp" />
-                  </LinearLayout>
-                  <LinearLayout android:id="@+id/kw_cust_c" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginEnd="5dp" android:orientation="vertical" android:gravity="center_vertical" android:paddingStart="9dp" android:paddingEnd="9dp" android:background="@drawable/kwl_card">
-                      <TextView android:id="@+id/kw_cust_l" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#475569" android:textSize="10sp" android:singleLine="true" android:gravity="start" />
-                      <TextView android:id="@+id/kw_cust" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#BE123C" android:textSize="15sp" android:textStyle="bold" android:singleLine="true" android:gravity="start" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="15sp" />
-                  </LinearLayout>
-                  <LinearLayout android:id="@+id/kw_supp_c" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginEnd="5dp" android:orientation="vertical" android:gravity="center_vertical" android:paddingStart="9dp" android:paddingEnd="9dp" android:background="@drawable/kwl_card">
-                      <TextView android:id="@+id/kw_supp_l" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#475569" android:textSize="10sp" android:singleLine="true" android:gravity="start" />
-                      <TextView android:id="@+id/kw_supp" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#B45309" android:textSize="15sp" android:textStyle="bold" android:singleLine="true" android:gravity="start" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="9sp" android:autoSizeMaxTextSize="15sp" />
-                  </LinearLayout>
-              </LinearLayout>
-              <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="0.85" android:orientation="horizontal" android:layout_marginTop="6dp" android:layoutDirection="rtl">
-                  <TextView android:id="@+id/kw_b1" android:layout_width="0dp" android:layout_weight="1.35" android:layout_height="match_parent" android:layout_marginEnd="5dp" android:gravity="center" android:textColor="#FFFFFF" android:textSize="11sp" android:textStyle="bold" android:singleLine="true" android:background="@drawable/kwl_btn_main" />
-                  <TextView android:id="@+id/kw_b2" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginEnd="5dp" android:gravity="center" android:textColor="#0F172A" android:textSize="11sp" android:textStyle="bold" android:singleLine="true" android:background="@drawable/kwl_btn" />
-                  <TextView android:id="@+id/kw_b3" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginEnd="5dp" android:gravity="center" android:textColor="#0F172A" android:textSize="11sp" android:textStyle="bold" android:singleLine="true" android:background="@drawable/kwl_btn" />
-                  <TextView android:id="@+id/kw_b4" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginEnd="5dp" android:gravity="center" android:textColor="#0F172A" android:textSize="11sp" android:textStyle="bold" android:singleLine="true" android:background="@drawable/kwl_btn" />
-                  <TextView android:id="@+id/kw_b5" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:gravity="center" android:textColor="#0F172A" android:textSize="11sp" android:textStyle="bold" android:singleLine="true" android:background="@drawable/kwl_btn" />
-              </LinearLayout>
-          </LinearLayout>
+          </FrameLayout>
+          EOF
+          cat << 'EOF' > $RES/drawable/kwi_bg.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#FFFFFF" />
+              <stroke android:width="2dp" android:color="#10B981" />
+              <corners android:radius="22dp" />
+          </shape>
           EOF
           cat << 'EOF' > $RES/drawable/kwd_bg.xml
           <?xml version="1.0" encoding="utf-8"?>
