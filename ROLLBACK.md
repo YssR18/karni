@@ -14,6 +14,7 @@ git push origin main
 ## الجدول
 | الإصدار | الرمز | التاريخ | الوصف |
 |---|---|---|---|
+| v113 | `7e9128f` | 2026-12-18 | widget ID shows barcode in-widget for 5s |
 | v112 | `ddeb1b0` | 2026-12-17 | fixed sales screen on desktop |
 | v111 | `86737db` | 2026-12-16 | mobile suggestion popup clamp + full-width product name |
 | v110 | `9d3c855` | 2026-12-16 | special price UI tweaks |
