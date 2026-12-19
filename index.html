@@ -1602,12 +1602,13 @@ body:has(.dc-page.on) #calc-fab{display:none!important}
 .dc-ro{display:grid!important;grid-template-columns:repeat(3,1fr);gap:.4rem}.dc-ro>span{display:flex;flex-direction:column;align-items:center;gap:.1rem;padding:.4rem .3rem;border-radius:.7rem;background:#f1f5f9;border:1px solid #cbd5e1;min-width:0;text-align:center}.dark .dc-ro>span{background:#0b1220;border-color:#334155}.dc-ro small{font-size:.65rem;opacity:.75;white-space:nowrap}.dc-ro b{font-size:.95rem;font-weight:800}
 #sl-cart{position:relative}#sl-cart .iv-step>.fn-btn{position:absolute;top:.6rem;inset-inline-end:.7rem;margin:0}
 /* v109 */
-.fx-sw3{position:relative;display:flex;flex:none;width:18rem;height:2.2rem;border-radius:999px;background:rgba(100,116,139,.18);border:1px solid rgba(100,116,139,.35);overflow:hidden;direction:rtl}
+.fx-sw3{position:relative;display:flex;flex:none;width:7rem;height:2rem;border-radius:999px;background:rgba(100,116,139,.18);border:1px solid rgba(100,116,139,.35);overflow:hidden;direction:rtl}
 .fx-sw3 button{position:relative;z-index:1;flex:1;gap:.15rem;display:flex;align-items:center;justify-content:center;font-size:.74rem;font-weight:800;color:#475569;white-space:nowrap;transition:color .2s;background:none;border:0;padding:0;cursor:pointer}
 .fx-sw3 button.on{color:#fff}
+.fx-sw3 .fx-t{display:none}.fx-sw3 button{font-size:.95rem!important}
 .fx-sw3 i{position:absolute;top:2px;bottom:2px;inset-inline-start:2px;width:calc(33.333% - 2px);border-radius:999px;background:#059669;transition:inset-inline-start .25s ease,background .25s ease}
 .fx-sw3.t i{inset-inline-start:33.333%;background:#0ea5e9}.fx-sw3.s i{inset-inline-start:calc(66.666% - 2px);background:#64748b}
-@media(max-width:640px){.fx-sw3{width:6.4rem;height:1.8rem}.fx-sw3 .fx-t{display:none}.fx-sw3 button{font-size:.78rem}}
+
 html.sl-fit,html.sl-fit body{overflow:hidden!important;height:100%}
 @media(max-width:640px){.dc-r1{flex-wrap:wrap!important}.dc-r1 .dc-nmi{flex:1 1 100%!important;width:100%;padding:.55rem .7rem!important;font-size:.95rem!important}}
 .px-in{background:#fef9c3!important;border-color:#facc15!important;color:#713f12!important}.dark .px-in{background:#422006!important;border-color:#a16207!important;color:#fde68a!important}
@@ -11166,7 +11167,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
         // ---- نظام التحديثات: بطاقة بشرح مختصر + «تحديث الآن» / «لاحقاً» + تحقق يدوي من الإعدادات ----
         // عند إصدار تحديث: ارفع APP_VER هنا و VERSION في sw.js وحدّث version.json (الرقم والملاحظات)
         try { if (window.karniDesktop) document.documentElement.classList.add('is-desk'); } catch (e) {}
-        const APP_VER = 'v115';
+        const APP_VER = 'v116';
         var updInfo = null, updAvail = false, updBusy = false, updSwReady = false, updLastCheck = 0;
         function updLang() { try { return localStorage.getItem('app_lang') || 'ar'; } catch (e) { return 'ar'; } }
         function updSnoozed(v) { try { return Date.now() < +(localStorage.getItem('upd_snooze_' + v) || 0); } catch (e) { return false; } }
