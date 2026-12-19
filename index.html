@@ -1602,6 +1602,12 @@ body:has(.dc-page.on) #calc-fab{display:none!important}
 .dc-ro{display:grid!important;grid-template-columns:repeat(3,1fr);gap:.4rem}.dc-ro>span{display:flex;flex-direction:column;align-items:center;gap:.1rem;padding:.4rem .3rem;border-radius:.7rem;background:#f1f5f9;border:1px solid #cbd5e1;min-width:0;text-align:center}.dark .dc-ro>span{background:#0b1220;border-color:#334155}.dc-ro small{font-size:.65rem;opacity:.75;white-space:nowrap}.dc-ro b{font-size:.95rem;font-weight:800}
 #sl-cart{position:relative}#sl-cart .iv-step>.fn-btn{position:absolute;top:.6rem;inset-inline-end:.7rem;margin:0}
 /* v109 */
+.fx-sw3{position:relative;display:flex;flex:none;width:18rem;height:2.2rem;border-radius:999px;background:rgba(100,116,139,.18);border:1px solid rgba(100,116,139,.35);overflow:hidden;direction:rtl}
+.fx-sw3 button{position:relative;z-index:1;flex:1;gap:.15rem;display:flex;align-items:center;justify-content:center;font-size:.74rem;font-weight:800;color:#475569;white-space:nowrap;transition:color .2s;background:none;border:0;padding:0;cursor:pointer}
+.fx-sw3 button.on{color:#fff}
+.fx-sw3 i{position:absolute;top:2px;bottom:2px;inset-inline-start:2px;width:calc(33.333% - 2px);border-radius:999px;background:#059669;transition:inset-inline-start .25s ease,background .25s ease}
+.fx-sw3.t i{inset-inline-start:33.333%;background:#0ea5e9}.fx-sw3.s i{inset-inline-start:calc(66.666% - 2px);background:#64748b}
+@media(max-width:640px){.fx-sw3{width:6.4rem;height:1.8rem}.fx-sw3 .fx-t{display:none}.fx-sw3 button{font-size:.78rem}}
 html.sl-fit,html.sl-fit body{overflow:hidden!important;height:100%}
 @media(max-width:640px){.dc-r1{flex-wrap:wrap!important}.dc-r1 .dc-nmi{flex:1 1 100%!important;width:100%;padding:.55rem .7rem!important;font-size:.95rem!important}}
 .px-in{background:#fef9c3!important;border-color:#facc15!important;color:#713f12!important}.dark .px-in{background:#422006!important;border-color:#a16207!important;color:#fde68a!important}
@@ -7892,7 +7898,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
         }
         // أرقام فترة (يوم أو شهر) حسب المصدر
         function fxData(f, t) {
-            const z = rpCloseCalc(f, t), m = { sales: 0, branch: 0, other: 0 }, truck = fnRound(fxDebtRows(f, t).filter(r => r.truck).reduce((s, r) => s + r.amount, 0)), debt = fnRound(z.collected - truck);
+            const z = rpCloseCalc(f, t), m = { sales: 0, branch: 0, other: 0 }, truck = fnRound(fxDebtRows(f, t).filter(r => r.truck).reduce((s, r) => s + r.amount, 0)), skipS = fnRound(fxDebtRows(f, t).filter(r => r.skip).reduce((s, r) => s + r.amount, 0)), debt = fnRound(z.collected - truck - skipS);
             (state.expenses || []).filter(x => x.inc && x.src !== 'debt' && x.src !== 'close' && (x.date || '') >= f && (x.date || '') <= t).forEach(x => { m[icKey(x)] += x.amount || 0; });
             const zc = fxInvCash(f, t, false), main = fnRound(zc + m.sales), branch = fnRound(m.branch), other = fnRound(m.other);
             // المصاريف والمرتجعات للمراجعة والتدوين فقط: لا تُخصم من المدخول
@@ -7906,16 +7912,17 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
             return { ...live, main: sn.main != null ? sn.main : live.main, branch: sn.branch != null ? sn.branch : live.branch, other: sn.other != null ? sn.other : live.other, debt: sn.debt != null ? sn.debt : live.debt, truck: sn.truck != null ? sn.truck : live.truck, exp: sn.exp != null ? sn.exp : live.exp, retCash: sn.retCash != null ? sn.retCash : live.retCash, expected: c.expected != null ? c.expected : live.expected, c, live, stale: Math.abs((c.expected || 0) - live.expected) > 0.009 };
         }
         function fxDebtRows(f, t) {
-            const out = [], ts = new Set((state.expenses || []).filter(x => x.src === 'debt' && x.truck).map(x => String(x.txId)));
-            (state.customers || []).forEach(c => (c.transactions || []).forEach(tx => { if (tx.type === 'pay' && !tx.ret) { const d = displayToISO(tx.date); if (d && d >= f && d <= t) out.push({ id: tx.id, date: d, amount: tx.amount || 0, note: tx.note || '', p: c, by: tx.by, at: tx.at, inv: tx.invoice, truck: ts.has(String(tx.id)) }); } }));
+            const out = [], ts = new Set((state.expenses || []).filter(x => x.src === 'debt' && x.truck && !x.skip).map(x => String(x.txId))), ks = new Set((state.expenses || []).filter(x => x.src === 'debt' && x.skip).map(x => String(x.txId)));
+            (state.customers || []).forEach(c => (c.transactions || []).forEach(tx => { if (tx.type === 'pay' && !tx.ret) { const d = displayToISO(tx.date); if (d && d >= f && d <= t) out.push({ id: tx.id, date: d, amount: tx.amount || 0, note: tx.note || '', p: c, by: tx.by, at: tx.at, inv: tx.invoice, truck: ts.has(String(tx.id)), skip: ks.has(String(tx.id)) }); } }));
             return out.sort((x, y) => (x.date > y.date ? 1 : x.date < y.date ? -1 : (x.at || 0) - (y.at || 0)));
         }
-        // نقل دين محصَّل إلى «حساب الشاحنة» (أو إرجاعه لمدخول المحل)
-        function fxTruck(txId, on) {
+        // نقل دين محصَّل إلى «ديون خارجية» (أو إرجاعه لمدخول المحل)
+        function fxTruck(txId, mode) {
+            if (mode === true) mode = 'ext'; else if (mode === false) mode = 'shop';
             const row = fxDebtRows(fxDate, fxDate).find(r => String(r.id) === String(txId)); if (!row || expLocked(fxDate)) return;
             let d = (state.expenses || []).find(x => x.src === 'debt' && String(x.txId) === String(txId)); const st = actorStamp(), y = window.scrollY, who = st.by || (me && me.name) || '';
             if (!d) d = { id: finNewId('expenses'), date: row.date, amount: fnRound(row.amount), note: row.note || row.p.name, inc: true, ic: 'other', src: 'debt', txId: row.id, pid: row.p.id, by: who, at: Date.now(), uid: (me && me.uid) || '' };
-            const doc = { ...d, truck: !!on }; if (on) { doc.truckBy = who; doc.truckAt = Date.now(); } else { delete doc.truckBy; delete doc.truckAt; }
+            const doc = { ...d, truck: mode === 'ext', skip: mode === 'skip' }; if (mode !== 'shop') { doc.truckBy = who; doc.truckAt = Date.now(); } else { delete doc.truckBy; delete doc.truckAt; }
             finSave('expenses', doc); renderExpenses(); window.scrollTo(0, y);
         }
         function fxStatus(c) { return c ? (c.st === 'handed' ? ['🟢 مُسلَّم', '#059669'] : ['🔵 مغلق', '#2563eb']) : ['🟡 مفتوح', '#d97706']; }
@@ -7931,7 +7938,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
             const d = fxData(expMonth + '-01', expMonth + '-31'), dayKeys = Object.keys(days);
             let top = null; dayKeys.forEach(k => { if (!top || days[k].total > days[top].total) top = k; });
             const tg = `<button type="button" class="fx-tg" onclick="fxHeroToggle()"><span>📊 ${esc(i18nT('ملخص الشهر'))}</span><span class="fx-tgv" dir="ltr" style="color:#059669">${fxHeroOff ? '🧮 ' + esc(formatAmount(d.expected)) : ''}</span><span>${fxHeroOff ? '▾' : '▴'}</span></button>`;
-            return tg + (fxHeroOff ? '' : `<div class="fx-grid">${fxChip(FX_COL.sales, '🏪', 'المحل الرئيسي', d.main)}${fxChip(FX_COL.branch, '🏬', 'مدخول الفرع', d.branch)}${fxChip(FX_COL.debt, '💰', 'ديون محصَّلة', d.debt)}${fxChip(FX_COL.truck, '🚚', 'حساب الشاحنة', d.truck)}${fxChip(FX_COL.other, '➕', 'مداخيل أخرى', d.other)}${fxChip(FX_COL.exp, '💸', 'المصاريف (للمراجعة)', d.exp)}${fxChip('#059669', '🧮', 'إجمالي المدخول', d.expected, 'fx-wide')}</div>`);
+            return tg + (fxHeroOff ? '' : `<div class="fx-grid">${fxChip(FX_COL.sales, '🏪', 'المحل الرئيسي', d.main)}${fxChip(FX_COL.branch, '🏬', 'مدخول الفرع', d.branch)}${fxChip(FX_COL.debt, '💰', 'ديون محصَّلة', d.debt)}${fxChip(FX_COL.truck, '📤', 'ديون خارجية', d.truck)}${fxChip(FX_COL.other, '➕', 'مداخيل أخرى', d.other)}${fxChip(FX_COL.exp, '💸', 'المصاريف (للمراجعة)', d.exp)}${fxChip('#059669', '🧮', 'إجمالي المدخول', d.expected, 'fx-wide')}</div>`);
         }
         function renderExpenses() {
             const cur = toISODate(new Date()).slice(0, 7), isC = expKind === 'close';
@@ -7951,7 +7958,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
             box.innerHTML = dayKeys.map(k => {
                 const c = closeDoc(k), st = c ? fxStatus(c) : null, lk = c && c.st === 'handed' && !isOwner();
                 return `<div class="fn-day"><div class="fn-dayh"><span>${esc(isoToDisplay(k))}${st ? ` <span class="fx-badge" style="--c:${st[1]}">${esc(i18nT(st[0]))}</span>` : ''}</span><span>${esc(formatAmount(days[k].total))}</span></div>
-                ${days[k].items.map(x => { const col = fxColOf(x); return `<div class="fn-exp fx-row" style="--c:${col}"><div class="nt-body"><div class="nt-text" data-notr>${x.inc ? `<span class="fx-tag" style="--c:${col}">${esc(x.src === 'debt' ? i18nT('تسديد دين') : icLbl(x))}</span> ` : ''}${x.truck ? `<span class="fx-tag" style="--c:${FX_COL.truck}">🚚 ${esc(i18nT('الشاحنة'))}</span> ` : ''}${x.br ? `<span class="fx-tag" style="--c:${FX_COL.branch}">${esc(x.br)}</span> ` : ''}${esc(x.note || '')}</div>
+                ${days[k].items.map(x => { const col = fxColOf(x); return `<div class="fn-exp fx-row" style="--c:${col}"><div class="nt-body"><div class="nt-text" data-notr>${x.inc ? `<span class="fx-tag" style="--c:${col}">${esc(x.src === 'debt' ? i18nT('تسديد دين') : icLbl(x))}</span> ` : ''}${x.skip ? `<span class="fx-tag" style="--c:#64748b">🚫 ${esc(i18nT('لا يحسب'))}</span> ` : ''}${x.truck && !x.skip ? `<span class="fx-tag" style="--c:${FX_COL.truck}">📤 ${esc(i18nT('ديون خارجية'))}</span> ` : ''}${x.br ? `<span class="fx-tag" style="--c:${FX_COL.branch}">${esc(x.br)}</span> ` : ''}${esc(x.note || '')}</div>
                     <div class="nt-meta" data-notr>${x.by ? esc(i18nT('سجّله:')) + ' ' + esc(x.by) : ''}${x.editedBy ? ' · ' + esc(i18nT('عدّله:')) + ' ' + esc(x.editedBy) : ''}</div></div>
                     <div class="fn-amt" style="color:${col}">${esc(formatAmount(x.amount))}</div>
                     <div class="fn-mini">${lk ? '<span class="nt-btn" title="مقفل">🔒</span>' : `<button class="nt-btn" onclick="expEdit('${x.id}')">✏️</button>${isOwner() ? `<button class="nt-btn del" onclick="expDelete('${x.id}')">🗑️</button>` : ''}`}</div></div>`; }).join('')}</div>`;
@@ -7971,15 +7978,15 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
             const plus = (k, t) => `<button type="button" class="fx-act fx-plus" onclick="fxQToggle('${k}')">＋ ${T(t)}</button>`;
             const qrow = k => `<div class="fx-q fx-act${fxOpenQ.has(k) ? '' : ' hidden'}" id="fxq-${k}" style="--c:${k === 'exp' ? FX_COL.exp : k === 'branch' ? FX_COL.branch : FX_COL.sales}"><input id="fxq-${k}-a" type="number" inputmode="decimal" step="any" min="0" placeholder="${esc(i18nT('المبلغ'))}" class="fn-in" onkeydown="if(event.key==='Enter'){event.preventDefault();fxQuickSave('${k}')}"><input id="fxq-${k}-n" type="text" maxlength="200" autocomplete="off" placeholder="${esc(i18nT(k === 'exp' ? 'فيما صُرف؟' : 'ملاحظة (اختياري)'))}" class="fn-in fx-qn" onkeydown="if(event.key==='Enter'){event.preventDefault();fxQuickSave('${k}')}"><button type="button" class="fx-ok" onclick="fxQuickSave('${k}')">✅</button></div>`;
             const debts = fxDebtRows(fxDate, fxDate);
-            const drow = x => `<div class="fx-dro"><button type="button" class="fx-sw fx-act${x.truck ? ' t' : ''}" onclick="fxTruck('${esc(String(x.id))}', ${x.truck ? 'false' : 'true'})" title="${esc(i18nT(x.truck ? 'ديون الشاحنة: تظهر في التقرير فقط' : 'مدخول المحل: تُحسب في الإجمالي'))}"><span>🏪<b class="fx-t"> ${esc(i18nT('المحل'))}</b></span><span>🚚<b class="fx-t"> ${esc(i18nT('الشاحنة'))}</b></span><i></i></button><div class="fx-dn" data-notr onclick="rpOpenCust('${esc(x.p.id)}')"><b>${esc(x.p.name)}</b>${x.note && x.note !== x.p.name ? `<small>${esc(x.note)}</small>` : ''}<small>${x.by ? esc(i18nT('سجّله:')) + ' ' + esc(x.by) : ''}${x.at ? ' · ' + esc(fxTime(x.at)) : ''} · ${esc(i18nT('المتبقي عليه'))}: ${esc(formatAmount(getPersonBalance(x.p)))}</small></div><div class="fx-da" dir="ltr" style="${x.truck ? 'color:' + FX_COL.truck : ''}">${esc(formatAmount(x.amount))}</div></div>`;
-            const debtList = debts.length ? `<div class="fx-dl"><div class="fx-dlh"><span>💰 ${T('ديون محصَّلة اليوم')}</span><b>${debts.length}</b></div>${debts.map(drow).join('')}<div class="fx-dh">🏪 ${T('المحل: تُحسب في إجمالي المدخول وتظهر في التقرير')} · 🚚 ${T('الشاحنة: تظهر في التقرير فقط')}</div></div>` : '';
+            const drow = x => `<div class="fx-dro"><div class="fx-sw3 fx-act ${x.skip ? 's' : x.truck ? 't' : ''}"><button type="button" class="${!x.truck && !x.skip ? 'on' : ''}" onclick="fxTruck('${esc(String(x.id))}', 'shop')" title="${esc(i18nT('مدخول المحل: تُحسب في الإجمالي'))}">🏪<b class="fx-t"> ${esc(i18nT('المحل'))}</b></button><button type="button" class="${x.truck && !x.skip ? 'on' : ''}" onclick="fxTruck('${esc(String(x.id))}', 'ext')" title="${esc(i18nT('ديون خارجية: تظهر في التقرير فقط'))}">📤<b class="fx-t"> ${esc(i18nT('ديون خارجية'))}</b></button><button type="button" class="${x.skip ? 'on' : ''}" onclick="fxTruck('${esc(String(x.id))}', 'skip')" title="${esc(i18nT('لا يحسب: لا يدخل في تقرير الإغلاق'))}">🚫<b class="fx-t"> ${esc(i18nT('لا يحسب'))}</b></button><i></i></div><div class="fx-dn" data-notr onclick="rpOpenCust('${esc(x.p.id)}')"><b>${esc(x.p.name)}</b>${x.note && x.note !== x.p.name ? `<small>${esc(x.note)}</small>` : ''}<small>${x.by ? esc(i18nT('سجّله:')) + ' ' + esc(x.by) : ''}${x.at ? ' · ' + esc(fxTime(x.at)) : ''} · ${esc(i18nT('المتبقي عليه'))}: ${esc(formatAmount(getPersonBalance(x.p)))}</small></div><div class="fx-da" dir="ltr" style="${x.skip ? 'color:#94a3b8;text-decoration:line-through' : x.truck ? 'color:' + FX_COL.truck : ''}">${esc(formatAmount(x.amount))}</div></div>`;
+            const debtList = debts.length ? `<div class="fx-dl"><div class="fx-dlh"><span>💰 ${T('ديون محصَّلة اليوم')}</span><b>${debts.length}</b></div>${debts.map(drow).join('')}<div class="fx-dh">🏪 ${T('المحل: تُحسب في إجمالي المدخول وتظهر في التقرير')} · 📤 ${T('ديون خارجية: تظهر في التقرير فقط')} · 🚫 ${T('لا يحسب: لا يدخل في تقرير الإغلاق')}</div></div>` : '';
             let h = `<div class="fn-card fx-card space-y-3">
                 <div class="flex items-center justify-between gap-2 flex-wrap"><div class="flex items-center gap-2"><span class="font-extrabold">📒 ${T('إغلاق اليوم')}</span><span class="fx-badge" style="--c:${st[1]}">${T(st[0])}</span></div>
                 <input id="fx-date" type="date" class="fn-in" style="width:auto" value="${esc(fxDate)}" onchange="fxPick(this.value)"></div>
                 <div class="fx-tiles">${line(FX_COL.sales, '🏪', 'مبيعات المحل الرئيسي', d.mainMan || d.mainInv ? i18nT('نقد الفواتير') + ' ' + formatAmount(d.mainInv) + ' + ' + i18nT('مسجَّل يدوياً') + ' ' + formatAmount(d.mainMan) : '', d.main, false, plus('sales', 'تسجيل'), 'sales')}
                 ${line(FX_COL.branch, '🏬', 'مدخول الفرع', '', d.branch, false, plus('branch', 'تسجيل'), 'branch')}
                 ${line(FX_COL.debt, '💰', 'ديون محصَّلة', i18nT('تُؤخذ تلقائياً من حسابات العملاء'), d.debt)}
-                ${line(FX_COL.truck, '🚚', 'حساب الشاحنة', i18nT('ديون عملاء الشاحنة — خارج مدخول المحل'), d.truck)}
+                ${line(FX_COL.truck, '📤', 'ديون خارجية', i18nT('ديون خارجية — خارج مدخول المحل'), d.truck)}
                 ${d.other ? line(FX_COL.other, '➕', 'مداخيل أخرى', '', d.other) : ''}
                 ${line(FX_COL.exp, '💸', 'المصاريف', i18nT('للمراجعة فقط — غير مخصومة من المدخول'), d.exp, false, plus('exp', 'مصروف'), 'exp')}
                 ${d.retCash ? line(FX_COL.exp, '↩️', 'مرتجعات نقدية', i18nT('للمراجعة فقط — غير مخصومة من المدخول'), d.retCash, false) : ''}</div>
@@ -8030,7 +8037,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
                 const v = fxView(k), st = fxStatus(v.c), c = v.c;
                 const cell = (col, l, val) => `<div style="--c:${col}"><small>${esc(i18nT(l))}</small><b dir="ltr">${esc(formatAmount(val))}</b></div>`;
                 return `<div class="fn-day fx-dayc${k === fxDate ? ' sel' : ''}" onclick="fxDayModal('${k}')"><div class="fn-dayh"><span>${esc(isoToDisplay(k))}</span><span class="fx-badge" style="--c:${st[1]}">${esc(i18nT(st[0]))}</span></div>
-                    <div class="fx-mini">${cell(FX_COL.sales, 'المحل', v.main)}${cell(FX_COL.branch, 'الفرع', v.branch)}${cell(FX_COL.debt, 'ديون', v.debt)}${v.truck ? cell(FX_COL.truck, 'شاحنة', v.truck) : ''}${cell(FX_COL.exp, 'مصاريف', v.exp)}${cell('#059669', 'المدخول', v.expected)}</div>
+                    <div class="fx-mini">${cell(FX_COL.sales, 'المحل', v.main)}${cell(FX_COL.branch, 'الفرع', v.branch)}${cell(FX_COL.debt, 'ديون', v.debt)}${v.truck ? cell(FX_COL.truck, 'خارجية', v.truck) : ''}${cell(FX_COL.exp, 'مصاريف', v.exp)}${cell('#059669', 'المدخول', v.expected)}</div>
                     ${c ? `<div class="fx-cd" data-notr>${esc(i18nT('المعدود'))}: <b dir="ltr">${esc(formatAmount(c.counted))}</b> · ${fxDiffHtml(c.diff != null ? c.diff : 0)}${c.st === 'handed' ? ' · 🤝 ' + esc(c.handTo || '') : ''}${v.stale ? ' · ⚠️' : ''}</div>` : ''}</div>`;
             }).join('');
         }
@@ -8038,7 +8045,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
             const v = fxView(k), c = v.c, st = fxStatus(c), A = formatAmount, L = [];
             L.push('📒 ' + i18nT('إغلاق اليوم') + ' — ' + isoToDisplay(k), i18nT(st[0].replace(/^\S+\s/, '')));
             L.push('🏪 ' + i18nT('المحل') + ': ' + A(v.main), '🏬 ' + i18nT('الفرع') + ': ' + A(v.branch), '💰 ' + i18nT('ديون') + ': ' + A(v.debt));
-            if (v.truck) L.push('🚚 ' + i18nT('شاحنة') + ': ' + A(v.truck) + ' (' + i18nT('خارج المدخول') + ')');
+            if (v.truck) L.push('📤 ' + i18nT('ديون خارجية') + ': ' + A(v.truck) + ' (' + i18nT('خارج المدخول') + ')');
             if (v.other) L.push('➕ ' + i18nT('مداخيل أخرى') + ': ' + A(v.other));
             L.push('💸 ' + i18nT('مصاريف') + ': ' + A(v.exp), '✅ ' + i18nT('المدخول') + ': ' + A(v.expected));
             if (c) { L.push(i18nT('المعدود') + ': ' + A(c.counted)); if (c.note) L.push('📝 ' + c.note); if (c.st === 'handed') L.push('🤝 ' + i18nT('سُلّم إلى') + ' ' + (c.handTo || '')); }
@@ -8052,7 +8059,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
             let m = document.getElementById('modal-vchd');
             if (!m) { m = document.createElement('div'); m.id = 'modal-vchd'; m.className = 'vcd-ov hidden'; m.onclick = (e) => { if (e.target === m) vchClose(); }; document.body.appendChild(m); }
             m.innerHTML = `<div class="vcd-box"><div class="fn-card fx-fd" style="padding:1rem"><div class="flex items-center justify-between gap-2 mb-2"><b class="text-lg">📒 ${esc(isoToDisplay(k))}</b><span class="fx-badge" style="--c:${st[1]}">${T(st[0])}</span></div>
-                ${r('مبيعات المحل الرئيسي', v.main)}${r('مدخول الفرع', v.branch)}${r('ديون محصَّلة', v.debt)}${v.truck ? r('حساب الشاحنة (خارج المدخول)', v.truck) : ''}${v.other ? r('مداخيل أخرى', v.other) : ''}${r('المصاريف', v.exp, FX_COL.exp)}${v.retCash ? r('مرتجعات نقدية', v.retCash, FX_COL.exp) : ''}
+                ${r('مبيعات المحل الرئيسي', v.main)}${r('مدخول الفرع', v.branch)}${r('ديون محصَّلة', v.debt)}${v.truck ? r('ديون خارجية (خارج المدخول)', v.truck) : ''}${v.other ? r('مداخيل أخرى', v.other) : ''}${r('المصاريف', v.exp, FX_COL.exp)}${v.retCash ? r('مرتجعات نقدية', v.retCash, FX_COL.exp) : ''}
                 <div class="r" style="font-size:1.05rem"><span><b>${T('إجمالي المدخول')}</b></span><b class="fx-grn">${esc(A(v.expected))}</b></div>
                 ${c ? `${r('المبلغ المعدود', c.counted)}<div class="r"><span>${T('الفرق')}</span><span>${fxDiffHtml(c.diff != null ? c.diff : 0)}</span></div>${c.note ? `<div class="r"><span>${T('ملاحظة')}</span><span data-notr>${esc(c.note)}</span></div>` : ''}<div class="r"><span>${T('أغلقه:')}</span><span data-notr>${esc(c.by || '—')} · ${esc(fxTime(c.at))}</span></div>${c.st === 'handed' ? `<div class="r"><span>🤝 ${T('سُلّم إلى')}</span><span data-notr>${esc(c.handTo || '')} · ${esc(fxTime(c.handAt))}</span></div>` : ''}` : ''}
                 ${debts.length ? `<div class="mt-2 text-xs font-bold">${T('تفصيل الديون المحصَّلة')}</div>${debts.map(x => `<div class="r" data-notr><span>${esc(x.p.name)} ${x.truck ? '🚚' : '🏪'}</span><b>${esc(A(x.amount))}</b></div>`).join('')}` : ''}
@@ -8118,9 +8125,9 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
             const S = (l, v) => `<tr><td>${esc(i18nT(l))}</td><td class="r"><b>${esc(fnNum(fnRound(v)))}</b></td></tr>`;
             reportOut(`<div class="inv-h"><div><div class="inv-shop">${esc(sh.name || 'KARNI')}</div><div class="inv-sub">${esc(sh.info)}</div></div>
                 <div class="inv-kind">${esc(i18nT(one ? 'تقرير المدير اليومي' : 'تقرير المدير'))}<div class="inv-sub">${one ? esc(isoToDisplay(f)) : esc(monthLabel(f.slice(0, 7)))}</div></div></div>
-                <table><tr><th>${esc(i18nT('البند'))}</th><th class="r">${esc(i18nT('المبلغ'))}</th></tr>${S('مدخول المحل الرئيسي', tot.main)}${S('الديون المحصَّلة (المحل)', tot.debt)}${tot.truck ? S('ديون الشاحنة (حساب منفصل)', tot.truck) : ''}${S('مدخول الفرع', tot.branch)}${tot.other ? S('مداخيل أخرى', tot.other) : ''}${S('المصاريف (للمراجعة فقط)', tot.exp)}${tot.retCash ? S('مرتجعات نقدية (للمراجعة فقط)', tot.retCash) : ''}</table>
+                <table><tr><th>${esc(i18nT('البند'))}</th><th class="r">${esc(i18nT('المبلغ'))}</th></tr>${S('مدخول المحل الرئيسي', tot.main)}${S('الديون المحصَّلة (المحل)', tot.debt)}${tot.truck ? S('ديون خارجية (حساب منفصل)', tot.truck) : ''}${S('مدخول الفرع', tot.branch)}${tot.other ? S('مداخيل أخرى', tot.other) : ''}${S('المصاريف (للمراجعة فقط)', tot.exp)}${tot.retCash ? S('مرتجعات نقدية (للمراجعة فقط)', tot.retCash) : ''}</table>
                 <div class="inv-tot"><div class="inv-sub">${esc(i18nT('إجمالي المدخول (المصاريف غير مخصومة)'))}</div><b>${esc(formatAmount(fnRound(tot.expected)))}</b></div>
-                ${(() => { const dr = fxDebtRows(f, t); return dr.length ? `<div class="inv-sub" style="margin:8px 0 4px">${esc(i18nT('تفصيل الديون المحصَّلة'))}</div><table style="font-size:11px"><tr><th>${esc(i18nT('التاريخ'))}</th><th>${esc(i18nT('العميل'))}</th><th>${esc(i18nT('ملاحظة'))}</th><th>${esc(i18nT('المصدر'))}</th><th class="r">${esc(i18nT('المبلغ'))}</th></tr>${dr.slice(0, 80).map(x => { const p = x.p, nm = x.p.name; return `<tr><td>${esc(isoToDisplay(x.date))}</td><td>${esc(nm)}</td><td>${esc(x.note && x.note !== nm ? x.note : '')}</td><td>${esc(i18nT(x.truck ? 'الشاحنة' : 'المحل'))}</td><td class="r">${esc(fnNum(x.amount))}</td></tr>`; }).join('')}</table>` : ''; })()}
+                ${(() => { const dr = fxDebtRows(f, t); return dr.length ? `<div class="inv-sub" style="margin:8px 0 4px">${esc(i18nT('تفصيل الديون المحصَّلة'))}</div><table style="font-size:11px"><tr><th>${esc(i18nT('التاريخ'))}</th><th>${esc(i18nT('العميل'))}</th><th>${esc(i18nT('ملاحظة'))}</th><th>${esc(i18nT('المصدر'))}</th><th class="r">${esc(i18nT('المبلغ'))}</th></tr>${dr.slice(0, 80).map(x => { const p = x.p, nm = x.p.name; return `<tr><td>${esc(isoToDisplay(x.date))}</td><td>${esc(nm)}</td><td>${esc(x.note && x.note !== nm ? x.note : '')}</td><td>${esc(i18nT(x.skip ? 'لا يحسب' : x.truck ? 'ديون خارجية' : 'المحل'))}</td><td class="r">${esc(fnNum(x.amount))}</td></tr>`; }).join('')}</table>` : ''; })()}
                 <div class="inv-sub" style="margin-top:8px">${esc(i18nT('مجموع فروقات الجرد'))}: <b>${esc(fnNum(fnRound(tot.diff)))}</b></div>
                 ${hands.length ? `<div class="inv-sub" style="margin-top:8px">${esc(i18nT('التسليم'))}:</div>` + hands.map(h => `<div style="font-size:15px;margin-top:3px">${esc(h.d)} &nbsp; <b>${esc(h.by)}</b> <span style="font-size:22px;font-weight:900;line-height:1;vertical-align:-2px">&#8592;</span> <b>${esc(h.to)}</b></div>`).join('') : ''}`, 'Manager ' + f);
         }
@@ -11159,7 +11166,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
         // ---- نظام التحديثات: بطاقة بشرح مختصر + «تحديث الآن» / «لاحقاً» + تحقق يدوي من الإعدادات ----
         // عند إصدار تحديث: ارفع APP_VER هنا و VERSION في sw.js وحدّث version.json (الرقم والملاحظات)
         try { if (window.karniDesktop) document.documentElement.classList.add('is-desk'); } catch (e) {}
-        const APP_VER = 'v114';
+        const APP_VER = 'v115';
         var updInfo = null, updAvail = false, updBusy = false, updSwReady = false, updLastCheck = 0;
         function updLang() { try { return localStorage.getItem('app_lang') || 'ar'; } catch (e) { return 'ar'; } }
         function updSnoozed(v) { try { return Date.now() < +(localStorage.getItem('upd_snooze_' + v) || 0); } catch (e) { return false; } }
