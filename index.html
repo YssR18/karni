@@ -4616,6 +4616,7 @@ html.sl-fit,html.sl-fit body{overflow:hidden!important;height:100%}
                 try { localStorage.setItem(cacheKey, JSON.stringify(prof)); } catch (e) {}
             }
             applyRole();
+            setTimeout(() => { try { bdAutoEnroll(); } catch (e) { } }, 1500);
             if (window.__logLogin) { window.__logLogin = false; try { attLogEv({ id: me.uid || uid, name: me.name, role: me.role, store: me.store }, 'in'); } catch (e) { } }
             return true;
         }
@@ -4823,6 +4824,7 @@ html.sl-fit,html.sl-fit body{overflow:hidden!important;height:100%}
                 const salt = offB64(crypto.getRandomValues(new Uint8Array(16))), all = offCreds();
                 all[String(email).toLowerCase()] = { uid, salt, hash: await offHash(pass, salt) };
                 localStorage.setItem('app_offcred', JSON.stringify(all));
+                window.__bdPend = { email: String(email).toLowerCase(), pass, uid };   // في الذاكرة فقط: لتفعيل بطاقة الدخول تلقائيًا على هذا الجهاز
             } catch (e) { console.warn('offline cred', e); }
         }
         async function offTryLogin(email, pass) {
@@ -5314,9 +5316,9 @@ html.sl-fit,html.sl-fit body{overflow:hidden!important;height:100%}
         }
         // باركود الـID للودجت: يُرسَل كصورة PNG ويعرضه الودجت 5 ثوانٍ عند الضغط على زر ID دون فتح التطبيق
         let wgIdKey = null;
-        function widgetIdPush() {
+        async function widgetIdPush() {
             if (!(window.KarniAndroid && window.KarniAndroid.setWidgetId)) return;
-            const u = (typeof attUsers === 'function' && me) ? attUsers().find(x => x.id === me.uid) : null, code = u && u.badge ? String(u.badge) : '', key = code + '|' + (u ? u.name : '');
+            const u = await myBadgeUser(), code = u && u.badge ? String(u.badge) : '', key = code + '|' + (u ? u.name : '');
             if (key === wgIdKey) return; wgIdKey = key;
             if (!code) { window.KarniAndroid.setWidgetId('', ''); return; }
             const svg = barcodeSvg(code, 60, true); if (!svg) { window.KarniAndroid.setWidgetId('', ''); return; }
@@ -5333,9 +5335,9 @@ html.sl-fit,html.sl-fit body{overflow:hidden!important;height:100%}
         }
         // أوامر تأتي من أزرار الودجت: sale|cust|vch|scan (تسلّمها نسخة أندرويد عبر takeAct)
         function karniPoll() { try { const a = window.KarniAndroid && window.KarniAndroid.takeAct && String(window.KarniAndroid.takeAct()); if (a) karniAct(a); } catch (e) {} }
-        function myIdCard() {
+        async function myIdCard() {
             try {
-                const u = attUsers().find(x => me && x.id === me.uid);
+                const u = await myBadgeUser();
                 if (!u || !u.badge) { appAlert(i18nT('لا توجد بطاقة دخول لحسابك بعد. اطلب من المالك إنشاءها من التقارير ← بطاقات الدخول.')); return; }
                 lbShell(`<div class="flex justify-between items-center"><h3>🔖 ID</h3><button class="lb-btn o" style="padding:.3rem .7rem" onclick="lbClose()">✕</button></div><div style="background:#fff;border-radius:12px;padding:10px;margin-top:8px"><div style="text-align:center;font-weight:800;color:#0f172a;font-size:1.05rem" data-notr>${esc(u.name)}</div><div style="padding:6px 4px">${barcodeSvg(u.badge, 60, true).replace('style="width:100%;height:auto"', 'style="width:100%;height:34vw;max-height:150px;display:block"')}</div></div>`);
             } catch (e) { console.error(e); }
@@ -11157,7 +11159,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
         // ---- نظام التحديثات: بطاقة بشرح مختصر + «تحديث الآن» / «لاحقاً» + تحقق يدوي من الإعدادات ----
         // عند إصدار تحديث: ارفع APP_VER هنا و VERSION في sw.js وحدّث version.json (الرقم والملاحظات)
         try { if (window.karniDesktop) document.documentElement.classList.add('is-desk'); } catch (e) {}
-        const APP_VER = 'v113';
+        const APP_VER = 'v114';
         var updInfo = null, updAvail = false, updBusy = false, updSwReady = false, updLastCheck = 0;
         function updLang() { try { return localStorage.getItem('app_lang') || 'ar'; } catch (e) { return 'ar'; } }
         function updSnoozed(v) { try { return Date.now() < +(localStorage.getItem('upd_snooze_' + v) || 0); } catch (e) { return false; } }
@@ -12176,6 +12178,22 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
         async function bdSaveBlob(code, u, email, pass) {
             const iv = crypto.getRandomValues(new Uint8Array(12)), ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await bdKey(code), new TextEncoder().encode(JSON.stringify({ email, pass })));
             const all = bdStore(); all[await bdId(code)] = { iv: offB64(iv), ct: offB64(new Uint8Array(ct)), uid: u.id, name: u.name }; localStorage.setItem('karni_badges', JSON.stringify(all));
+        }
+        // تفعيل بطاقة المستخدم تلقائيًا على جهازه: عند دخوله بكلمة المرور تُحفظ مشفّرة بمفتاح البطاقة (لا يحتاج لمدير)
+        async function bdAutoEnroll() {
+            const pd = window.__bdPend; if (!pd || !me || me.legacy || !me.uid || pd.uid !== me.uid || !me.badge) return;
+            if (await bdHas(me.badge)) return;
+            await bdSaveBlob(me.badge, { id: me.uid, name: me.name }, pd.email, pd.pass);
+        }
+        // بطاقة المستخدم الحالي: تُقرأ من حسابه مباشرة (قائمة كل المستخدمين لا تصل لغير المدير)
+        async function myBadgeUser() {
+            if (!me) return null; let badge = me.badge || '', name = me.name || '';
+            if (db && !me.legacy && navigator.onLine) {
+                try { const d = await db.collection('users').doc(me.uid).get(); if (d.exists) { const x = d.data() || {}; badge = x.badge || ''; name = x.name || name; me.badge = badge; } } catch (e) { }
+            }
+            if (!badge) { const u = (typeof attUsers === 'function' ? attUsers() : []).find(x => x.id === me.uid); if (u && u.badge) { badge = u.badge; name = u.name || name; } }
+            if (badge) { try { bdAutoEnroll(); } catch (e) { } }
+            return badge ? { name, badge } : null;
         }
         const bdHas = async code => !!bdStore()[await bdId(code)];
         async function bdOpenBlob(code) {
