@@ -14,6 +14,7 @@ git push origin main
 ## الجدول
 | الإصدار | الرمز | التاريخ | الوصف |
 |---|---|---|---|
+| v114 | `9d08450` | 2026-12-19 | badge auto-enroll on user's device, own badge read from own account |
 | v113 | `7e9128f` | 2026-12-18 | widget ID shows barcode in-widget for 5s |
 | v112 | `ddeb1b0` | 2026-12-17 | fixed sales screen on desktop |
 | v111 | `86737db` | 2026-12-16 | mobile suggestion popup clamp + full-width product name |
