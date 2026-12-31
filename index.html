@@ -10003,6 +10003,10 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
         });
         function saleCamera() { openScanner(c => { closeScanner(); if (saleByCode(c, false)) appToast('✔ ' + c); }); }
         async function saleCheckout(act) {
+            try { await saleCheckoutRun(act); }
+            catch (err) { console.error(err); appAlert(i18nT('تعذّر إتمام العملية:') + ' ' + (err && err.message ? err.message : err)); }
+        }
+        async function saleCheckoutRun(act) {
             if (sale.pur) { await salePurSave(); return; }
             const oldInv = sale.edit ? invById(sale.edit) : null;
             if (sale.edit && !oldInv) { appAlert('الفاتورة المراد تعديلها لم تعد موجودة.'); saleEditCancel(); return; }
@@ -10014,7 +10018,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
             const below = sale.lines.filter(l => { const p = prodItems().find(x => x.id === l.pid); return p && p.buyPrice > 0 && (+l.price || 0) - (+l.disc || 0) < p.buyPrice; });
             if (below.length && !await appConfirm(i18nT('بعض المنتجات ستُباع بأقل من سعر الشراء:') + ' ' + below.map(l => l.name).join('، ') + ' — ' + i18nT('هل تريد المتابعة؟'))) return;
             if (oldInv && !isOwner() && oldInv.txId && oldInv.partyId && (!(c.owed > 0 && cust) || oldInv.partyId !== (cust ? cust.id : ''))) { appAlert('تغيير طريقة الدفع أو الطرف في فاتورة غير خالصة يحتاج صلاحية المدير.'); return; }
-            if (cust && c.owed > 0 && !await debtGuard(cust, c.owed, oldInv ? fnRound(invPartyDebt(cust.id, oldInv.partyId === cust.id ? oldInv.txId : null) || 0) : undefined)) return;
+            if (cust && c.owed > 0 && !await debtGuard(cust, c.owed, oldInv ? fnRound(invPartyDebt(cust.id, oldInv.partyId === cust.id ? oldInv.txId : null, false, 'customers') || 0) : undefined)) return;
             const need = {}; sale.lines.forEach(l => { need[l.pid] = (need[l.pid] || 0) + (+l.qty || 0) * (+l.uq || 1); });
             if (oldInv) (oldInv.items || []).forEach(i => { const pr = prodByName(i.name); if (pr) need[pr.id] = (need[pr.id] || 0) - iPcs(i); });
             const short = Object.keys(need).map(id => prodItems().find(x => x.id === id)).filter(p => p && need[p.id] > pTotal(p));
@@ -10022,7 +10026,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
             if (shortU.length) { appAlert(i18nT('المخزون لا يكفي للبيع بالعلبة أو الكرتونة:') + ' ' + shortU.map(p => p.name + ' (' + i18nT('المتوفر') + ': ' + fnNum(pTotal(p)) + ')').join('، ')); return; }
             if (short.length && !await appConfirm(i18nT('المخزون غير كافٍ للمنتجات:') + ' ' + short.map(p => p.name).join('، ') + ' — ' + i18nT('هل تريد المتابعة؟'))) return;
             const stamp = actorStamp(), date = oldInv ? oldInv.date : toISODate(new Date()), number = oldInv ? oldInv.number : nextInvNumber('sales'), txId = (oldInv && oldInv.txId) || Date.now();
-            const prevDebt = c.owed > 0 ? (oldInv ? fnRound(invPartyDebt(cust.id, oldInv.partyId === cust.id ? oldInv.txId : null, true) || 0) : fnRound(getPersonBalance(cust) || 0)) : null;
+            const prevDebt = c.owed > 0 ? (oldInv ? fnRound(invPartyDebt(cust.id, oldInv.partyId === cust.id ? oldInv.txId : null, true, 'customers') || 0) : fnRound(getPersonBalance(cust) || 0)) : null;
             let inv = {
                 id: finNewId('invoices'), type: 'sales', number, date, partyId: cust ? cust.id : '', name: cust ? cust.name : '', walkin: !cust,
                 phone: cust ? (cust.phone || '') : '', address: cust ? (cust.address || '') : '', noParty: false, items, subtotal: c.sub, discount: c.discount, total: c.total,
@@ -10266,8 +10270,8 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
             if (p) { document.getElementById('inv-name').value = p.name || ''; document.getElementById('inv-phone').value = p.phone || ''; document.getElementById('inv-address').value = p.address || ''; }
             invRefreshNumber(); invUpdateTotals();
         }
-        function invPartyDebt(partyId, ignoreTxId, chrono) {
-            const T = INV_T[invDraft.type]; const p = (state[T.section] || []).find(x => x.id === partyId);
+        function invPartyDebt(partyId, ignoreTxId, chrono, section) {
+            const sec = section || (invDraft && INV_T[invDraft.type] ? INV_T[invDraft.type].section : 'customers'); const p = (state[sec] || []).find(x => x.id === partyId);
             if (!p) return null;
             if (chrono && ignoreTxId) { // رصيد الحساب قبل حركة الفاتورة زمنياً (دون الحركات اللاحقة لها)
                 let b = parseFloat(p.initialBalance) || 0;
@@ -11266,7 +11270,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
         // ---- نظام التحديثات: بطاقة بشرح مختصر + «تحديث الآن» / «لاحقاً» + تحقق يدوي من الإعدادات ----
         // عند إصدار تحديث: ارفع APP_VER هنا و VERSION في sw.js وحدّث version.json (الرقم والملاحظات)
         try { if (window.karniDesktop) document.documentElement.classList.add('is-desk'); } catch (e) {}
-        const APP_VER = 'v117';
+        const APP_VER = 'v118';
         var updInfo = null, updAvail = false, updBusy = false, updSwReady = false, updLastCheck = 0;
         function updLang() { try { return localStorage.getItem('app_lang') || 'ar'; } catch (e) { return 'ar'; } }
         function updSnoozed(v) { try { return Date.now() < +(localStorage.getItem('upd_snooze_' + v) || 0); } catch (e) { return false; } }
