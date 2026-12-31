@@ -1602,6 +1602,9 @@ body:has(.dc-page.on) #calc-fab{display:none!important}
 .dc-ro{display:grid!important;grid-template-columns:repeat(3,1fr);gap:.4rem}.dc-ro>span{display:flex;flex-direction:column;align-items:center;gap:.1rem;padding:.4rem .3rem;border-radius:.7rem;background:#f1f5f9;border:1px solid #cbd5e1;min-width:0;text-align:center}.dark .dc-ro>span{background:#0b1220;border-color:#334155}.dc-ro small{font-size:.65rem;opacity:.75;white-space:nowrap}.dc-ro b{font-size:.95rem;font-weight:800}
 #sl-cart{position:relative}#sl-cart .iv-step>.fn-btn{position:absolute;top:.6rem;inset-inline-end:.7rem;margin:0}
 /* v109 */
+#inv-new-top{display:none;margin-inline-start:auto}
+.iv-bar1 #inv-search{padding-top:.75rem;padding-bottom:.75rem;font-size:1rem}
+@media(max-width:640px){#inv-new-top{display:inline-flex;align-items:center;gap:.25rem;padding:.45rem .9rem}#inv-new-btn{display:none!important}.iv-bar1>.flex{flex-wrap:wrap}.iv-bar1 #inv-search{flex:1 1 100%!important;padding-top:.95rem;padding-bottom:.95rem;font-size:1.05rem}.iv-bar1 #inv-sdate{width:100%!important;flex:1 1 100%!important}}
 .iv-mg{cursor:pointer;background:rgba(100,116,139,.12);border-radius:.7rem;padding:.45rem .6rem;margin-top:.5rem}.iv-mg .iv-chev{display:inline-block;font-style:normal;transition:transform .2s}.iv-mg.open .iv-chev{transform:rotate(90deg)}[dir=rtl] .iv-mg .iv-chev{transform:scaleX(-1)}[dir=rtl] .iv-mg.open .iv-chev{transform:scaleX(-1) rotate(90deg)}
 .iv-mg small{opacity:.7;font-weight:600}
 .sl-pur #sl-ptypes,.sl-pur .sl-r1 button[onclick="openSaleCust()"]{display:none!important}
@@ -2065,6 +2068,7 @@ html.sl-fit,html.sl-fit body{overflow:hidden!important;height:100%}
                 <div class="flex items-center gap-3">
                     <button onclick="showScreen('home')" class="btn-back">← العودة</button>
                     <h2 class="text-xl font-extrabold text-slate-800 dark:text-slate-100">🧾 الفواتير</h2>
+                    <button type="button" id="inv-new-top" onclick="openInvForm(invTab)" class="iv-new">＋ <span>إضافة</span></button>
                 </div>
             </div>
             <div class="iv-tabs">
@@ -10086,6 +10090,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
             });
             const nb = document.getElementById('inv-new-btn');
             nb.innerHTML = `➕ <span>${esc(i18nT('إنشاء'))} ${esc(i18nT(INV_T[invTab].one))}</span>`;
+            { const tp = document.getElementById('inv-new-top'); if (tp) tp.innerHTML = `＋ <span>${esc(i18nT('إضافة'))}</span>`; }
             const npN = all.filter(x => x.type === 'purchases' && x.noParty).length;
             const npf = document.getElementById('inv-np-filter');
             npf.classList.toggle('hidden', !(invTab === 'purchases' && (npN || invNoParty)));
@@ -11270,7 +11275,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
         // ---- نظام التحديثات: بطاقة بشرح مختصر + «تحديث الآن» / «لاحقاً» + تحقق يدوي من الإعدادات ----
         // عند إصدار تحديث: ارفع APP_VER هنا و VERSION في sw.js وحدّث version.json (الرقم والملاحظات)
         try { if (window.karniDesktop) document.documentElement.classList.add('is-desk'); } catch (e) {}
-        const APP_VER = 'v118';
+        const APP_VER = 'v119';
         var updInfo = null, updAvail = false, updBusy = false, updSwReady = false, updLastCheck = 0;
         function updLang() { try { return localStorage.getItem('app_lang') || 'ar'; } catch (e) { return 'ar'; } }
         function updSnoozed(v) { try { return Date.now() < +(localStorage.getItem('upd_snooze_' + v) || 0); } catch (e) { return false; } }
