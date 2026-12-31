@@ -1604,7 +1604,7 @@ body:has(.dc-page.on) #calc-fab{display:none!important}
 /* v109 */
 #inv-new-top{display:none;margin-inline-start:auto}
 .iv-bar1 #inv-search{padding-top:.75rem;padding-bottom:.75rem;font-size:1rem}
-@media(max-width:640px){#inv-new-top{display:inline-flex;align-items:center;gap:.25rem;padding:.45rem .9rem}#inv-new-btn{display:none!important}.iv-bar1 #inv-search{padding-top:.95rem;padding-bottom:.95rem;font-size:1rem}.iv-bar1 #inv-sdate{width:7.6rem!important;padding-inline:.4rem;font-size:.8rem}}
+@media(max-width:640px){#inv-new-top{display:inline-flex;align-items:center;gap:.25rem;padding:.45rem .9rem}#inv-new-btn{display:none!important}.iv-bar1 #inv-search{padding-top:.95rem;padding-bottom:.95rem;font-size:1rem}.iv-bar1 #inv-sdate{flex:0 0 4.9rem!important;width:4.9rem!important;max-width:4.9rem!important;min-width:0!important;padding-inline:.2rem;font-size:.66rem}.iv-bar1 .dt-btn{width:2rem;flex:none}.iv-bar1 #inv-search{flex:1 1 0!important;min-width:0!important}.iv-bar1 .dt-wrap{flex:0 0 8.2rem!important;width:8.2rem!important;gap:.2rem}.iv-bar1 .dt-text{min-width:0!important;flex:1 1 auto!important;font-size:.72rem!important;padding-inline:.35rem!important}.iv-bar1 .dt-btn{padding:0 .35rem}}
 .iv-mg{cursor:pointer;background:rgba(100,116,139,.12);border-radius:.7rem;padding:.45rem .6rem;margin-top:.5rem}.iv-mg .iv-chev{display:inline-block;font-style:normal;transition:transform .2s}.iv-mg.open .iv-chev{transform:rotate(90deg)}[dir=rtl] .iv-mg .iv-chev{transform:scaleX(-1)}[dir=rtl] .iv-mg.open .iv-chev{transform:scaleX(-1) rotate(90deg)}
 .iv-mg small{opacity:.7;font-weight:600}
 .sl-pur #sl-ptypes,.sl-pur .sl-r1 button[onclick="openSaleCust()"]{display:none!important}
@@ -10092,6 +10092,7 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
             });
             const nb = document.getElementById('inv-new-btn');
             nb.innerHTML = `➕ <span>${esc(i18nT('إنشاء'))} ${esc(i18nT(INV_T[invTab].one))}</span>`;
+            { const se = document.getElementById('inv-search'); if (se) se.placeholder = window.innerWidth <= 640 ? i18nT('بحث بالاسم أو الرقم...') : i18nT('بحث بالاسم أو رقم الفاتورة أو التاريخ...'); }
             { const tp = document.getElementById('inv-new-top'); if (tp) tp.innerHTML = `＋ <span>${esc(i18nT('إضافة'))}</span>`; }
             const npN = all.filter(x => x.type === 'purchases' && x.noParty).length;
             const npf = document.getElementById('inv-np-filter');
