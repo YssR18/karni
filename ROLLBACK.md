@@ -14,6 +14,7 @@ git push origin main
 ## الجدول
 | الإصدار | الرمز | التاريخ | الوصف |
 |---|---|---|---|
+| v119 | `2a8a5d5` | 2026-12-31 | release notes |
 | v118 | `ef0464b` | 2026-12-31 | fix silent failure confirming edited credit sales invoice |
 | v117 | `5988c2e` | 2026-12-28 | sales invoices in sales screen, invoice picker by month/date, special price in purchases, send slip content |
 | v116 | `2779ccf` | 2026-12-19 | compact debt selector |
