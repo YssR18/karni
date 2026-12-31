@@ -1604,7 +1604,7 @@ body:has(.dc-page.on) #calc-fab{display:none!important}
 /* v109 */
 #inv-new-top{display:none;margin-inline-start:auto}
 .iv-bar1 #inv-search{padding-top:.75rem;padding-bottom:.75rem;font-size:1rem}
-@media(max-width:640px){#inv-new-top{display:inline-flex;align-items:center;gap:.25rem;padding:.45rem .9rem}#inv-new-btn{display:none!important}.iv-bar1>.flex{flex-wrap:wrap}.iv-bar1 #inv-search{flex:1 1 100%!important;padding-top:.95rem;padding-bottom:.95rem;font-size:1.05rem}.iv-bar1 #inv-sdate{width:100%!important;flex:1 1 100%!important}}
+@media(max-width:640px){#inv-new-top{display:inline-flex;align-items:center;gap:.25rem;padding:.45rem .9rem}#inv-new-btn{display:none!important}.iv-bar1 #inv-search{padding-top:.95rem;padding-bottom:.95rem;font-size:1rem}.iv-bar1 #inv-sdate{width:7.6rem!important;padding-inline:.4rem;font-size:.8rem}}
 .iv-mg{cursor:pointer;background:rgba(100,116,139,.12);border-radius:.7rem;padding:.45rem .6rem;margin-top:.5rem}.iv-mg .iv-chev{display:inline-block;font-style:normal;transition:transform .2s}.iv-mg.open .iv-chev{transform:rotate(90deg)}[dir=rtl] .iv-mg .iv-chev{transform:scaleX(-1)}[dir=rtl] .iv-mg.open .iv-chev{transform:scaleX(-1) rotate(90deg)}
 .iv-mg small{opacity:.7;font-weight:600}
 .sl-pur #sl-ptypes,.sl-pur .sl-r1 button[onclick="openSaleCust()"]{display:none!important}
@@ -8887,8 +8887,10 @@ html:not([data-theme]) #prod-list .pr-p b{font-size:.85rem}
             }
             if (t === 'p_val') {
                 const L = prodItems().filter(p => !q || rpNm(p.name).includes(q)).map(p => { const n = Math.max(0, pTotal(p)); return { p, n, cost: fnRound(n * (+p.buyPrice || 0)), ret: fnRound(n * (+p.priceDetail || 0)) }; }).sort((a, b) => b.cost - a.cost);
-                const c = sum(L, o => o.cost), r = sum(L, o => o.ret);
-                return { sum: [], rows: [], hint: 'اكتب اسم المنتج لعرض حركته: لمن بيع، بأي كمية وسعر، وفي أي فاتورة.' };
+                return { sum: [], rows: L.map(o => ({ t: o.p.name, s: i18nT('الكمية') + ': ' + fnNum(o.n) + ' · ' + i18nT('سعر البيع') + ': ' + A(o.ret), a: A(o.cost), cls: '' })) };
+            }
+            if (t === 'p_mov') {
+                if (!q) return { sum: [], rows: [], hint: 'اكتب اسم المنتج لعرض حركته: لمن بيع، بأي كمية وسعر، وفي أي فاتورة.' };
                 const cq = rpNm(rpF.cq).trim(), R = [];
                 (state.invoices || []).forEach(x => {
                     if (!(x.type === 'sales' || x.type === 'purchases') || (rpF.it !== 'all' && x.type !== rpF.it) || !inR(x.date || '')) return;
